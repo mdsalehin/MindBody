@@ -1,0 +1,43 @@
+{
+  "schemaName": "CheckIn",
+  "collectionName": "CheckIns",
+  "schemaType": 1,
+  "description": "A visit at the desk: ok, grace or blocked. Blocked visits are kept.",
+  "fields": [
+    {
+      "name": "studioId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "memberId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "memberPassId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "locationId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "at",
+      "type": "DateTime",
+      "isArray": false
+    },
+    {
+      "name": "byStaffId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "result",
+      "type": "String",
+      "isArray": false
+    }
+  ]
+}

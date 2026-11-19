@@ -1,0 +1,68 @@
+{
+  "schemaName": "PassType",
+  "collectionName": "PassTypes",
+  "schemaType": 1,
+  "description": "A pass the studio sells (monthly, visit pack, intro offer).",
+  "fields": [
+    {
+      "name": "studioId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "name",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "kind",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "durationDays",
+      "type": "Int",
+      "isArray": false
+    },
+    {
+      "name": "visits",
+      "type": "Int",
+      "isArray": false
+    },
+    {
+      "name": "price",
+      "type": "Int",
+      "isArray": false
+    },
+    {
+      "name": "admissionFee",
+      "type": "Int",
+      "isArray": false
+    },
+    {
+      "name": "isIntroOffer",
+      "type": "Boolean",
+      "isArray": false
+    },
+    {
+      "name": "coversClasses",
+      "type": "Boolean",
+      "isArray": false
+    },
+    {
+      "name": "allowFreeze",
+      "type": "Boolean",
+      "isArray": false
+    },
+    {
+      "name": "maxFreezeDays",
+      "type": "Int",
+      "isArray": false
+    },
+    {
+      "name": "isActive",
+      "type": "Boolean",
+      "isArray": false
+    }
+  ]
+}

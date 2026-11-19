@@ -1,0 +1,68 @@
+{
+  "schemaName": "Member",
+  "collectionName": "Members",
+  "schemaType": 1,
+  "description": "A gym member. Records only; members do not log in.",
+  "fields": [
+    {
+      "name": "studioId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "memberNo",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "fullName",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "phone",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "phoneLast4",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "email",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "gender",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "photoFileId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "homeLocationId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "joinedOn",
+      "type": "DateTime",
+      "isArray": false
+    },
+    {
+      "name": "notes",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "status",
+      "type": "String",
+      "isArray": false
+    }
+  ]
+}

@@ -3,5 +3,51 @@
   "collectionName": "StaffMembers",
   "schemaType": 1,
   "description": "A person who works at the studio.",
-  "fields": [ { "name": "fullName", "type": "String", "isArray": false }, { "name": "email", "type": "String", "isArray": false }, { "name": "phone", "type": "String", "isArray": false }, { "name": "role", "type": "String", "isArray": false }, { "name": "canTeach", "type": "Boolean", "isArray": false }, { "name": "isArchived", "type": "Boolean", "isArray": false } ]
+  "fields": [
+    {
+      "name": "fullName",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "email",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "phone",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "role",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "canTeach",
+      "type": "Boolean",
+      "isArray": false
+    },
+    {
+      "name": "isArchived",
+      "type": "Boolean",
+      "isArray": false
+    },
+    {
+      "name": "studioId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "userId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "status",
+      "type": "String",
+      "isArray": false
+    }
+  ]
 }

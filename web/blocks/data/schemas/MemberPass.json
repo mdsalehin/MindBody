@@ -1,0 +1,78 @@
+{
+  "schemaName": "MemberPass",
+  "collectionName": "MemberPasses",
+  "schemaType": 1,
+  "description": "A pass sold to a member. Price and validity are copied at sale.",
+  "fields": [
+    {
+      "name": "studioId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "memberId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "passTypeId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "startDate",
+      "type": "DateTime",
+      "isArray": false
+    },
+    {
+      "name": "endDate",
+      "type": "DateTime",
+      "isArray": false
+    },
+    {
+      "name": "visitsLeft",
+      "type": "Int",
+      "isArray": false
+    },
+    {
+      "name": "price",
+      "type": "Int",
+      "isArray": false
+    },
+    {
+      "name": "paid",
+      "type": "Int",
+      "isArray": false
+    },
+    {
+      "name": "due",
+      "type": "Int",
+      "isArray": false
+    },
+    {
+      "name": "promisedDate",
+      "type": "DateTime",
+      "isArray": false
+    },
+    {
+      "name": "status",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "frozenFrom",
+      "type": "DateTime",
+      "isArray": false
+    },
+    {
+      "name": "frozenTo",
+      "type": "DateTime",
+      "isArray": false
+    },
+    {
+      "name": "soldByStaffId",
+      "type": "String",
+      "isArray": false
+    }
+  ]
+}

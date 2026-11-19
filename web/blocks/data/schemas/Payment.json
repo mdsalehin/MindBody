@@ -1,0 +1,73 @@
+{
+  "schemaName": "Payment",
+  "collectionName": "Payments",
+  "schemaType": 1,
+  "description": "Money taken. Never deleted; voided with a reason. Written by server functions only.",
+  "fields": [
+    {
+      "name": "studioId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "memberId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "memberPassId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "amount",
+      "type": "Int",
+      "isArray": false
+    },
+    {
+      "name": "method",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "receiptNo",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "receivedByStaffId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "receivedAt",
+      "type": "DateTime",
+      "isArray": false
+    },
+    {
+      "name": "cashDayId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "status",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "voidReason",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "voidedByStaffId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "voidedAt",
+      "type": "DateTime",
+      "isArray": false
+    }
+  ]
+}

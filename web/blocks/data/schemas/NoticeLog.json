@@ -1,0 +1,43 @@
+{
+  "schemaName": "NoticeLog",
+  "collectionName": "NoticeLogs",
+  "schemaType": 1,
+  "description": "Receipts and reminders sent, so the daily job never sends one twice.",
+  "fields": [
+    {
+      "name": "studioId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "memberId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "kind",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "channel",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "refId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "sentAt",
+      "type": "DateTime",
+      "isArray": false
+    },
+    {
+      "name": "status",
+      "type": "String",
+      "isArray": false
+    }
+  ]
+}

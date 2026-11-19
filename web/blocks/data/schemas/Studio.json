@@ -4,11 +4,70 @@
   "schemaType": 1,
   "description": "The studio's profile and branding (one per Blocks project for now).",
   "fields": [
-    { "name": "name", "type": "String", "isArray": false },
-    { "name": "currencyCode", "type": "String", "isArray": false },
-    { "name": "timeZone", "type": "String", "isArray": false },
-    { "name": "primaryColor", "type": "String", "isArray": false },
-    { "name": "logoUrl", "type": "String", "isArray": false },
-    { "name": "freeCancelHours", "type": "Int", "isArray": false }
+    {
+      "name": "name",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "currencyCode",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "timeZone",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "primaryColor",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "logoUrl",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "freeCancelHours",
+      "type": "Int",
+      "isArray": false
+    },
+    {
+      "name": "studioId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "businessType",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "logoFileId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "phone",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "address",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "graceDays",
+      "type": "Int",
+      "isArray": false
+    },
+    {
+      "name": "isActive",
+      "type": "Boolean",
+      "isArray": false
+    }
   ]
 }

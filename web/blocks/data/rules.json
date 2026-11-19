@@ -1,3 +1,1853 @@
 {
-  "policies": []
+  "security": [
+    {
+      "schemaName": "Studio",
+      "operation": 0,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Studio",
+      "operation": 1,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Studio",
+      "operation": 2,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Studio",
+      "operation": 3,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Location",
+      "operation": 0,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Location",
+      "operation": 1,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Location",
+      "operation": 2,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Location",
+      "operation": 3,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Room",
+      "operation": 0,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Room",
+      "operation": 1,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Room",
+      "operation": 2,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Room",
+      "operation": 3,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "StaffMember",
+      "operation": 0,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "StaffMember",
+      "operation": 1,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "StaffMember",
+      "operation": 2,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "StaffMember",
+      "operation": 3,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "PassType",
+      "operation": 0,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "PassType",
+      "operation": 1,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "PassType",
+      "operation": 2,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "PassType",
+      "operation": 3,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "ClassType",
+      "operation": 0,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "ClassType",
+      "operation": 1,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "ClassType",
+      "operation": 2,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "ClassType",
+      "operation": 3,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "ScheduleRule",
+      "operation": 0,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "ScheduleRule",
+      "operation": 1,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "ScheduleRule",
+      "operation": 2,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "ScheduleRule",
+      "operation": 3,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "ClassSession",
+      "operation": 0,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "ClassSession",
+      "operation": 1,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "ClassSession",
+      "operation": 2,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "ClassSession",
+      "operation": 3,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Member",
+      "operation": 0,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Member",
+      "operation": 1,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Member",
+      "operation": 2,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Member",
+      "operation": 3,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "MemberPass",
+      "operation": 0,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "MemberPass",
+      "operation": 1,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "MemberPass",
+      "operation": 2,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "MemberPass",
+      "operation": 3,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Payment",
+      "operation": 0,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Payment",
+      "operation": 1,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Payment",
+      "operation": 2,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Payment",
+      "operation": 3,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "CashDay",
+      "operation": 0,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "CashDay",
+      "operation": 1,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "CashDay",
+      "operation": 2,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "CashDay",
+      "operation": 3,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "CheckIn",
+      "operation": 0,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "CheckIn",
+      "operation": 1,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "CheckIn",
+      "operation": 2,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "CheckIn",
+      "operation": 3,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "NoticeLog",
+      "operation": 0,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "NoticeLog",
+      "operation": 1,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "NoticeLog",
+      "operation": 2,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "NoticeLog",
+      "operation": 3,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "AuditLog",
+      "operation": 0,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "AuditLog",
+      "operation": 1,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "AuditLog",
+      "operation": 2,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "AuditLog",
+      "operation": 3,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    }
+  ],
+  "policies": [
+    {
+      "schemaName": "Studio",
+      "policyName": "Studio-read",
+      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor",
+      "policyType": 0,
+      "operation": 0,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "frontdesk",
+            "staticValue": "frontdesk"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "instructor",
+            "staticValue": "instructor"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Studio",
+      "policyName": "Studio-write",
+      "policyDescription": "write allowed for: owner, platform-admin",
+      "policyType": 0,
+      "operation": 1,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Studio",
+      "policyName": "Studio-edit",
+      "policyDescription": "edit allowed for: owner, platform-admin",
+      "policyType": 0,
+      "operation": 2,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Location",
+      "policyName": "Location-read",
+      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor",
+      "policyType": 0,
+      "operation": 0,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "frontdesk",
+            "staticValue": "frontdesk"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "instructor",
+            "staticValue": "instructor"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Location",
+      "policyName": "Location-write",
+      "policyDescription": "write allowed for: owner, platform-admin",
+      "policyType": 0,
+      "operation": 1,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Location",
+      "policyName": "Location-edit",
+      "policyDescription": "edit allowed for: owner, platform-admin",
+      "policyType": 0,
+      "operation": 2,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Room",
+      "policyName": "Room-read",
+      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor",
+      "policyType": 0,
+      "operation": 0,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "frontdesk",
+            "staticValue": "frontdesk"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "instructor",
+            "staticValue": "instructor"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Room",
+      "policyName": "Room-write",
+      "policyDescription": "write allowed for: owner, platform-admin",
+      "policyType": 0,
+      "operation": 1,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Room",
+      "policyName": "Room-edit",
+      "policyDescription": "edit allowed for: owner, platform-admin",
+      "policyType": 0,
+      "operation": 2,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "StaffMember",
+      "policyName": "StaffMember-read",
+      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor",
+      "policyType": 0,
+      "operation": 0,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "frontdesk",
+            "staticValue": "frontdesk"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "instructor",
+            "staticValue": "instructor"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "StaffMember",
+      "policyName": "StaffMember-write",
+      "policyDescription": "write allowed for: owner, platform-admin",
+      "policyType": 0,
+      "operation": 1,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "StaffMember",
+      "policyName": "StaffMember-edit",
+      "policyDescription": "edit allowed for: owner, platform-admin",
+      "policyType": 0,
+      "operation": 2,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "PassType",
+      "policyName": "PassType-read",
+      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor",
+      "policyType": 0,
+      "operation": 0,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "frontdesk",
+            "staticValue": "frontdesk"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "instructor",
+            "staticValue": "instructor"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "PassType",
+      "policyName": "PassType-write",
+      "policyDescription": "write allowed for: owner, platform-admin",
+      "policyType": 0,
+      "operation": 1,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "PassType",
+      "policyName": "PassType-edit",
+      "policyDescription": "edit allowed for: owner, platform-admin",
+      "policyType": 0,
+      "operation": 2,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "ClassType",
+      "policyName": "ClassType-read",
+      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor",
+      "policyType": 0,
+      "operation": 0,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "frontdesk",
+            "staticValue": "frontdesk"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "instructor",
+            "staticValue": "instructor"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "ClassType",
+      "policyName": "ClassType-write",
+      "policyDescription": "write allowed for: owner, platform-admin",
+      "policyType": 0,
+      "operation": 1,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "ClassType",
+      "policyName": "ClassType-edit",
+      "policyDescription": "edit allowed for: owner, platform-admin",
+      "policyType": 0,
+      "operation": 2,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "ScheduleRule",
+      "policyName": "ScheduleRule-read",
+      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor",
+      "policyType": 0,
+      "operation": 0,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "frontdesk",
+            "staticValue": "frontdesk"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "instructor",
+            "staticValue": "instructor"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "ScheduleRule",
+      "policyName": "ScheduleRule-write",
+      "policyDescription": "write allowed for: owner, platform-admin",
+      "policyType": 0,
+      "operation": 1,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "ScheduleRule",
+      "policyName": "ScheduleRule-edit",
+      "policyDescription": "edit allowed for: owner, platform-admin",
+      "policyType": 0,
+      "operation": 2,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "ClassSession",
+      "policyName": "ClassSession-read",
+      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor",
+      "policyType": 0,
+      "operation": 0,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "frontdesk",
+            "staticValue": "frontdesk"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "instructor",
+            "staticValue": "instructor"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "ClassSession",
+      "policyName": "ClassSession-write",
+      "policyDescription": "write allowed for: owner, platform-admin",
+      "policyType": 0,
+      "operation": 1,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "ClassSession",
+      "policyName": "ClassSession-edit",
+      "policyDescription": "edit allowed for: owner, platform-admin",
+      "policyType": 0,
+      "operation": 2,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Member",
+      "policyName": "Member-read",
+      "policyDescription": "read allowed for: owner, frontdesk, instructor",
+      "policyType": 0,
+      "operation": 0,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "frontdesk",
+            "staticValue": "frontdesk"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "instructor",
+            "staticValue": "instructor"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Member",
+      "policyName": "Member-write",
+      "policyDescription": "write allowed for: owner, frontdesk",
+      "policyType": 0,
+      "operation": 1,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "frontdesk",
+            "staticValue": "frontdesk"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Member",
+      "policyName": "Member-edit",
+      "policyDescription": "edit allowed for: owner, frontdesk",
+      "policyType": 0,
+      "operation": 2,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "frontdesk",
+            "staticValue": "frontdesk"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "MemberPass",
+      "policyName": "MemberPass-read",
+      "policyDescription": "read allowed for: owner, frontdesk",
+      "policyType": 0,
+      "operation": 0,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "frontdesk",
+            "staticValue": "frontdesk"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "MemberPass",
+      "policyName": "MemberPass-write",
+      "policyDescription": "write allowed for: owner",
+      "policyType": 0,
+      "operation": 1,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "MemberPass",
+      "policyName": "MemberPass-edit",
+      "policyDescription": "edit allowed for: owner",
+      "policyType": 0,
+      "operation": 2,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Payment",
+      "policyName": "Payment-read",
+      "policyDescription": "read allowed for: owner, frontdesk",
+      "policyType": 0,
+      "operation": 0,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "frontdesk",
+            "staticValue": "frontdesk"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Payment",
+      "policyName": "Payment-write",
+      "policyDescription": "write allowed for: owner",
+      "policyType": 0,
+      "operation": 1,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Payment",
+      "policyName": "Payment-edit",
+      "policyDescription": "edit allowed for: owner",
+      "policyType": 0,
+      "operation": 2,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "CashDay",
+      "policyName": "CashDay-read",
+      "policyDescription": "read allowed for: owner, frontdesk",
+      "policyType": 0,
+      "operation": 0,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "frontdesk",
+            "staticValue": "frontdesk"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "CashDay",
+      "policyName": "CashDay-write",
+      "policyDescription": "write allowed for: owner",
+      "policyType": 0,
+      "operation": 1,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "CashDay",
+      "policyName": "CashDay-edit",
+      "policyDescription": "edit allowed for: owner",
+      "policyType": 0,
+      "operation": 2,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "CheckIn",
+      "policyName": "CheckIn-read",
+      "policyDescription": "read allowed for: owner, frontdesk",
+      "policyType": 0,
+      "operation": 0,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "frontdesk",
+            "staticValue": "frontdesk"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "CheckIn",
+      "policyName": "CheckIn-write",
+      "policyDescription": "write allowed for: owner",
+      "policyType": 0,
+      "operation": 1,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "CheckIn",
+      "policyName": "CheckIn-edit",
+      "policyDescription": "edit allowed for: owner",
+      "policyType": 0,
+      "operation": 2,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "NoticeLog",
+      "policyName": "NoticeLog-read",
+      "policyDescription": "read allowed for: owner, frontdesk",
+      "policyType": 0,
+      "operation": 0,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "frontdesk",
+            "staticValue": "frontdesk"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "NoticeLog",
+      "policyName": "NoticeLog-write",
+      "policyDescription": "write allowed for: owner",
+      "policyType": 0,
+      "operation": 1,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "NoticeLog",
+      "policyName": "NoticeLog-edit",
+      "policyDescription": "edit allowed for: owner",
+      "policyType": 0,
+      "operation": 2,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "AuditLog",
+      "policyName": "AuditLog-read",
+      "policyDescription": "read allowed for: owner",
+      "policyType": 0,
+      "operation": 0,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "AuditLog",
+      "policyName": "AuditLog-write",
+      "policyDescription": "write allowed for: owner",
+      "policyType": 0,
+      "operation": 1,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "AuditLog",
+      "policyName": "AuditLog-edit",
+      "policyDescription": "edit allowed for: owner",
+      "policyType": 0,
+      "operation": 2,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          }
+        ],
+        "nestedGroups": []
+      }
+    }
+  ]
 }

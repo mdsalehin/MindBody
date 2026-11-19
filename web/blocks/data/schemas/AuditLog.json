@@ -1,0 +1,48 @@
+{
+  "schemaName": "AuditLog",
+  "collectionName": "AuditLogs",
+  "schemaType": 1,
+  "description": "Who did what. Written by server functions only; never edited or deleted.",
+  "fields": [
+    {
+      "name": "studioId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "actorStaffId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "action",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "entity",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "entityId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "before",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "after",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "at",
+      "type": "DateTime",
+      "isArray": false
+    }
+  ]
+}

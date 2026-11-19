@@ -1,0 +1,53 @@
+{
+  "schemaName": "CashDay",
+  "collectionName": "CashDays",
+  "schemaType": 1,
+  "description": "One staff member's cash for one day at one branch.",
+  "fields": [
+    {
+      "name": "studioId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "locationId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "staffId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "date",
+      "type": "DateTime",
+      "isArray": false
+    },
+    {
+      "name": "expected",
+      "type": "Int",
+      "isArray": false
+    },
+    {
+      "name": "counted",
+      "type": "Int",
+      "isArray": false
+    },
+    {
+      "name": "difference",
+      "type": "Int",
+      "isArray": false
+    },
+    {
+      "name": "note",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "closedAt",
+      "type": "DateTime",
+      "isArray": false
+    }
+  ]
+}

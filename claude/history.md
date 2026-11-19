@@ -1,5 +1,21 @@
 # Mindbody — history (newest first)
 
+## 2026-11-19 — Phase 1 tasks 1.11–1.13: tables, roles, data rules (all in dev, user ok'd each step)
+- **1.11 tables:** 15 schemas pushed and reloaded.
+  - 8 new: Member, PassType, MemberPass, Payment, CashDay, CheckIn, AuditLog, NoticeLog.
+  - 7 existing schemas got `studioId`. Studio also got businessType, logoFileId, phone, address, graceDays, isActive; StaffMember got userId and status.
+  - Old fields (isArchived, primaryColor, freeCancelHours) are kept, so the current pages don't break.
+- **1.13 roles:** IAM roles `platform-admin`, `owner`, `frontdesk`, `instructor` created.
+  - The user's account now has clouduser + owner + platform-admin.
+  - Mistake caught and fixed: `iam users access grant --roles` **replaces** the list, so clouduser was dropped for a moment and restored with the full list.
+- **Test users** created and activated, kept for later phases: `test-owner`, `test-frontdesk`, `test-instructor` `.pulse@example.com`, each with clouduser + their role. The password is in the session scratchpad only.
+- **1.12 data rules:**
+  - Probed the operator codes with a throwaway `RoleProbe` schema (deleted afterwards): operator 6 = contains, logicalOperator 1 = OR.
+  - `web/scripts/build-data-rules.mjs` generates `rules.json` (60 security entries, 45 policies). Deployed.
+  - Matrix test with the 3 test users: **180 checks, 0 mismatches**. Delete is closed on every table.
+  - 15+ test rows with `studioId = "rule-test"` remain in dev, because delete is closed.
+- The old spike users iso-a/iso-b remain deactivated.
+
 ## 2026-11-19 — Two languages, multi-org postponed, UI design (tasks 1.5, 1.6, 1.10)
 - **Multi-organization postponed** (user's decision). Spike clean-up:
   - `IsoTest` schema and its 2 policies deleted;
