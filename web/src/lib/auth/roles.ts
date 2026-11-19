@@ -18,3 +18,9 @@ export function hasAnyRole(roles: readonly AppRole[], allowed: readonly AppRole[
 export function homeFor(roles: readonly AppRole[]): string {
   return hasAnyRole(roles, ["owner", "frontdesk", "instructor"]) ? "/" : "/admin/studios";
 }
+
+/** `iam.me()` answers `{ data: { roles, … }, errors }`; the user is inside `data`. */
+export function rolesFromMe(response: unknown): AppRole[] {
+  const user = (response as { data?: { roles?: unknown } } | undefined)?.data;
+  return appRolesFrom(user?.roles);
+}

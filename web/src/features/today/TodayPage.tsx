@@ -30,7 +30,7 @@ const ROLE_LABEL: Record<AppRole, TranslationKey> = { "platform-admin": "role.pl
 export function TodayPage() {
   const { t, language } = useT();
   const { roles } = useAppRoles();
-  const profile = useCurrentUser().data;
+  const profile = useCurrentUser().data?.data;
   const date = new Date().toLocaleDateString(dateLocale(language), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const roleNames = roles.map((role) => t(ROLE_LABEL[role])).join(", ");
 

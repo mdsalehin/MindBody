@@ -1,5 +1,15 @@
 # Mindbody — history (newest first)
 
+## 2026-11-19 — Fix: every signed-in user saw the "no role" screen
+- **Cause:** `iam.me()` answers `{ data: { roles, … }, errors }`, but the new `useAppRoles` read `.roles` at the top level. Roles were always empty, so everyone got the "no role" screen. TodayPage had the same mistake for the user's name.
+- **Fix:** `rolesFromMe()` reads `data.roles`, and a test uses the real answer shape. 17/17 tests pass.
+- **Checked in a real browser:** headless Chrome with the test users' tokens in sessionStorage (scratchpad `browse.mjs`), no browser errors.
+  - owner: full menu.
+  - frontdesk: 6 items; /staff sends them to Today.
+  - instructor: 3 items; /sell sends them to Today.
+- Dev server restarted from this session (`npm run dev` in web/). It had stopped.
+- **Open:** Front desk still sees "Add class" on Schedule; the data rules stop the save. The button gets hidden by role when Schedule is rebuilt in phase 4.
+
 ## 2026-11-19 — Phase 1 tasks 1.14 (shell) and 1.15 (sample studio)
 - **1.14 role-based shell.**
   - New files:

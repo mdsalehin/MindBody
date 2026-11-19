@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appRolesFrom, hasAnyRole, homeFor } from "./roles";
+import { appRolesFrom, hasAnyRole, homeFor, rolesFromMe } from "./roles";
 import { navItems, routeRoles } from "../../app/layout/navItems";
 
 describe("roles", () => {
@@ -7,6 +7,13 @@ describe("roles", () => {
     expect(appRolesFrom(["clouduser", "owner"])).toEqual(["owner"]);
     expect(appRolesFrom({ default: ["clouduser", "frontdesk"] })).toEqual(["frontdesk"]);
     expect(appRolesFrom(undefined)).toEqual([]);
+  });
+
+  it("reads roles from the iam.me() answer, where the user sits inside data", () => {
+    const me = { data: { email: "test-owner.pulse@example.com", roles: ["clouduser", "owner"] }, errors: null };
+    expect(rolesFromMe(me)).toEqual(["owner"]);
+    expect(rolesFromMe({ roles: ["owner"] })).toEqual([]);
+    expect(rolesFromMe(undefined)).toEqual([]);
   });
 
   it("sends admins without a studio role to the studio list", () => {
