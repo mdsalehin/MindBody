@@ -1,0 +1,61 @@
+import type { MouseEvent } from "react";
+import { userDisplayName, useCurrentUser } from "../profile/useCurrentUser";
+import { hasAnyRole } from "../../lib/auth/roles";
+import { useAppRoles } from "../../lib/auth/useAppRoles";
+import type { AppRole } from "../../lib/auth/roles";
+import { useT } from "../../lib/i18n/LocalizationProvider";
+import type { TranslationKey } from "../../lib/i18n/dictionary";
+import { dateLocale } from "../../lib/i18n/format";
+
+function go(path: string) {
+  return (event: MouseEvent) => {
+    event.preventDefault();
+    window.history.pushState({}, "", path);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  };
+}
+
+type Action = { href: string; key: "checkIn" | "sell" | "addMember" | "members" | "schedule" | "studios" };
+
+// Up to three big actions per role (FR-EASY-01). The first is the main one.
+function actionsFor(roles: readonly AppRole[]): Action[] {
+  if (hasAnyRole(roles, ["owner"])) return [{ href: "/check-in", key: "checkIn" }, { href: "/sell", key: "sell" }, { href: "/members", key: "addMember" }];
+  if (hasAnyRole(roles, ["frontdesk"])) return [{ href: "/check-in", key: "checkIn" }, { href: "/sell", key: "sell" }, { href: "/members", key: "members" }];
+  if (hasAnyRole(roles, ["instructor"])) return [{ href: "/schedule", key: "schedule" }, { href: "/members", key: "members" }];
+  return [{ href: "/admin/studios", key: "studios" }];
+}
+
+const ROLE_LABEL: Record<AppRole, TranslationKey> = { "platform-admin": "role.platformAdmin", owner: "role.owner", frontdesk: "role.frontdesk", instructor: "role.instructor" };
+
+export function TodayPage() {
+  const { t, language } = useT();
+  const { roles } = useAppRoles();
+  const profile = useCurrentUser().data;
+  const date = new Date().toLocaleDateString(dateLocale(language), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const roleNames = roles.map((role) => t(ROLE_LABEL[role])).join(", ");
+
+  return (
+    <section className="today">
+      <header className="today-head">
+        <h1>{t("today.greeting", { name: userDisplayName(profile) })}</h1>
+        <p className="muted-text">{t("today.roleLine", { date, role: roleNames })}</p>
+      </header>
+      <div className="today-actions">
+        {actionsFor(roles).map((action, index) => (
+          <a key={action.key} href={action.href} onClick={go(action.href)} className={index === 0 ? "action-tile action-tile-main" : "action-tile"}>
+            <b>{t(`today.action.${action.key}.title` as TranslationKey)}</b>
+            <span>{t(`today.action.${action.key}.hint` as TranslationKey)}</span>
+          </a>
+        ))}
+      </div>
+      {hasAnyRole(roles, ["owner"]) ? (
+        <div className="panel today-setup">
+          <h2>{t("today.setupCard.title")}</h2>
+          <p className="muted-text">{t("today.setupCard.text")}</p>
+          <a className="icon-button start-link" href="/setup/start" onClick={go("/setup/start")}>{t("today.setupCard.open")} →</a>
+        </div>
+      ) : null}
+      {hasAnyRole(roles, ["owner", "frontdesk"]) ? <p className="alert alert-info">{t("today.numbersLater")}</p> : null}
+    </section>
+  );
+}

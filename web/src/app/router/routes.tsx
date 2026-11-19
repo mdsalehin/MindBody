@@ -11,9 +11,22 @@ import { StartPage } from "../../features/start/StartPage";
 import { StudioSetupPage } from "../../features/studio/StudioSetupPage";
 import { StaffPage } from "../../features/studio/StaffPage";
 import { ClassTypesPage } from "../../features/studio/ClassTypesPage";
+import { TodayPage } from "../../features/today/TodayPage";
+import { comingSoon } from "../../features/soon/ComingSoonPage";
+import { RoleGate } from "./RoleGate";
 
+// Every page; which roles may open each one is in app/layout/navItems.ts.
 const protectedRoutes = {
-  "/": StartPage,
+  "/": TodayPage,
+  "/check-in": comingSoon("nav.checkIn", "soon.about.checkIn", 5),
+  "/sell": comingSoon("nav.sell", "soon.about.sell", 5),
+  "/members": comingSoon("nav.members", "soon.about.members", 4),
+  "/payments": comingSoon("nav.payments", "soon.about.payments", 5),
+  "/cash": comingSoon("nav.cash", "soon.about.cash", 5),
+  "/passes": comingSoon("nav.passes", "soon.about.passes", 4),
+  "/activity": comingSoon("nav.activity", "soon.about.activity", 5),
+  "/admin/studios": comingSoon("nav.studios", "soon.about.studios", 3),
+  "/setup/start": StartPage,
   "/schedule": SchedulePage,
   "/setup": StudioSetupPage,
   "/staff": StaffPage,
@@ -62,9 +75,11 @@ export function AppRouter() {
 
   return (
     <RequireAuth currentPath={path} onNavigate={navigate}>
-      <AppShell activePath={path} onNavigate={navigate}>
-        <Page />
-      </AppShell>
+      <RoleGate path={path} onNavigate={navigate}>
+        <AppShell activePath={path} onNavigate={navigate}>
+          <Page />
+        </AppShell>
+      </RoleGate>
     </RequireAuth>
   );
 }

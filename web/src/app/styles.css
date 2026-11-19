@@ -321,3 +321,22 @@ section.start { max-width: 980px; }
 .biz-flow li.on .biz-n { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
 .biz-lock { color: hsl(var(--muted-foreground)); }
 .role-hint { background: hsl(var(--secondary)); border-radius: var(--radius); color: hsl(var(--foreground)); font-size: 13px; margin: 0; padding: 10px 12px; }
+
+/* Pulse Studio demo shell: menu sections, Today, coming-soon pages (design: docs/demo/design) */
+.nav-section { color: hsl(var(--muted-foreground)); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; padding: 14px 12px 4px; text-transform: uppercase; }
+.today { display: grid; gap: 20px; max-width: 1100px; }
+.today-head h1 { font-size: 28px; margin: 0 0 4px; }
+.today-head p { margin: 0; }
+.today-actions { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.action-tile { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 14px; display: grid; gap: 6px; min-height: 96px; padding: 20px; }
+.action-tile b { font-size: 18px; }
+.action-tile span { color: hsl(var(--muted-foreground)); font-size: 13px; }
+.action-tile:hover { box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08); }
+.action-tile-main { background: hsl(var(--primary)); border-color: transparent; color: hsl(var(--primary-foreground)); }
+.action-tile-main span { color: hsl(var(--primary-foreground)); opacity: 0.85; }
+.today-setup h2 { font-size: 16px; margin: 0; }
+.today-setup p { margin: 0; }
+.soon { align-content: start; display: grid; gap: 10px; justify-items: start; max-width: 640px; padding-top: 24px; }
+.soon h1 { font-size: 26px; margin: 0; }
+.soon p { margin: 0; }
+.soon-icon { align-items: center; background: hsl(var(--warning-bg)); border-radius: 12px; color: hsl(var(--warning-fg)); display: inline-flex; height: 44px; justify-content: center; width: 44px; }

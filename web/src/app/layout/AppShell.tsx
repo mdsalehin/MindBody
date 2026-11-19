@@ -6,6 +6,11 @@ import { navItems } from "./navItems";
 import { NotificationsMenu } from "./NotificationsMenu";
 import { UserMenu } from "./UserMenu";
 import { useT } from "../../lib/i18n/LocalizationProvider";
+import { hasAnyRole } from "../../lib/auth/roles";
+import { useAppRoles } from "../../lib/auth/useAppRoles";
+import type { TranslationKey } from "../../lib/i18n/dictionary";
+
+const SECTION_LABEL: Partial<Record<string, TranslationKey>> = { studio: "nav.section.studio", admin: "nav.section.admin" };
 
 const COLLAPSED_KEY = "blocks-app:sidebar-collapsed";
 const MOBILE_QUERY = "(max-width: 880px)";
@@ -31,7 +36,9 @@ export function AppShell({ activePath, children, onNavigate }: { activePath: str
   // no separate hamburger/drawer/scrim needed, and no dead-end state where
   // nothing on screen can bring navigation back.
   const collapsed = collapsedPref || isMobile;
-  const activeItem = navItems.find((item) => item.href === activePath);
+  const { roles } = useAppRoles();
+  const items = navItems.filter((item) => hasAnyRole(roles, item.roles));
+  const activeItem = items.find((item) => item.href === activePath);
 
   useEffect(() => {
     localStorage.setItem(COLLAPSED_KEY, String(collapsedPref));
@@ -55,7 +62,11 @@ export function AppShell({ activePath, children, onNavigate }: { activePath: str
           </button>
         </div>
         <nav>
-          {navItems.map((item) => (
+          {items.map((item, index) => {
+            const label = SECTION_LABEL[item.section];
+            const startsSection = label && items[index - 1]?.section !== item.section;
+            return [
+              startsSection && !collapsed ? <span key={`${item.section}-label`} className="nav-section">{t(label)}</span> : null,
             <a
               key={item.href}
               href={item.href}
@@ -69,7 +80,8 @@ export function AppShell({ activePath, children, onNavigate }: { activePath: str
               <item.icon size={18} />
               {collapsed ? null : <span>{t(item.labelKey)}</span>}
             </a>
-          ))}
+            ];
+          })}
         </nav>
       </aside>
       <div className="content">
