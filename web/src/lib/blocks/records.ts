@@ -7,6 +7,7 @@ import { blocksClient } from "./client";
 export type WithId = { itemId: string };
 
 const PAGE_SIZE = 100;
+export const TEST_STUDIO = "rule-test";
 
 type ListResponse<T> = {
   data?: Record<string, { items?: T[]; totalCount?: number } | undefined> & { items?: T[]; totalCount?: number };
@@ -34,7 +35,8 @@ function readItemId(response: unknown): string | undefined {
  * fields: the schema fields to fetch.
  */
 export function recordStore<T extends object>(schemaName: string, querySchema: string, fields: (keyof T & string)[]) {
-  const collection = blocksClient.data.collection<T>(schemaName, { fields });
+  // studioId is always read so rows can be told apart by studio.
+  const collection = blocksClient.data.collection<T>(schemaName, { fields: [...fields, "studioId"] as (keyof T & string)[] });
 
   return {
     /** Every record, following pages until all are loaded. */
@@ -44,7 +46,8 @@ export function recordStore<T extends object>(schemaName: string, querySchema: s
         const page = readPage<T & { ItemId?: string; itemId?: string }>(await collection.list({ pageNo, pageSize: PAGE_SIZE }), querySchema);
         for (const item of page.items) {
           const itemId = item.ItemId ?? item.itemId;
-          if (itemId) all.push({ ...item, itemId } as T & WithId);
+          // Rows written by the data-rules test (docs/demo/phase1-design.md §4b) are never shown.
+          if (itemId && (item as { studioId?: string }).studioId !== TEST_STUDIO) all.push({ ...item, itemId } as T & WithId);
         }
         if (page.items.length < PAGE_SIZE || all.length >= page.totalCount) return all;
       }

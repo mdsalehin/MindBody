@@ -1,5 +1,22 @@
 # Mindbody — history (newest first)
 
+## 2026-11-19 — Phase 1 tasks 1.14 (shell) and 1.15 (sample studio)
+- **1.14 role-based shell.**
+  - New files:
+    - `src/lib/auth/roles.ts` (pure helpers) and `useAppRoles.ts` (roles from `iam.me()`);
+    - `src/app/router/RoleGate.tsx`: a page outside your role sends you to your home; a user with no Pulse Studio role sees a "no role yet" screen with Log out.
+  - `src/app/layout/navItems.ts` holds the menu per role from the design, with "Studio"/"Admin" section labels in the sidebar.
+  - `src/features/today/TodayPage.tsx` (home "/"): up to 3 big actions per role, plus the setup checklist card for the owner. StartPage moved to `/setup/start`.
+  - `src/features/soon/ComingSoonPage.tsx`: placeholders for check-in, sell, members, payments, cash, passes, activity and admin studios, each naming its phase.
+  - 45 new UI keys (284 total), exported by `scripts/export-localization.mjs`. Pushed to Blocks `common` en-US/bn-BD after the user's ok; a pull matches the files exactly.
+  - Tests: `roles.test.ts` (menus per role, money pages hidden from instructors). Lint, 16/16 tests and build pass.
+  - Not yet checked in a browser with a real login: the user must log out and in for the new roles to reach their token.
+- **1.15 sample studio:** `web/scripts/seed-demo.mjs` signs in as an owner account and writes "Flow Fitness" (`studioId = demo-flow-fitness`). It refuses to run twice.
+  - Contents: Dhanmondi + Uttara branches, 3 rooms, 3 staff linked to the test users, 3 pass types (Monthly ৳1,500 + ৳1,000 admission, 12-visit ৳2,400, Intro week ৳500), 20 members.
+  - Run once in dev as `test-owner`; the second run wrote nothing.
+- `records.ts` now always reads `studioId` and hides rows with `studioId = "rule-test"` (left over from the rules test).
+- Known: today's pages (setup, staff, schedule) still show rows from every studio, mixing the old slice-1 data and Flow Fitness. Filtering by the signed-in staff member's studio comes in phase 2–3.
+
 ## 2026-11-19 — Phase 1 tasks 1.11–1.13: tables, roles, data rules (all in dev, user ok'd each step)
 - **1.11 tables:** 15 schemas pushed and reloaded.
   - 8 new: Member, PassType, MemberPass, Payment, CashDay, CheckIn, AuditLog, NoticeLog.
