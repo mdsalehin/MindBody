@@ -236,7 +236,7 @@ footer{padding-block:28px;font-size:14px;color:var(--muted)}
 <header class="top"><div class="wrap">
   <div class="logo"><i></i>Pulse Studio ডেমো</div>
   <nav class="tabs" aria-label="অংশ">
-    <a href="#now">এখন</a><a href="#floors">ভাই কী চান</a><a href="#phases">৬টা ফেজ</a><a href="#prd">PRD → ফেজ</a><a href="#p1">ফেজ ১-এর কাজ</a><a href="#db">ডেটাবেস</a><a href="#roles">কে কী করবে</a><a href="#blocks">সব Blocks-এ</a><a href="#out">বাদ ও সিদ্ধান্ত</a>
+    <a href="#now">এখন</a><a href="#floors">ভাই কী চান</a><a href="#phases">৬টা ফেজ</a><a href="#prd">PRD → ফেজ</a><a href="#p1">ফেজ ১-এর কাজ</a><a href="#db">ডেটাবেস</a><a href="#roles">কে কী করবে</a><a href="#screens">পাতা ও server</a><a href="#blocks">সব Blocks-এ</a><a href="#out">বাদ ও সিদ্ধান্ত</a>
   </nav>
 </div></header>
 
@@ -350,6 +350,24 @@ footer{padding-block:28px;font-size:14px;color:var(--muted)}
   </div>
   <div class="mx-wrap" style="margin-top:0"><table class="mx rm" id="rm"></table></div>
   <div class="legend" style="margin-top:10px"><span class="pill p-yes">✓ করতে পারেন</span><span class="pill p-part">শুধু দেখেন</span><span class="pill p-no">✕ পারেন না</span></div>
+</div></section>
+
+<section id="screens"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">কাজ ১.৩ আর ১.৪-এর খসড়া · আপনার ok-র অপেক্ষায়</p>
+    <h2>কোন কোন পাতা থাকবে, আর server কী করবে</h2>
+    <p class="muted">একটা role বাছুন, দেখাবে তিনি লগইন করলে menu-তে কী কী পাতা দেখবেন, আর কোন পাতা কোন ফেজে বানানো হবে।</p>
+  </div>
+  <div class="chips" id="scrtabs"></div>
+  <div class="panel" id="scrlist" style="margin-top:12px"></div>
+  <h3 style="margin-top:26px">server-এর কাজ (Blocks Logic Function)</h3>
+  <p class="muted small" style="margin:4px 0 10px">টাকা আর হিসাবের কাজ browser-এ না করে server-এ করা হয়, যাতে কেউ চাইলেও বদলাতে না পারে।</p>
+  <div class="panel" id="fnlist"></div>
+  <div class="cols3" style="margin-top:14px">
+    <div class="panel"><h3>রোজ সকাল ৭টায় নিজে নিজে (Workflow)</h3><p>কার পাস ৩ দিনের মধ্যে শেষ হচ্ছে, আর কার গতকাল শেষ হয়েছে, খুঁজে বের করে। তারপর email আর app-এর notice পাঠায়। একই বার্তা যেন দুবার না যায়, সেজন্য NoticeLog দেখে নেয়। (ফেজ ৫)</p></div>
+    <div class="panel"><h3>৫টা email</h3><ul><li>স্টাফ invite (Blocks-এর নিজের)</li><li>টাকার রসিদ</li><li>পাস ৩ দিনে শেষ হবে</li><li>পাস শেষ হয়েছে</li><li>টাকা বাতিল হয়েছে (Owner-কে)</li></ul></div>
+    <div class="panel"><h3>পুরো নকশা ফাইলে</h3><p class="small">developer-এর জন্য ইংরেজিতে, প্রতিটা টেবিলের ঘর আর নিয়মসহ: <b>docs/demo/phase1-design.md</b></p><p class="small muted">জিম আলাদা রাখার দুটো উপায় আর তাদের ভালো-মন্দ সেখানে লেখা আছে। কোনটা নেব, তা ঠিক হবে কাজ ১.৫-এর পরীক্ষার পর।</p></div>
+  </div>
 </div></section>
 
 <section id="blocks"><div class="wrap">
@@ -605,17 +623,61 @@ function pickPrd(k) {
 }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-prd]"); if (b) pickPrd(b.dataset.prd); });
 
+/* screens + server */
+const SCR = [
+  ["Today", "/", 2, "role অনুযায়ী home, ৩টা বড় বোতাম", ["owner", "desk", "inst"]],
+  ["Studios", "/admin/studios", 3, "সব জিমের তালিকা", ["admin"]],
+  ["New studio", "/admin/studios/new", 3, "নতুন জিম আর তার Owner খোলা", ["admin"]],
+  ["Studio setup", "/setup", 3, "নাম, লোগো, শাখা, রুম, grace দিন", ["owner"]],
+  ["Staff", "/staff", 2, "invite আর বন্ধ করা", ["owner"]],
+  ["Members", "/members", 4, "তালিকা আর খোঁজা", ["owner", "desk", "inst"]],
+  ["Member detail", "/members/:id", 4, "পাস, টাকা, হাজিরা এক পাতায়", ["owner", "desk"]],
+  ["Add member", "/members/new", 4, "নতুন মেম্বার, profile ছবি", ["owner", "desk"]],
+  ["Import members", "/members/import", 4, "Excel থেকে আনা, ভুল সারি লাল", ["owner", "desk"]],
+  ["Passes", "/passes", 4, "পাসের ধরন আর দাম", ["owner", "desk"]],
+  ["Class types", "/class-types", 4, "ক্লাসের ধরন (আগেই আছে)", ["owner"]],
+  ["Schedule", "/schedule", 4, "সাপ্তাহিক রুটিন (আগেই আছে)", ["owner", "desk", "inst"]],
+  ["Sell pass", "/sell", 5, "পাস বাছাই → নগদ → রসিদ", ["owner", "desk"]],
+  ["Check-in", "/check-in", 5, "খুঁজে এক চাপে, লাল সতর্কতা", ["owner", "desk"]],
+  ["Payments", "/payments", 5, "টাকার তালিকা, বাতিল (Owner)", ["owner", "desk"]],
+  ["Cash", "/cash", 5, "দিনের শেষে ক্যাশ মেলানো", ["owner", "desk"]],
+  ["Activity", "/activity", 5, "“কে কী করল” খাতা", ["owner"]],
+  ["Notifications", "উপরের ঘণ্টা", 5, "app-এর ভেতরের notice", ["admin", "owner", "desk", "inst"]],
+  ["Profile", "/profile", 0, "নিজের তথ্য (আগেই আছে)", ["admin", "owner", "desk", "inst"]],
+];
+const RN = { owner: "Owner", desk: "Front desk", inst: "Instructor", admin: "Admin (আমরা)" };
+const FN = [
+  ["createStudio", 3, "Admin নতুন জিম, Owner আর তার লগইন বানান; Owner activation email পান"],
+  ["inviteStaff / setStaffStatus", 2, "Owner স্টাফ invite করেন বা বন্ধ করেন; খাতায় লেখা হয়"],
+  ["saveSessions", 4, "রুটিন save-এর আগে রুম বা instructor-এর সময় মিলে যাচ্ছে কিনা server-এ দেখা"],
+  ["importMembers", 4, "Excel-এর সারি পরীক্ষা: ফোন নম্বর ঠিক কিনা, আগে আছে কিনা; ঠিকগুলো save"],
+  ["sellPass", 5, "পাস + টাকা + রসিদ নম্বর একসাথে; খাতায় লেখা; রসিদের email"],
+  ["voidPayment", 5, "শুধু Owner, কারণ লিখতে হয়; বকেয়া ঠিক করা; Owner-কে notice"],
+  ["checkIn", 5, "পাস আর grace দিন দেখে ঢুকতে দেওয়া, grace বা আটকানো; ভিজিট এক কমানো"],
+  ["closeCashDay", 5, "দিনের নগদ যোগ করে গোনা টাকার সাথে মেলানো; গরমিল হলে কারণ লাগবে"],
+];
+function renderScreens() {
+  $("#scrtabs").innerHTML = Object.entries(RN).map(([k, v]) => '<button data-scr="' + k + '">' + v + "</button>").join("");
+  $("#fnlist").innerHTML = FN.map(([n, p, d]) => '<div class="fr"><code>' + n + "</code><div>" + d + '</div><span class="pill p-yes">ফেজ ' + bn(p) + "</span></div>").join("");
+}
+function pickScr(k) {
+  document.querySelectorAll("[data-scr]").forEach((b) => b.classList.toggle("sel", b.dataset.scr === k));
+  const list = SCR.filter((x) => x[4].includes(k));
+  $("#scrlist").innerHTML = "<h3>" + RN[k] + " লগইন করলে: " + bn(list.length) + "টা পাতা</h3><div>" + list.map(([n, r, p, d]) => '<div class="fr"><code>' + n + "</code><div>" + d + '<small style="color:var(--muted);font-weight:400">' + r + "</small></div>" + '<span class="pill ' + (p ? "p-yes" : "p-blk") + '">' + (p ? "ফেজ " + bn(p) : "আছে") + "</span></div>").join("") + "</div>";
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-scr]"); if (b) pickScr(b.dataset.scr); });
+
 /* phase 1 tasks */
 const P1 = [
-  { id: "1.1", lane: "a", who: "me", t: "ডেটাবেসের নকশা (১৫টা টেবিল)", what: "পুরো demo-র সব তথ্য কোন টেবিলে কীভাবে থাকবে: প্রতিটা ঘর (field), কোন টেবিল কোনটার সাথে যুক্ত, আর কোন নিয়ম মানতে হবে (যেমন টাকা কখনো মোছা যাবে না)। খসড়া নিচে “ডেটাবেস” অংশে আছে।", why: "ভিত ভুল হলে পরে পুরো বাড়ি ভাঙতে হয়। পরে টেবিল বদলালে পুরনো তথ্য আর পাতা দুটোই আবার ঠিক করতে হয়।", done: "১৫টা টেবিলের চূড়ান্ত নকশা, আপনি দেখে ok দিয়েছেন", needs: [] },
-  { id: "1.2", lane: "a", who: "me", t: "role আর অনুমতির ছক", what: "Admin, Owner, Front desk আর Instructor: কে কোন কাজ করতে পারবেন, কে শুধু দেখবেন। খসড়া নিচে “কে কী করবে” অংশে আছে।", why: "টেবিলের নিরাপত্তার নিয়ম আর menu, দুটোই এই ছক থেকে বানানো হবে।", done: "ছক চূড়ান্ত, আপনি ok দিয়েছেন", needs: [] },
-  { id: "1.3", lane: "a", who: "me", t: "পাতার তালিকা আর menu", what: "demo-তে কোন কোন পাতা থাকবে (প্রায় ১৫টা): প্রতিটা role-এর home, কোন পাতা থেকে কোন পাতায় যাওয়া যায়, আর menu-তে কী থাকবে।", why: "কী কী বানাতে হবে, তার পুরো তালিকা আগে থেকে জানা থাকবে। কোনো পাতা বাদ পড়বে না।", done: "পাতার তালিকা আর প্রতিটা role-এর menu", needs: ["1.2"] },
-  { id: "1.4", lane: "a", who: "me", t: "server-এর কাজের তালিকা", what: "কোন কাজ server-এ (Blocks Logic Function) হবে: পাস বিক্রি, টাকা বাতিল, চেক-ইন, “কে কী করল” খাতায় লেখা। কোন কাজ নিজে নিজে চলবে (Workflow): রোজ সকালে কার মেয়াদ শেষ হচ্ছে দেখা। আর কোন কোন email পাঠানো হবে।", why: "টাকার হিসাব browser-এ রাখলে কেউ চাইলে বদলে ফেলতে পারে। server-এ রাখলে নিরাপদ।", done: "server-এর কাজ আর email-এর তালিকা", needs: ["1.1"] },
+  { id: "1.1", lane: "a", who: "me", draft: true, t: "ডেটাবেসের নকশা (১৫টা টেবিল)", what: "পুরো demo-র সব তথ্য কোন টেবিলে কীভাবে থাকবে: প্রতিটা ঘর (field), কোন টেবিল কোনটার সাথে যুক্ত, আর কোন নিয়ম মানতে হবে (যেমন টাকা কখনো মোছা যাবে না)। খসড়া নিচে “ডেটাবেস” অংশে আছে।", why: "ভিত ভুল হলে পরে পুরো বাড়ি ভাঙতে হয়। পরে টেবিল বদলালে পুরনো তথ্য আর পাতা দুটোই আবার ঠিক করতে হয়।", done: "১৫টা টেবিলের চূড়ান্ত নকশা, আপনি দেখে ok দিয়েছেন", needs: [] },
+  { id: "1.2", lane: "a", who: "me", draft: true, t: "role আর অনুমতির ছক", what: "Admin, Owner, Front desk আর Instructor: কে কোন কাজ করতে পারবেন, কে শুধু দেখবেন। খসড়া নিচে “কে কী করবে” অংশে আছে।", why: "টেবিলের নিরাপত্তার নিয়ম আর menu, দুটোই এই ছক থেকে বানানো হবে।", done: "ছক চূড়ান্ত, আপনি ok দিয়েছেন", needs: [] },
+  { id: "1.3", lane: "a", who: "me", draft: true, t: "পাতার তালিকা আর menu", what: "demo-তে কোন কোন পাতা থাকবে (প্রায় ১৫টা): প্রতিটা role-এর home, কোন পাতা থেকে কোন পাতায় যাওয়া যায়, আর menu-তে কী থাকবে।", why: "কী কী বানাতে হবে, তার পুরো তালিকা আগে থেকে জানা থাকবে। কোনো পাতা বাদ পড়বে না।", done: "পাতার তালিকা আর প্রতিটা role-এর menu", needs: ["1.2"] },
+  { id: "1.4", lane: "a", who: "me", draft: true, t: "server-এর কাজের তালিকা", what: "কোন কাজ server-এ (Blocks Logic Function) হবে: পাস বিক্রি, টাকা বাতিল, চেক-ইন, “কে কী করল” খাতায় লেখা। কোন কাজ নিজে নিজে চলবে (Workflow): রোজ সকালে কার মেয়াদ শেষ হচ্ছে দেখা। আর কোন কোন email পাঠানো হবে।", why: "টাকার হিসাব browser-এ রাখলে কেউ চাইলে বদলে ফেলতে পারে। server-এ রাখলে নিরাপদ।", done: "server-এর কাজ আর email-এর তালিকা", needs: ["1.1"] },
   { id: "1.5", lane: "a", who: "me", ok: true, t: "জিম আলাদা রাখার পরীক্ষা", what: "dev-এ দুটো পরীক্ষার জিম বানিয়ে দেখব, একজনের তথ্য অন্যজন দেখতে পারেন কিনা। দুটো উপায় পরীক্ষা করব: Blocks Organizations, আর প্রতিটা সারিতে studioId বসিয়ে নিয়ম দিয়ে আটকানো।", why: "এটা ঠিক না করে টেবিল বানালে পরে সব টেবিল আবার বদলাতে হবে।", done: "কোন উপায়ে আলাদা রাখব তা ঠিক, পরীক্ষায় প্রমাণসহ", needs: ["1.1"] },
   { id: "1.6", lane: "a", who: "me", t: "দেখতে কেমন হবে", what: "রং, অক্ষর, বোতাম, টেবিল আর ফর্মের নিয়ম ঠিক করব। ৪টা মূল পাতার ছবি আঁকব: Owner-এর home, মেম্বার খোঁজা, পাস বিক্রি আর চেক-ইন।", why: "সব পাতা একই রকম সুন্দর আর গোছানো দেখাবে। প্রতিটা পাতায় আলাদা করে ভাবতে হবে না।", done: "ডিজাইনের নিয়ম আর ৪টা পাতার ছবি", needs: ["1.3"] },
-  { id: "1.7", lane: "b", who: "me", ok: true, t: "প্রথমবার কোড save (git)", what: "আগে ঠিক করব কোন ফাইল save হবে না: গোপন চাবির ফাইল (.env), certificate, .DS_Store আর node_modules। তারপর পুরো project প্রথমবার save করব।", why: "এখন পর্যন্ত কিছুই save করা নেই। কিছু ভাঙলে আগের অবস্থায় ফেরা যাবে।", done: "git-এ প্রথম save, কোনো গোপন ফাইল ছাড়া", needs: [] },
-  { id: "1.8", lane: "b", who: "me", t: "dev ঠিক আছে কিনা পরীক্ষা", what: "Blocks-এ লগইন ঠিক আছে কিনা আর ৭টা টেবিল আছে কিনা দেখব। app-এর ৮টা test, type check আর build চালাব।", why: "নতুন কাজের আগে পুরনো কিছু ভাঙা থাকলে এখনই ধরা পড়বে।", done: "সব test পাস করে, build হয়", needs: [] },
-  { id: "1.9", lane: "b", who: "me", t: "ইংরেজি আর নাম", what: "Start পাতার ৪৫ লাইন বাংলা ইংরেজি করব, আর ৪ জায়গায় নাম বদলে “Pulse Studio” করব। সব পাতার লেখা এক তালিকায় আনব।", why: "app ইংরেজিতে হবে। লেখা এক জায়গায় থাকলে পরে বদলানো সহজ।", done: "app-এ কোথাও বাংলা নেই, নাম Pulse Studio", needs: ["1.7"] },
+  { id: "1.7", lane: "b", who: "me", fin: true, t: "প্রথমবার কোড save (git)", what: "আগে ঠিক করব কোন ফাইল save হবে না: গোপন চাবির ফাইল (.env), certificate, .DS_Store আর node_modules। তারপর পুরো project প্রথমবার save করব।", why: "এখন পর্যন্ত কিছুই save করা নেই। কিছু ভাঙলে আগের অবস্থায় ফেরা যাবে।", done: "git-এ প্রথম save, কোনো গোপন ফাইল ছাড়া", needs: [] },
+  { id: "1.8", lane: "b", who: "me", fin: true, t: "dev ঠিক আছে কিনা পরীক্ষা", what: "Blocks-এ লগইন ঠিক আছে কিনা আর ৭টা টেবিল আছে কিনা দেখব। app-এর ৮টা test, type check আর build চালাব।", why: "নতুন কাজের আগে পুরনো কিছু ভাঙা থাকলে এখনই ধরা পড়বে।", done: "সব test পাস করে, build হয়", needs: [] },
+  { id: "1.9", lane: "b", who: "me", fin: true, t: "ইংরেজি আর নাম", what: "Start পাতার ৪৫ লাইন বাংলা ইংরেজি করব, আর ৪ জায়গায় নাম বদলে “Pulse Studio” করব। সব পাতার লেখা এক তালিকায় আনব।", why: "app ইংরেজিতে হবে। লেখা এক জায়গায় থাকলে পরে বদলানো সহজ।", done: "app-এ কোথাও বাংলা নেই, নাম Pulse Studio", needs: ["1.7"] },
   { id: "1.10", lane: "b", who: "me", ok: true, t: "Blocks-এ ভাষা English", what: "Blocks-এর ভাষার সেবায় (Localization) English মূল ভাষা করব, আর লেখার তালিকা সেখানে পাঠাব।", why: "সব কিছু Blocks দিয়ে হবে, তাই app লেখাও নেবে Blocks থেকে।", done: "Blocks থেকে লেখা আসে", needs: ["1.9"] },
   { id: "1.11", lane: "c", who: "me", ok: true, t: "Blocks dev-এ সব টেবিল বানানো", what: "নকশা অনুযায়ী ৮টা নতুন টেবিল বানাব। পুরনো ৭টায় studioId আর নতুন ঘর যোগ করব। তারপর Blocks-কে নতুন করে চালু (reload) করব।", why: "এরপরের সব ফেজ এই টেবিলগুলোতে তথ্য রাখবে।", done: "dev-এ ১৫টা টেবিল, প্রতিটায় studioId", needs: ["1.1", "1.5", "1.7"] },
   { id: "1.12", lane: "c", who: "me", ok: true, t: "টেবিলের নিরাপত্তার নিয়ম", what: "Blocks Data-তে নিয়ম বসাব: কোন role কোন টেবিল পড়তে পারবে আর কোনটায় লিখতে পারবে। Payment আর AuditLog-এ শুধু server লিখতে পারবে।", why: "app-এর menu লুকিয়ে রাখলেই যথেষ্ট না, তথ্যের দরজাতেও তালা লাগাতে হয়।", done: "ভুল role দিয়ে পড়তে বা লিখতে গেলে Blocks আটকায়", needs: ["1.11", "1.2"] },
@@ -623,7 +685,7 @@ const P1 = [
   { id: "1.14", lane: "c", who: "me", t: "app-এর নতুন কাঠামো", what: "নতুন layout বানাব, role অনুযায়ী menu দেখাব, আর ১.৩-এর সব পাতার জন্য খালি জায়গা রাখব (পাতা আছে, কাজ পরের ফেজে)। ১.৬-এর ডিজাইনের নিয়মও বসাব।", why: "পরের ফেজগুলোতে শুধু খালি পাতা ভরতে হবে, কাঠামো আর বদলাতে হবে না।", done: "লগইন করলে role অনুযায়ী নতুন menu দেখা যায়", needs: ["1.3", "1.6", "1.9", "1.13"] },
   { id: "1.15", lane: "c", who: "me", ok: true, t: "পরীক্ষার জন্য নমুনা তথ্য", what: "dev-এ ছোট একটা নমুনা জিম বানাব: ২টা শাখা, ৩ জন স্টাফ, ২০ জন মেম্বার আর ৩ ধরনের পাস। একটা script দিয়ে, যাতে যেকোনো সময় আবার বানানো যায়।", why: "খালি app-এ কিছু পরীক্ষা করা যায় না।", done: "dev-এ নমুনা জিম আছে", needs: ["1.11"] },
   { id: "1.16", lane: "you", who: "you", t: "stg environment বানানো", what: "Blocks portal-এ Mindbody project-এ stg environment যোগ করা।", why: "ভাই প্রতিটা ফেজ শেষে stg-তে দেখবেন। এটা শুধু portal থেকে বানানো যায়।", done: "stg-এর ঠিকানা আমাকে জানাবেন", needs: [] },
-  { id: "1.17", lane: "you", who: "you", t: "GitHub repo, আর Blocks-এ GitHub যুক্ত করা", what: "কোড রাখার জন্য একটা GitHub repo বানানো। তারপর Blocks portal-এ সেই GitHub account যুক্ত করা।", why: "Blocks stg-তে app তোলে GitHub থেকে। আমি দেখেছি, এখন কোনো GitHub যুক্ত নেই।", done: "repo-র নাম আমাকে জানাবেন", needs: [] },
+  { id: "1.17", lane: "you", who: "you", t: "Blocks-এ GitHub যুক্ত করা", what: "repo তৈরি: github.com/mdsalehin/MindBody, আর কোড সেখানে চলে গেছে (main, dev, stg)। বাকি আছে Blocks portal-এ এই GitHub account যুক্ত করা।", why: "Blocks stg-তে app তোলে GitHub থেকে। এখনও Blocks-এ কোনো GitHub যুক্ত নেই।", done: "Blocks-এ GitHub যুক্ত হলে আমাকে জানাবেন", needs: [] },
   { id: "1.18", lane: "you", who: "you", t: "নকশা দেখে ok দেওয়া", what: "ডেটাবেস, role-এর ছক আর পাতার তালিকা দেখে বলবেন ঠিক আছে কিনা। দরকার হলে ভাইকেও দেখাবেন।", why: "নকশা ঠিক হলে তবেই Blocks-এ টেবিল বানাব।", done: "আপনার ok", needs: ["1.1", "1.2", "1.3"] },
   { id: "1.19", lane: "d", who: "me", ok: true, t: "GitHub-এ পাঠানো, stg-তে তোলা", what: "main, dev আর stg branch GitHub-এ পাঠাব। stg-তে লগইনের ব্যবস্থা, টেবিল আর নিয়ম বসাব, তারপর Blocks Release দিয়ে app তুলব।", why: "এরপর প্রতিটা ফেজ শেষে শুধু আবার তুললেই হবে।", done: "stg-এর ঠিকানায় app খোলে, লগইন চলে", needs: ["1.16", "1.17", "1.14", "1.12"] },
   { id: "1.20", lane: "d", who: "both", t: "ফেজ ১ শেষ, মিলিয়ে দেখা", what: "আপনি dev আর stg-তে লগইন করে নতুন menu দেখবেন। আমি history লিখে রাখব আর এই পাতা আপডেট করব।", why: "নিচের ৬টা শর্ত মিললে তবেই ফেজ ২ শুরু।", done: "৬টা শর্তই মেলে", needs: ["1.19", "1.15", "1.10"] },
@@ -647,7 +709,7 @@ const DB = {
   PassType: { bn: "পাসের ধরন (দোকানের তালিকা)", st: "new", ph: 4, rel: ["Studio", "MemberPass"], rule: "Owner বানান। দাম বদলালে আগে বিক্রি হওয়া পাসের দাম বদলায় না।",
     f: [["studioId", "কোন জিমের"], ["name", "যেমন “Monthly Gym”"], ["kind", "time (দিন ধরে) / visits (কতবার)"], ["durationDays", "কতদিন চলবে"], ["visits", "কতবার আসা যাবে (visits হলে)"], ["price", "দাম (৳)"], ["admissionFee", "ভর্তি ফি (৳)"], ["isIntroOffer", "নতুনদের জন্য, একজন একবারই কিনতে পারবেন"], ["coversClasses", "ক্লাসেও আসা যাবে কিনা"], ["allowFreeze, maxFreezeDays", "থামিয়ে রাখা যায় কিনা, সর্বোচ্চ কতদিন"], ["isActive", "বিক্রি চালু কিনা"]] },
   MemberPass: { bn: "মেম্বারের কেনা পাস", st: "new", ph: 5, rel: ["Member", "PassType", "Payment", "CheckIn", "StaffMember", "NoticeLog"], rule: "বিক্রির সময় দাম আর মেয়াদ কপি করে রাখা হয়। বাকি টাকা থাকলে due-তে দেখায়।",
-    f: [["studioId", "কোন জিমের"], ["memberId", "কার"], ["passTypeId", "কোন ধরনের"], ["startDate, endDate", "শুরু আর শেষ"], ["visitsLeft", "আর কতবার আসা যাবে"], ["price", "বিক্রির সময়ের দাম"], ["paid, due", "কত দেওয়া হয়েছে, কত বাকি"], ["status", "active / frozen / expired / cancelled"], ["frozenFrom, frozenTo", "কবে থেকে কবে পর্যন্ত থামানো"], ["soldByStaffId", "কে বিক্রি করলেন"]] },
+    f: [["studioId", "কোন জিমের"], ["memberId", "কার"], ["passTypeId", "কোন ধরনের"], ["startDate, endDate", "শুরু আর শেষ"], ["visitsLeft", "আর কতবার আসা যাবে"], ["price", "বিক্রির সময়ের দাম"], ["paid, due", "কত দেওয়া হয়েছে, কত বাকি"], ["promisedDate", "বাকি টাকা কবে দেবেন বলেছেন"], ["status", "active / frozen / expired / cancelled"], ["frozenFrom, frozenTo", "কবে থেকে কবে পর্যন্ত থামানো"], ["soldByStaffId", "কে বিক্রি করলেন"]] },
   Payment: { bn: "টাকা নেওয়া", st: "new", ph: 5, rel: ["Member", "MemberPass", "CashDay", "StaffMember", "NoticeLog", "AuditLog"], rule: "কখনো মোছা যায় না। ভুল হলে কারণ লিখে বাতিল (void) করা হয়, আর সেটাও খাতায় থাকে। শুধু server লেখে।",
     f: [["studioId", "কোন জিমের"], ["memberId", "কে দিলেন"], ["memberPassId", "কোন পাসের জন্য"], ["amount", "কত টাকা (৳)"], ["method", "এখন শুধু cash"], ["receiptNo", "রসিদ নম্বর, যেমন R-2026-0001"], ["receivedByStaffId", "কে নিলেন"], ["receivedAt", "কখন"], ["cashDayId", "কোন দিনের ক্যাশে"], ["status", "paid / voided"], ["voidReason, voidedByStaffId, voidedAt", "বাতিল হলে: কেন, কে, কখন"]] },
   CashDay: { bn: "দিনের ক্যাশ মেলানো", st: "new", ph: 5, rel: ["Location", "StaffMember", "Payment"], rule: "দিনের শেষে স্টাফ যত টাকা গুনলেন, আর app-এর হিসাবে যত থাকার কথা, এই দুটোর তুলনা। গরমিল হলে কারণ লিখতে হয়।",
@@ -663,7 +725,7 @@ const DB = {
   AuditLog: { bn: "“কে কী করল” খাতা", st: "new", ph: 5, rel: ["StaffMember", "Payment"], rule: "শুধু server লেখে। কেউ বদলাতে বা মুছতে পারে না, Owner নিজেও না। টাকা, পাস আর স্টাফের সব কাজ এখানে লেখা থাকে।",
     f: [["studioId", "কোন জিমের"], ["actorStaffId", "কে করলেন"], ["action", "যেমন payment.void, staff.disable"], ["entity, entityId", "কোন টেবিলের কোন সারি"], ["before, after", "আগে কী ছিল, পরে কী হলো"], ["at", "কখন"]] },
   NoticeLog: { bn: "বার্তার খাতা", st: "new", ph: 5, rel: ["Member", "Payment", "MemberPass"], rule: "রোজ সকালের কাজ (Workflow) যাতে একই বার্তা দুবার না পাঠায়, তার হিসাব।",
-    f: [["studioId", "কোন জিমের"], ["memberId", "কাকে"], ["kind", "receipt / expiry_soon / expired"], ["channel", "email / inapp"], ["refId", "কোন টাকা বা পাসের জন্য"], ["sentAt", "কখন"], ["status", "sent / failed"]] },
+    f: [["studioId", "কোন জিমের"], ["memberId", "কাকে"], ["kind", "receipt / expiry_soon / expired / payment_voided"], ["channel", "email / inapp"], ["refId", "কোন টাকা বা পাসের জন্য"], ["sentAt", "কখন"], ["status", "sent / failed"]] },
 };
 const STL = { have: ["আছে", "p-yes"], chg: ["আছে, বদলাবে", "p-part"], new: ["নতুন", "p-blk"] };
 function renderDb() {
@@ -704,7 +766,7 @@ function renderRoles() {
 const WHO = { me: "আমি", you: "আপনি", both: "দুজনে" };
 const tLabel = (id) => bn(id);
 function renderBoard() {
-  $("#board").innerHTML = LANES.map(([k, h, s]) => `<div class="lane ${k === "you" ? "you" : ""}"><h4>${h}<small>${s}</small></h4>${P1.filter((x) => x.lane === k).map((x) => `<button class="task" data-t="${x.id}"><span class="tid">${tLabel(x.id)} <span class="who ${x.who}">${WHO[x.who]}</span>${x.ok ? '<span class="who ok">আপনার ok</span>' : ""}</span><b>${x.t}</b></button>`).join("")}</div>`).join("");
+  $("#board").innerHTML = LANES.map(([k, h, s]) => `<div class="lane ${k === "you" ? "you" : ""}"><h4>${h}<small>${s}</small></h4>${P1.filter((x) => x.lane === k).map((x) => `<button class="task" data-t="${x.id}"><span class="tid">${tLabel(x.id)} <span class="who ${x.who}">${WHO[x.who]}</span>${x.fin ? '<span class="who me">✓ শেষ</span>' : x.draft ? '<span class="who both">খসড়া তৈরি</span>' : x.ok ? '<span class="who ok">আপনার ok</span>' : ""}</span><b>${x.t}</b></button>`).join("")}</div>`).join("");
   $("#exit").innerHTML = EXIT.map((x) => `<li><span>${x}</span></li>`).join("");
   $("#oks").innerHTML = P1.filter((x) => x.ok).map((x) => `<div class="oi"><span>${tLabel(x.id)} · ${x.t}</span><span class="pill p-blk">ok</span></div>`).join("");
 }
@@ -727,6 +789,6 @@ function pickTask(id) {
 }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (b) pickTask(b.dataset.t); });
 
-renderStrip(); renderBuilding(); renderMatrix(); renderBoard(); renderDb(); renderRoles(); renderPrd();
-pickPhase(0); pickFloor(5); pickTask("1.1"); pickDb("Payment"); pickPrd("p5");
+renderStrip(); renderBuilding(); renderMatrix(); renderBoard(); renderDb(); renderRoles(); renderPrd(); renderScreens();
+pickPhase(0); pickFloor(5); pickTask("1.1"); pickDb("Payment"); pickPrd("p5"); pickScr("desk");
 </script>

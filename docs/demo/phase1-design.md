@@ -1,0 +1,173 @@
+# Pulse Studio demo: phase 1 design
+
+Status: **draft for approval** (tasks 1.1–1.4 of the demo plan). Date: 2026-11-19.
+Plan page (Bangla): https://claude.ai/artifact/CE3gDyKNy1ZnMHJ1uGCsPm
+Scope source: `docs/prd/word/generator/data/demo.js`. It maps all 103 PRD requirements to a demo phase, a change, a cut or later.
+
+## 1. Scope in one paragraph
+
+The demo is a working **English web app** on SELISE Blocks. It runs only in Blocks **dev and stg**, with no prod and no custom domain.
+
+- **Who logs in:** Admin (us), Owner, Front desk and Instructor. Members are records only and do not log in.
+- **Payments:** cash only.
+- **Messages:** go to the in-app notification bell (Blocks Notifier) and email (Blocks Mail).
+- **Cut:** SMS, OTP, bKash, offline mode, WhatsApp, the phone app, and member photos other than the profile photo.
+
+## 2. Studio isolation (task 1.5, to be proven in dev)
+
+Every table gets a `studioId`. Two ways to enforce it are tested in dev before any table is created.
+
+| Option | How | Pros | Cons |
+|---|---|---|---|
+| A. Blocks Organizations | One organization per studio. Blocks stamps `OrganizationId` on every row. The user switches org with `auth.switchOrganization`. | Native to Blocks. Studio staff can never see another org. | `isMultiOrgEnabled` is **false** in this project. Turning it on is a project-level change that needs approval. Unknown whether Data Gateway filters by the active org automatically. |
+| B. `studioId` + row-level policy | Custom access (`accessLevel 3`) with an RLS policy matching `studioId` to the user's studio. Money tables are written only by Logic Functions. | No project-level switch. Explicit in `rules.json`. | The policy `ruleGroup` syntax is undocumented. Must prove it can compare a row field with a user attribute. |
+
+**Fallback if neither can be proven:** keep `studioId`, filter in the app, and route every write through Logic Functions that check the caller's studio. This is acceptable for a demo but not for real software. If used, it will be stated in the demo notes.
+
+**Spike steps** (needs approval because it changes dev):
+
+1. Create a throwaway schema `IsoTest`.
+2. Create two test users in two studios.
+3. Try option B, then option A.
+4. Delete everything created.
+
+## 3. Data model (task 1.1)
+
+Conventions:
+
+- Every table has `studioId: String` (required).
+- Blocks adds `ItemId`, `CreatedDate`, `CreatedBy`, `LastUpdatedDate`, `LastUpdatedBy` and `OrganizationId`. We never define these ourselves.
+- Money is stored as `Int` whole taka (BDT has no paisa in practice at a gym counter).
+- Dates are ISO `DateTime`, shown in Asia/Dhaka.
+- Status values are lower-case strings.
+
+Legend: **E** = exists today, **E\*** = exists, fields change, **N** = new.
+
+### Studio and people
+
+| Table | St | Fields | Rules |
+|---|---|---|---|
+| Studio | E\* | name, businessType (gym/studio/both), logoFileId, phone, address, currencyCode (BDT), timeZone (Asia/Dhaka), graceDays (Int, default 3), isActive | Created only by Admin. Owner edits own studio. Drop `freeCancelHours` and `primaryColor` from the demo UI (keep the fields). |
+| Location | E\* | studioId, name, address, isArchived | |
+| Room | E\* | studioId, locationId, name, capacity, isArchived | |
+| StaffMember | E\* | studioId, userId (Blocks IAM user id), fullName, email, phone, role (owner/frontdesk/instructor), canTeach, status (active/disabled) | Never deleted, only disabled, so names stay on old records. Replaces `isArchived` with `status`. |
+
+### Members and passes
+
+| Table | St | Fields | Rules |
+|---|---|---|---|
+| Member | N | studioId, memberNo (M-0001), fullName, phone (+880…), phoneLast4, email, gender, photoFileId, homeLocationId, joinedOn, notes, status (active/archived) | `phoneLast4` is stored for fast search. Phone is unique per studio. Email is optional; without it no email notices are sent. |
+| PassType | N | studioId, name, kind (time/visits), durationDays, visits, price, admissionFee, isIntroOffer, coversClasses, allowFreeze, maxFreezeDays, isActive | A price change never alters passes already sold. |
+| MemberPass | N | studioId, memberId, passTypeId, startDate, endDate, visitsLeft, price, paid, due, promisedDate, status (active/frozen/expired/cancelled), frozenFrom, frozenTo, soldByStaffId | Price and validity are copied at sale. `due = price + admission − paid`. |
+
+### Money and attendance
+
+| Table | St | Fields | Rules |
+|---|---|---|---|
+| Payment | N | studioId, memberId, memberPassId, amount, method (cash), receiptNo (R-2026-0001), receivedByStaffId, receivedAt, cashDayId, status (paid/voided), voidReason, voidedByStaffId, voidedAt | **Never deleted. Written only by Logic Functions.** Void needs a reason and the Owner role. |
+| CashDay | N | studioId, locationId, staffId, date, expected, counted, difference, note, closedAt | One open day per staff per location. A difference requires a note. |
+| CheckIn | N | studioId, memberId, memberPassId, locationId, at, byStaffId, result (ok/grace/blocked) | `grace` = inside graceDays after expiry. `blocked` rows are kept, so refused visits are visible. |
+
+### Classes (already built in slice 1)
+
+| Table | St | Fields | Rules |
+|---|---|---|---|
+| ClassType | E\* | studioId, name, description, durationMinutes, defaultCapacity, color, isArchived | |
+| ScheduleRule | E\* | studioId, classTypeId, roomId, instructorId, daysOfWeek, startTime, startDate, weeks, capacity | |
+| ClassSession | E\* | studioId, ruleId, classTypeId, roomId, instructorId, startAt, endAt, capacity, status (scheduled/cancelled) | The clash check moves to a Logic Function (FR-SCH-03). |
+
+### Logs
+
+| Table | St | Fields | Rules |
+|---|---|---|---|
+| AuditLog | N | studioId, actorStaffId, action (e.g. payment.void, staff.disable, pass.freeze), entity, entityId, before (JSON string), after (JSON string), at | Written only by Logic Functions. No edit or delete for anyone. Read by Owner only. |
+| NoticeLog | N | studioId, memberId, kind (receipt/expiry_soon/expired/payment_voided), channel (email/inapp), refId, sentAt, status (sent/failed) | Stops the daily workflow from sending the same notice twice. |
+
+Later, only if time allows: **Booking** (studioId, sessionId, memberId, status, bookedByStaffId), front-desk booking only (FR-BKG-05).
+
+## 4. Roles and permissions (task 1.2)
+
+Blocks IAM roles: `platform-admin`, `owner`, `frontdesk`, `instructor`.
+
+Legend: ✓ do · V view · ✕ none.
+
+| Action | Admin | Owner | Front desk | Instructor |
+|---|---|---|---|---|
+| Create studio, list all studios | ✓ | ✕ | ✕ | ✕ |
+| Studio settings (name, branches, rooms, grace days) | ✕ | ✓ | V | ✕ |
+| Invite and disable staff | creates Owner | ✓ | ✕ | ✕ |
+| Members: add, edit, import | ✕ | ✓ | ✓ | V (name, last 3 phone digits) |
+| Pass types and prices | ✕ | ✓ | V | ✕ |
+| Sell pass, take cash | ✕ | ✓ | ✓ | ✕ |
+| Void payment (with reason) | ✕ | ✓ | ✕ | ✕ |
+| Close cash day | ✕ | all | own | ✕ |
+| Check members in | ✕ | ✓ | ✓ | ✕ |
+| Schedule and class types | ✕ | ✓ | V | own classes V |
+| Activity (audit) log | ✕ | V | ✕ | ✕ |
+
+## 5. Screens and menus (task 1.3)
+
+| # | Screen | Route | Phase | Admin | Owner | Desk | Instr. |
+|---|---|---|---|---|---|---|---|
+| 1 | Sign in (Blocks hosted) | /login | built | ✓ | ✓ | ✓ | ✓ |
+| 2 | Today (role home, ≤ 3 big actions) | / | 2 | | ✓ | ✓ | ✓ |
+| 3 | Studios (admin) | /admin/studios | 3 | ✓ | | | |
+| 4 | New studio + owner (admin) | /admin/studios/new | 3 | ✓ | | | |
+| 5 | Studio setup (profile, branches, rooms, grace days) | /setup | 3 | | ✓ | | |
+| 6 | Staff (invite, disable) | /staff | 2 | | ✓ | | |
+| 7 | Members list and search | /members | 4 | | ✓ | ✓ | V |
+| 8 | Member detail (passes, payments, visits) | /members/:id | 4 | | ✓ | ✓ | |
+| 9 | Add / edit member | /members/new | 4 | | ✓ | ✓ | |
+| 10 | Import members from Excel | /members/import | 4 | | ✓ | ✓ | |
+| 11 | Pass types | /passes | 4 | | ✓ | V | |
+| 12 | Class types | /class-types | 4 | | ✓ | | |
+| 13 | Schedule | /schedule | 4 | | ✓ | V | own |
+| 14 | Sell pass (checkout, cash, receipt) | /sell | 5 | | ✓ | ✓ | |
+| 15 | Check-in | /check-in | 5 | | ✓ | ✓ | |
+| 16 | Payments (list, void) | /payments | 5 | | ✓ | own | |
+| 17 | Cash day (close and count) | /cash | 5 | | ✓ | ✓ | |
+| 18 | Activity log | /activity | 5 | | ✓ | | |
+| 19 | Notifications (bell) | top bar | 5 | ✓ | ✓ | ✓ | ✓ |
+| 20 | Profile | /profile | built | ✓ | ✓ | ✓ | ✓ |
+
+**Menus:**
+
+- **Owner:** Today, Check-in, Sell pass, Members, Payments, Cash, Schedule, Passes, Class types, Staff, Studio setup, Activity.
+- **Front desk:** Today, Check-in, Sell pass, Members, Cash, Schedule.
+- **Instructor:** Today, Schedule, Members.
+- **Admin:** Studios.
+
+The current "Start here" page becomes the Owner's setup checklist inside Studio setup (FR-SET-05).
+
+## 6. Server work (task 1.4)
+
+**Logic Functions** (Node, called from the app with `blocksClient.logic.functions.call`):
+
+| Function | Does | Phase |
+|---|---|---|
+| createStudio | Admin only. Creates Studio + StaffMember(owner) + IAM user and role, then sends the activation email. | 3 |
+| inviteStaff / setStaffStatus | Owner only. Creates the IAM user with a role, or disables the user and the StaffMember. Writes AuditLog. | 2 |
+| saveSessions | Clash check (room, instructor) on the server, then save. | 4 |
+| importMembers | Validates rows (phone format, duplicates) and returns the rows with errors. Saves only the valid rows. | 4 |
+| sellPass | Creates MemberPass + Payment (receipt number, cash day). Writes AuditLog, queues the receipt notice. | 5 |
+| voidPayment | Owner only, reason required. Sets the payment to voided and adjusts MemberPass due. Writes AuditLog, notifies the owner. | 5 |
+| checkIn | Reads the active pass and grace days. Writes CheckIn with ok, grace or blocked. Decrements visits. | 5 |
+| closeCashDay | Sums cash payments into expected, takes counted, and requires a note on any difference. | 5 |
+
+**Workflow** (schedule): every day at 07:00 Asia/Dhaka, find passes expiring in 3 days or expired yesterday. Skip anything already in NoticeLog. Send the email and the in-app notice, then write NoticeLog. Phase 5.
+
+**Email templates** (Blocks Mail):
+
+- staff invite: Blocks activation, existing;
+- payment receipt;
+- pass expiring in 3 days;
+- pass expired;
+- payment voided (to the owner).
+
+**Secrets:** none needed for the demo (no SMS or payment gateway).
+
+## 7. Open points
+
+- Studio isolation option: decided by the spike (§2).
+- Whether an Owner can call IAM user creation from the browser. Assumed no, so it goes through a Logic Function with its own credentials. To verify in phase 2.
+- Blocks Release builds from the GitHub repo. The app lives in `web/` (Dockerfile there). Check whether Release supports a subfolder or needs the Dockerfile at the root. Phase 1, task 1.19.

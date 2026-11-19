@@ -1,5 +1,31 @@
 # Mindbody — history (newest first)
 
+## 2026-11-19 — Demo phase 1 started: dev check, English, design draft
+- **1.8 dev check:** done.
+  - Blocks reachable with 7 schemas. `blocks doctor` is only "not ok" because the cached access token expired; the refresh token is valid.
+  - 8/8 tests, `tsc` and build all pass.
+- **1.9 English and name:** done.
+  - `StartPage.tsx` rewritten in English, and its content updated to the demo: members don't log in, cash only, phases 2–5 flow.
+  - Name changed to "Pulse Studio" in the sidebar (now uses `t("app.name")`), dictionary, `index.html`, `styles.css` comment and `blocks/localization/common.en.json` (local only; push is task 1.10, needs ok).
+  - No Bangla left in `web/src`. Lint and tests pass.
+  - Scope change: other pages keep inline English strings. They move to the dictionary when rebuilt in their phase, which avoids churn before the new shell (1.14).
+- **1.1–1.4 design drafts:** `docs/demo/phase1-design.md` covers the data model (15 tables), roles matrix, 20 screens and menus, 8 Logic Functions, the daily workflow and 5 emails. Also added to the plan page as the "পাতা ও server" section. Waiting for the user's ok (1.18).
+- **Blocks findings for isolation (1.5):**
+  - Blocks auto-adds `OrganizationId` to every row.
+  - `isMultiOrgEnabled` is false; `iam organizations list` returns `multi_org_disabled`.
+  - Data policies have `ruleGroup`/`priority`/`isAllowPolicy`, but the `ruleGroup` syntax is undocumented in the skill.
+  - Isolation will be proven with a throwaway schema in dev, after approval.
+- Not committed yet.
+
+## 2026-11-19 — Code on GitHub (task 1.7 done)
+- Repo: https://github.com/mdsalehin/MindBody (public when pushed; the user was advised to make it private because docs/ holds the PRD and pricing).
+- Added a root `.gitignore`: .DS_Store, node_modules, dist, .env*, .cert, *.pem.
+  - Checked before committing: no secrets staged. `web/.env.example` only has the public tenant id and OIDC client id.
+- Local git identity: `mdsalehin` with the GitHub noreply email (user's choice of the recommended option, via "ok").
+- Renamed master → main. First commit `1a88646` (208 files). Pushed `main`, `dev` and `stg`. Push used the Mac's stored GitHub login.
+- No AI attribution in the commit, per AGENTS.md.
+- Still open: connect GitHub in the Blocks portal (task 1.17) and create stg (1.16).
+
 ## 2026-11-19 — Brother's feedback: project is now a demo (6-phase plan)
 - **Decision:** Pulse Studio is a **demo**, not real software. App in English; explanations to the user stay in Bangla.
 - Brother's answers:

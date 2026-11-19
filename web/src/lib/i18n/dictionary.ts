@@ -1,5 +1,5 @@
 export const defaultDictionary = {
-  "app.name": "PulseStudio",
+  "app.name": "Pulse Studio",
   "nav.start": "Start here",
   "nav.schedule": "Schedule",
   "nav.setup": "Studio setup",
