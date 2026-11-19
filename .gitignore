@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# dependencies and build output
+node_modules/
+dist/
+
+# secrets and local certificates
+.env
+.env.local
+.env.*.local
+.cert/
+*.pem

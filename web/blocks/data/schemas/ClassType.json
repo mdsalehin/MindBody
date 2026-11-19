@@ -1,0 +1,7 @@
+{
+  "schemaName": "ClassType",
+  "collectionName": "ClassTypes",
+  "schemaType": 1,
+  "description": "A kind of class, e.g. Vinyasa Yoga 60 min.",
+  "fields": [ { "name": "name", "type": "String", "isArray": false }, { "name": "description", "type": "String", "isArray": false }, { "name": "durationMinutes", "type": "Int", "isArray": false }, { "name": "defaultCapacity", "type": "Int", "isArray": false }, { "name": "color", "type": "String", "isArray": false }, { "name": "isArchived", "type": "Boolean", "isArray": false } ]
+}

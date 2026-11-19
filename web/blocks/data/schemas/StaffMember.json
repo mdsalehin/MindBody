@@ -1,0 +1,7 @@
+{
+  "schemaName": "StaffMember",
+  "collectionName": "StaffMembers",
+  "schemaType": 1,
+  "description": "A person who works at the studio.",
+  "fields": [ { "name": "fullName", "type": "String", "isArray": false }, { "name": "email", "type": "String", "isArray": false }, { "name": "phone", "type": "String", "isArray": false }, { "name": "role", "type": "String", "isArray": false }, { "name": "canTeach", "type": "Boolean", "isArray": false }, { "name": "isArchived", "type": "Boolean", "isArray": false } ]
+}

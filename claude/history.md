@@ -1,0 +1,200 @@
+# Mindbody — history (newest first)
+
+## 2026-11-19 — Brother's feedback: project is now a demo (6-phase plan)
+- **Decision:** Pulse Studio is a **demo**, not real software. App in English; explanations to the user stay in Bangla.
+- Brother's answers:
+  - No SMS/OTP (use in-app notices + email). No online bKash. Cash only.
+  - No WhatsApp or support staffing. Profile photo only. No phone app (web only).
+  - Grace days 3, editable by owner. Proposed price kept. Name "Pulse Studio". VAT at standard BD rate. Blocks default storage.
+  - Blocks **dev + stg only**: no prod, no custom domain.
+- Demo scope = epic-map levels 1–4 in full, plus from level 5: cash, check-in, notices + email. Booking only if time remains.
+- My defaults (user can change):
+  - No recording of bKash payments either.
+  - Members don't log in.
+  - Consent text written by us.
+  - Owner interviews postponed.
+  - PIN, Ramadan mode, women-only classes and PT packages later.
+- Plan page: `docs/prd/PulseStudio-DemoPlan-bn.html` → https://claude.ai/artifact/CE3gDyKNy1ZnMHJ1uGCsPm. 6 phases, ~8 weeks for 1 developer:
+  1. Setup: English, stg, git.
+  2. Login and roles.
+  3. Studio setup and data separation.
+  4. Members, passes, classes.
+  5. Counter: cash, check-in, notices.
+  6. Demo data, stg, script.
+- Each phase is built on dev, then moved to stg for the brother to see.
+- Blocks check: only the `dev` environment exists. stg must be created in the Blocks portal; the CLI can't do it.
+- Old roadmap artifact now has a banner pointing to the demo plan. PRD v4.1 kept for the later real-software phase.
+- Waiting for the user's ok before starting phase 1.
+- **PRD → demo map:** each of the 103 FRs mapped in `docs/prd/word/generator/data/demo.js` (k = D/C/O/X/L, demo phase, bilingual change note). Shown on the plan page under "PRD → ফেজ".
+  - Result: 43 in demo (29 as written, 14 changed), 1 optional (FR-BKG-05), 13 cut by feedback, 46 later.
+  - By milestone: M1 32/42 in demo, M2 7/20, M3 4/23, BL 1/18.
+  - Demo is one milestone with 6 phases. M1–M3 stay for the real software.
+  - The PRD Word/PDF is **not yet updated** with the corrections. Planned as v4.2 with a Demo chapter, after the user's ok.
+- **Phase 1 reworked after the user's feedback.** It had no design work: no database schema, no app structure. It is now "Design & foundation", 20 tasks, ~2 weeks (total ~9 weeks), in four parts:
+  - **(a) Design:**
+    - 15-table data model (drafted on the page);
+    - role/permission matrix (drafted);
+    - screen list and menus;
+    - server tasks (Logic Functions and Workflow) and email list;
+    - multi-studio isolation test (Organizations vs studioId plus data policy);
+    - UI rules and 4 key screens.
+  - **(b) Housekeeping:** commit, dev check, English and name, Localization.
+  - **(c) Build:**
+    - push all tables to dev, adding studioId to the existing 7;
+    - data access policies;
+    - 4 IAM roles;
+    - new app shell with role menus and placeholder pages;
+    - seed data.
+  - **(d)** GitHub plus stg deploy, then the phase check.
+- Data model draft:
+  - Existing tables changed: Studio, Location, Room, StaffMember, ClassType, ScheduleRule, ClassSession.
+  - New tables: Member, PassType, MemberPass, Payment, CashDay, CheckIn, AuditLog, NoticeLog.
+  - Booking is optional.
+- Earlier, phase 1 had been broken into 13 tasks (new "ফেজ ১-এর কাজ" section on the plan page):
+  - Findings that shaped the tasks:
+    - Only `StartPage.tsx` has Bangla text. Other pages use hardcoded English, not the dictionary.
+    - `blocks/localization/common.en.json` still says "Blocks App".
+    - No repo is registered in Blocks Release, and GitHub is not connected. Release deploys from a branch named like the environment (`stg`).
+  - Tasks needing the user or the brother: create stg in the portal; create a GitHub repo and connect it in the portal.
+  - Five actions need the user's ok first: first commit, Localization push, GitHub push, stg login client/user/schemas, first stg deploy.
+
+## 2026-11-18 — Roadmap artifact (before coding)
+- `docs/prd/PulseStudio-Roadmap-bn.html` → https://claude.ai/artifact/Krv5FkwU9ny7EG8dP3jPux (private).
+- Contents:
+  - **Roadmap:** 12 clickable steps. The current step is 1, owner interviews. Each step shows what to build (tasks with days), the business reason, what must come first, acceptance, what it unlocks, and its release.
+  - **Epic map:** clicking an epic highlights its dependencies. No connector lines.
+  - **Click-through app demo:** desk, owner, client and instructor.
+  - Core loops, problem→solution→KPI table, 3 releases, pricing and margin, decisions mapped to steps, 10 design rules, and a do/don't list.
+  - **Week plan:** 1 or 2 developers, start date input, a first-14-days checklist (saved in the browser), DoR/DoD and roles.
+- Schedule estimate:
+  - 1 developer: first sale (1.0) ~week 17, MVP (1.1) ~week 27, launch (1.2) ~week 35.
+  - 2 developers: weeks 12 / 19 / 27.
+
+## 2026-11-18 — Final PRD v4.1 + TDD v2.1, Word and PDF
+- Second senior-architect review of PRD v4.0 against a full professional PRD checklist: 10 findings (F-19…F-28), all fixed. Still open: F-01 (owner interviews) and F-18 (external review).
+- Added to the PRD (data in `docs/prd/word/generator/data/ops.js`):
+  - §7.5 external integrations, with what happens when each fails.
+  - §7.6 key data.
+  - §18: 13 SMS messages with sample text and rules, 12 reports, 19 screen groups.
+  - §19: 18 edge cases, error message style, formats (৳ lakh grouping, dates, Asia/Dhaka, phone +880, week starts Saturday).
+  - §21: test levels, device matrix, defect severity S1–S4, release gate.
+  - §22: environments, release rules, rollout (pilot 1 → 3 gyms → 10 studios → launch), onboarding, support, monitoring, RPO/RTO, go-to-market.
+  - §24.3 RACI.
+  - OI-14 family shared phone, OI-15 staging/production projects, OI-16 support staffing.
+  - Appendix E: completeness checklist for reviewers.
+- Section references are now `§{key}` tokens resolved at build time; adding a chapter no longer breaks references.
+- PDFs added in `docs/prd/pdf/` (PRD BN 90 pages, PRD EN 76, TDD BN 37, TDD EN 33).
+  - Built by `tools/pdf.sh`: two passes so the TOC has real page numbers, and fonts copied into a temp LibreOffice profile because LibreOffice here does not see system fonts.
+- TDD v2.1:
+  - Old "Phase 2–4" wording replaced with M1–M3.
+  - Stale PRD section and story references fixed.
+- Removed an AI tool name from the v1.0 revision row.
+
+## 2026-11-17 — PRD v4.0 (tech-lead review) + TDD v2.0
+- Reviewed v3.1 as tech lead / architect: 18 findings (F-01…F-18), 16 fixed, 2 open (F-01 no owner interviews, F-18 no external review).
+- Bangladesh market research (Nov 2026, public sources):
+  - 8 local competitors; most hide prices or sell one-time licences (৳15k–311k).
+  - Foreign tools can't take BD payments (no Stripe; Vagaro not available).
+  - SMS ~৳0.31–0.64 per segment; Bangla SMS holds 70 chars.
+  - SSLCommerz 2.5%.
+  - Data protection law passed Apr 2026; biometric data is sensitive.
+  - BTRC: promotional SMS only 09:00–21:00.
+  - VAT 5% vs 15% unconfirmed.
+- PRD now built from data files (`docs/prd/word/generator/data/`):
+  - 103 requirements in 16 epics.
+  - 3 milestones: M1 Counter go-live (42), M2 Classes & client self-service (20), M3 Growth & trust (23), plus Backlog (18).
+  - 28 user stories, 43 tasks, 214 acceptance criteria, 13 KPIs with formulas/events.
+  - 6 personas from beginner to expert, 4 walkthroughs, privacy section, pricing (৳1,990/3,990/6,990, assumptions marked), discovery plan, traceability appendix.
+  - Build fails if any M1–M3 requirement lacks acceptance criteria or a story.
+- New requirements:
+  - FR-PAY-08 back-dated entry (found in walkthrough).
+  - FR-PRO-01…04 power users.
+  - FR-EASY-11 simple/detailed view.
+  - FR-GROW-07 enquiry book.
+  - FR-CHK-07/08 fingerprint import/ADMS.
+  - FR-SAFE-09 privacy requests.
+  - BR-26/27, NFR-19…22, OI-10…13.
+- Changes to existing requirements:
+  - Phone OTP is now primary; FR-ACC-09 is MFA only.
+  - Nagad, Rocket, card and bank added to payments.
+- TDD v2.0:
+  - 13 new endpoints (collectDue, voidPayment, getAuditLog, importMembers, sendSms, getSmsUsage, sendClientLink, getRetentionLists, shiftSchedule, syncOfflineQueue, importAttendanceLog, bulkAction, requestDataErasure).
+  - New tables and fields.
+  - Endpoint→milestone map computed from requirements.
+- Visual PRD (same artifact) v3.0: new “৪.০ এক নজরে” section (score before/after, epic map, milestones, why different, review log).
+- Checked: build validation passes; XML well-formed; textutil counts match in BN and EN; Quick Look renders Bangla. Page layout not rendered (no LibreOffice).
+
+## 2026-11-17 — PRD v3.1 / visual PRD v2.2: gaps, usability for non-tech users, new features
+- Word PRD (PS-PRD-001 v3.1, BN + EN): new §14 Gap analysis (GAP-01…18), §15 Usability (10 design rules, role home + max 5 menus, first-day path, usability acceptance test, NFR-14…18), §16 New features (34 FRs: FR-EASY/SAFE/OFF/GROW/BD, 15 of them MVP), BR-21…25, phase mapping, OI-06…09; glossary is now §17. Release plan phases 2–3 and risks updated. Total 93 FRs.
+- Content lives in `docs/prd/word/generator/prd-ease.js`; rebuilt all 4 Word files. TDD (PS-TDD-001) not yet updated with endpoints for the new FRs.
+- Visual PRD `docs/prd/PulseStudio-PRD-bn.html` v2.2 (same artifact link): new section ১৬ “সবার জন্য সহজ”: 3 personas, 18 gaps, counter mock-up, 10 rules with ✗/✓ examples, 34 features by group, scope guard. Decision changed: phone OTP login moves into the MVP.
+- Checked: XML well-formed, textutil counts (93 FR, 18 GAP, 25 BR, 18 NFR, 9 OI in both languages). Page layout not rendered (no LibreOffice).
+
+## 2026-11-16 — Formal documents (Word, BN + EN)
+- `docs/prd/word/`: PulseStudio-PRD-{BN,EN}.docx (PS-PRD-001 v3.0) and PulseStudio-TechDesign-API-{BN,EN}.docx (PS-TDD-001 v1.0). Page numbers, TOC, header/footer, revision history, approvals.
+- PRD: 59 numbered requirements (FR-SET/ACC/SCH/BKG/PAS/PAY/CHK/COM/REP) with priority + build status, 10 user stories with acceptance criteria, 20 business rules, 13 NFRs, release plan with exit criteria, risks, open issues, glossary.
+- TDD: architecture + call flow, Organization-per-studio isolation, 16 permissions × 5 roles, data access policies, 18 tables (7 exist ★), Data Gateway ops, 21 Logic Function endpoints (callers, input, output, errors, rules), 6 workflows, proxies, sequences, 13 error codes, frontend structure, migration, test plan.
+- Generator: `docs/prd/word/generator/` (node build.js ..). Not verified with LibreOffice (not installed); checked XML well-formed, textutil opens all 4, Quick Look cover renders Bangla correctly. TOC needs “Update Field” in Word if empty.
+
+## 2026-11-16 — PRD v2.1 (Bangladesh-first changes + MVP explained)
+- Same link: https://claude.ai/artifact/GKkVLCxgDt6tQugYUk9Bf1 · `docs/prd/PulseStudio-PRD-bn.html` (v2.0 backup was in scratchpad only).
+- Added: business type (Class studio / Gym mode), cash + manual bKash recording and end-of-day cash close (MVP), due list + expiry SMS (MVP), phone as client identity (email optional), SMS notifications, admission fee, Women-only classes, holidays, owner daily SMS summary, receipt no./VAT, share link/referral, PT packages; waiver optional.
+- New sections: §4 two business types, §9 "MVP কী" (in/out lists, a day in the gym with MVP, success = 3 studios run 4 weeks without paper and 1 agrees to pay), §17 changelog. 11 flowcharts (new: gym check-in, expiry & dues, cash close).
+- Roadmap: 0 market validation → 1 Owner setup (done) → 2 Owner login & roles (next code) → 3 Front Desk counter = first sellable → 4 Client online = MVP end → 5 Instructor + soon items → 6 growth. Time estimates added.
+- Decided: Bangladesh first, no Manager role, phone-first clients. Open: SMS provider, per-studio bKash merchant account, final price.
+
+## 2026-11-16 — Final PRD v2 (Bangla, visual) — replaces the English Claude Doc PRD
+- https://claude.ai/artifact/GKkVLCxgDt6tQugYUk9Bf1 · source `docs/prd/PulseStudio-PRD-bn.html`.
+- Adds what v1 lacked: 5 roles (Platform Admin, Owner, Front Desk, Instructor, Client) with a full permission matrix; login/signup/invite design; money flow (client → studio → PulseStudio); 8 interactive flowcharts; "if X then Y" business rules; screens per role; Blocks mapping; production checklist.
+- **Decisions (proposed, user to confirm):** launch Bangladesh first (BDT, bKash/Nagad, Bangla); no Manager role yet; email login first, phone OTP later; price ~৳4,500–6,000 per location/month.
+- **Roadmap reordered:** next is Phase 2 = login & roles (owner signup, staff invite, role permissions in Blocks IAM + data rules, studio data isolation, role-based menus), before booking.
+
+## 2026-11-16 — Flow map artifact
+- Interactive Bangla flow map: https://claude.ai/artifact/UE6McvBsffxt1RXbrhfghz — people → screens → Blocks tables (click to highlight), "what happens when you press Save" player (staff save, add class OK, add class with clash), and how tables link by ids (why setup order matters).
+
+## 2026-11-16 — "Start here" guide in the app
+- User confirmed live Blocks save works: 3 staff records visible on the Staff page (screenshot).
+- User did not understand the business/roles. Added in-app Bangla guide at `/` (`web/src/features/start/StartPage.tsx`): 5 setup steps with live done/not-done from Blocks Data, next step highlighted; role explanations (Owner, Front desk, Instructor, Client); the 6-step business loop marked "now / slice 2 / slice 3 / later". Schedule moved to `/schedule`.
+- Staff dialog now explains the chosen role. Roles are labels only — no permissions yet.
+
+## 2026-11-16 — Slice 1 flow tested + visual walkthrough
+- Blocks CLI has no record CRUD, and live Data writes need the user's login, so the flow was tested with the real scheduling code against an in-memory DB: `web/src/features/schedule/ownerFlow.test.ts` (10 steps: setup → staff → class types → add class → room clash blocked → instructor clash blocked → back-to-back ok → cancel one → reuse freed slot). All 8 tests pass.
+- Moved Add-class planning into `planClasses()` in `scheduling.ts` so the screen and the test run the same code.
+- Dev server checked: starts and serves pages (200).
+- Bangla step-by-step walkthrough: https://claude.ai/artifact/NupQSS9yYwm7n7EpTicVPA
+- Still not verified: saving to live Blocks from the browser (needs user login).
+
+## 2026-11-16 — Slice 1 built on Blocks (owner back office)
+- Checked Blocks Data: project had **0 schemas**. `blocks data config get` fails ("API returned HTML") — project uses default Blocks-managed storage; not blocking.
+- With user approval, created + reloaded 7 schemas (User access = signed-in users only): Studio, Location, Room, StaffMember, ClassType, ScheduleRule, ClassSession. Files in `web/blocks/data/schemas/`. Gateway reload → version 2.
+- React screens (`web/src/features/`): Schedule (home `/`, week calendar, add repeating class, cancel/restore one class), Studio setup (`/setup`: profile, branches, rooms), Staff (`/staff`), Class types (`/class-types`). Shared Data helper `src/lib/blocks/records.ts`; types + hooks `features/studio/model.ts`.
+- Scheduling rules are pure functions in `features/schedule/scheduling.ts` with 7 vitest tests (`npm test`). Clash = same room or same instructor overlapping; back-to-back allowed. Save is blocked on any clash.
+- Added vitest 5 (vitest 3 pulled vite 7 and broke `tsc`). Primary colour → teal. App renamed PulseStudio.
+- **Known limits:** clash check runs in the browser (two people saving at once could still double-book → move to a Blocks Logic function); single studio per Blocks project (no studioId/organisation yet); times use the browser's time zone; any signed-in user can edit everything (roles come later); not yet tested in the browser against live Blocks.
+
+## 2026-11-16 — PRD with market research
+- Researched Mindbody, Glofox, Vagaro, Momence, Arketa, WellnessLiving, Zen Planner, TeamUp (prices, complaints) plus retention data.
+- Wrote PRD as a Claude Doc: https://claude.ai/artifact/3H5dwSNW8Aav5945YGFxWG (working name **PulseStudio**).
+- Unique angle: no marketplace / clients stay the studio's, one all-in plan, **Road to 5** (retention holds >90% after 5th visit), **Pass Wallet** (every product = pass with covers/uses/expires), smart waitlist.
+- MVP = slices 1–3; appointments + native app later.
+- Made a simple Bangla visual explainer of the whole app (roles, 8 parts, 5 build steps, pitch, glossary): https://claude.ai/artifact/VmvtgEJt3yWLTdzBEM2E2Q
+- UI design canvas (Bangla, clickable): https://claude.ai/artifact/YGiWLwodRUocB7xq5ift3j — app map, 4 client phone screens (schedule, class detail, buy pass, me/QR/Road to 5), 4 web screens (owner dashboard, weekly schedule with clash warning, reception check-in, pass builder). Each has a "how it works" note. Instructor screens not designed yet.
+- **Decision:** web application first (owners, staff, clients; installable on phone); native mobile app later.
+- **Open:** launch country (decides payment gateway/currency), final name, price (~$59/location proposed).
+
+## 2026-11-16 — Blocks setup complete, first login works
+- **Decision:** build entirely on **SELISE Blocks OS** (user requirement). Replaces the earlier ASP.NET Core + MySQL + Angular plan.
+- Installed Blocks CLI `@seliseblocks/cli-os` 0.11.0 globally; logged in (account `default`, device-code flow).
+- Created Blocks project **Mindbody** — tenantId `Df5dcc33cc7b4429bad1a357a1d9ae617`, env `dev`, domain https://dfeepq.slsblx.com.
+- Vendored blocks-skills @ `c5b3ae9` (24 skills) into `.agents/skills/`, with front doors for Claude Code (`.claude/skills/`, `CLAUDE.md`), Junie (`.junie/skills/`); Codex/Copilot read `AGENTS.md` natively. Reporting: opt-out.
+- Login: public OIDC client **Mindbody Web** `8dce40a3-615f-442b-8117-45a2e05875c2`, redirect URIs `https://dfeepq.slsblx.com/login/callback` and `https://dfeepq.slsblx.com:5173/login/callback`; `isOidcEnabled: true`. Sign-in method: email + password.
+- Scaffolded React app with `blocks new web` → `web/`. `npm install`, `npm run cert` done; hosts entry `127.0.0.1 dfeepq.slsblx.com` added by user.
+- **Bug:** "Sign-in failed" after login. **Root cause:** project had 0 users. **Fix:** created first user `md.salahin@selisegroup.com` (role `clouduser`) via activation email; user set own password; login verified (Profile page shows Authenticated).
+
+## 2026-11-15 — Research and slice 1 design
+- Researched Mindbody / Glofox / Vagaro; agreed 5 slices: (1) studio, locations, staff & class schedule, (2) booking & check-in, (3) memberships, packages, payments, (4) appointments, (5) branded client app.
+- Wrote slice 1 design (`docs/superpowers/specs/2026-11-15-slice1-studio-staff-schedule-design.md`), builder-checked, published as artifact https://claude.ai/artifact/2gUZAhtm4KTswwBtpbGj1F. Key calls: multi-location, availability + time off, conflict checks as hard blocks, `CanTeach` capability, in-place session regeneration.
+- **Status:** design not yet approved, and still describes ASP.NET — must be rewritten for Blocks before feature work.
+
+## Next step
+User runs `npm run dev` in `web/`, opens https://dfeepq.slsblx.com:5173, and tests: Studio setup → Staff → Class types → Schedule (add class, see clash block). Then Phase 2 of PRD v2: login & roles (before booking).

@@ -1,0 +1,907 @@
+<title>PulseStudio রোডম্যাপ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: sticky tab bar on top; each tab is one view. Roadmap = numbered step list + detail panel. No connector lines: relations are shown by highlighting. */
+:root{
+  --bg:#f5f6f2; --surface:#ffffff; --ink:#1a2320; --muted:#59665f; --line:#dde3de; --soft:#eef2ee;
+  --brand:#0d7a62; --brand-soft:#dcf1e9;
+  --admin:#6d3fd1; --admin-soft:#efe9fd;
+  --owner:#0d7a62; --owner-soft:#dcf1e9;
+  --desk:#c2560f; --desk-soft:#fdeee2;
+  --coach:#1f6fd1; --coach-soft:#e3eefc;
+  --client:#c2387a; --client-soft:#fce7f1;
+  --yes:#167a3e; --yes-soft:#dcf3e4; --view:#8a6a00; --view-soft:#fbf1cf; --no:#a4302a; --no-soft:#fbe4e2;
+  --phone:#1a2320; --screen:#fbfcfa;
+  --display:"Baloo Da 2","Hind Siliguri",system-ui,sans-serif; --body:"Hind Siliguri",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1513; --surface:#171f1c; --ink:#e6eeea; --muted:#9fb0a8; --line:#2a3631; --soft:#1d2723;
+  --brand:#4cc8a6; --brand-soft:#15382f;
+  --admin:#b49bff; --admin-soft:#2a2247; --owner:#4cc8a6; --owner-soft:#15382f;
+  --desk:#f4a46a; --desk-soft:#3a2516; --coach:#7fb1ff; --coach-soft:#18294a;
+  --client:#f28bbd; --client-soft:#3d1a2c;
+  --yes:#6fd99a; --yes-soft:#163a24; --view:#e9c75c; --view-soft:#352c0c; --no:#f39a90; --no-soft:#3d1a17;
+  --phone:#000000; --screen:#121a17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1513; --surface:#171f1c; --ink:#e6eeea; --muted:#9fb0a8; --line:#2a3631; --soft:#1d2723;
+  --brand:#4cc8a6; --brand-soft:#15382f;
+  --admin:#b49bff; --admin-soft:#2a2247; --owner:#4cc8a6; --owner-soft:#15382f;
+  --desk:#f4a46a; --desk-soft:#3a2516; --coach:#7fb1ff; --coach-soft:#18294a;
+  --client:#f28bbd; --client-soft:#3d1a2c;
+  --yes:#6fd99a; --yes-soft:#163a24; --view:#e9c75c; --view-soft:#352c0c; --no:#f39a90; --no-soft:#3d1a17;
+  --phone:#000000; --screen:#121a17; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:clamp(24px,3.2vw,32px)}
+h3{font-size:20px}
+h4{font-size:17px}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.num{font-variant-numeric:tabular-nums}
+
+/* top bar */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:14px;padding-block:8px}
+.logo{font-family:var(--display);font-weight:700;font-size:20px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.logo i{width:12px;height:12px;border-radius:4px;background:var(--brand);display:inline-block}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{white-space:nowrap;text-decoration:none;color:var(--muted);padding:7px 12px;border-radius:999px;font-weight:600;font-size:15px;display:flex;gap:6px;align-items:center}
+nav.tabs a b{font-family:var(--display);color:var(--brand);font-size:13px;background:var(--brand-soft);border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center}
+nav.tabs a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+nav.tabs a[aria-current="page"] b{background:var(--bg);color:var(--ink)}
+main{padding-block:28px 90px}
+.view{display:flex;flex-direction:column;gap:26px}
+.lead{font-size:18px;max-width:70ch}
+.kicker{font-size:13px;letter-spacing:.06em;color:var(--brand);font-weight:700}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:900px){.grid3,.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-size:13.5px;font-weight:600;background:var(--soft);color:var(--muted);white-space:nowrap}
+.ms{font-family:var(--display);font-weight:700}
+.c-p0{--c:var(--admin);--cs:var(--admin-soft)} .c-M1{--c:var(--brand);--cs:var(--brand-soft)} .c-M2{--c:var(--coach);--cs:var(--coach-soft)} .c-M3{--c:var(--desk);--cs:var(--desk-soft)} .c-go{--c:var(--client);--cs:var(--client-soft)} .c-done{--c:var(--yes);--cs:var(--yes-soft)}
+.tag{background:var(--cs);color:var(--c)}
+.hint{display:flex;gap:10px;align-items:flex-start;background:var(--view-soft);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:15px}
+.hint b{color:var(--view)}
+ul.clean{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+ul.clean li{display:flex;gap:8px;align-items:flex-start}
+ul.clean li::before{content:"";flex:none;width:7px;height:7px;border-radius:2px;background:var(--c,var(--brand));margin-top:10px}
+.checks li::before{content:"✓";width:auto;height:auto;background:none;color:var(--yes);font-weight:700;margin-top:0}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 16px;font-weight:600;display:inline-flex;gap:8px;align-items:center}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);font-size:15px;background:var(--soft)}
+tr:last-child td{border-bottom:0}
+
+/* START view */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
+@media (max-width:820px){.hero{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(30px,5vw,48px)}
+.hero h1 span{color:var(--brand)}
+.journey{display:flex;flex-wrap:wrap;gap:8px}
+.jstep{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:0}
+.jstep small{color:var(--muted);font-size:12.5px}
+.jstep .ms{color:var(--c)}
+.jstep.now{border-color:var(--c);box-shadow:0 0 0 2px var(--cs)}
+.jstep.done{background:var(--yes-soft)}
+.arrow{color:var(--muted);align-self:center;font-weight:700}
+.qa{display:flex;flex-direction:column;gap:6px}
+.qa h4{display:flex;gap:8px;align-items:center}
+.qa h4 i{font-style:normal;font-size:13px;background:var(--cs);color:var(--c);border-radius:8px;padding:0 8px}
+.howto{counter-reset:h;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.howto{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.howto{grid-template-columns:1fr}}
+.howto a{counter-increment:h;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.howto a::before{content:counter(h,bengali);font-family:var(--display);font-weight:700;color:var(--brand);font-size:22px}
+.howto a:hover{border-color:var(--brand)}
+
+/* ROADMAP view */
+.progress{display:flex;gap:4px;align-items:center}
+.progress i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.progress i.done{background:var(--yes)} .progress i.now{background:var(--c)} .progress i.sel{outline:2px solid var(--ink);outline-offset:1px}
+.road{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.road{grid-template-columns:1fr}}
+.steps{display:flex;flex-direction:column;gap:6px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 70px)}
+@media (max-width:900px){.steps{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}}
+.step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:1px solid transparent;background:transparent;border-radius:12px;padding:7px 8px}
+@media (max-width:900px){.step{min-width:220px;background:var(--surface);border-color:var(--line)}}
+.step .n{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-family:var(--display);font-weight:700;background:var(--cs);color:var(--c)}
+.step.done .n{background:var(--yes);color:var(--surface)}
+.step .t{display:flex;flex-direction:column;line-height:1.3;min-width:0}
+.step .t b{font-size:15px}
+.step .t small{color:var(--muted);font-size:12.5px}
+.step:hover{background:var(--surface)}
+.step[aria-pressed="true"]{background:var(--surface);border-color:var(--c);box-shadow:0 0 0 2px var(--cs)}
+.step.dep{background:var(--view-soft)}
+.badge-now{font-size:11.5px;background:var(--client);color:var(--surface);border-radius:6px;padding:0 6px;font-weight:700;margin-left:4px}
+.detail{display:flex;flex-direction:column;gap:18px}
+.dhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.dhead h2{flex:1 1 300px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fact{background:var(--soft);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}
+.fact small{color:var(--muted);font-size:12.5px}
+.fact b{font-family:var(--display);font-size:18px}
+.box{border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line)}
+.box h4{display:flex;gap:8px;align-items:center}
+.box h4 .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:14px;background:var(--cs);color:var(--c)}
+.box.why{background:var(--brand-soft);border-color:transparent}
+.box.done{background:var(--yes-soft);border-color:transparent}
+.tasks{display:flex;flex-direction:column;gap:6px}
+.task{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line)}
+.task:last-child{border-bottom:0}
+.task code{font-size:13px;color:var(--muted)}
+.task .d{font-size:13px;color:var(--muted);white-space:nowrap}
+.task .ty{font-size:11.5px;border-radius:6px;padding:0 6px;background:var(--soft);color:var(--muted);margin-left:6px;font-weight:600}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:5px 10px;font-size:14px;display:flex;gap:6px;align-items:center}
+.links button:hover{border-color:var(--c)}
+.navrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* MAP view */
+.levels{display:flex;flex-direction:column;gap:10px}
+.level{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:620px){.level{grid-template-columns:1fr}}
+.level .lv{font-family:var(--display);font-weight:700;color:var(--muted);padding-top:10px;font-size:15px}
+.level .lv small{display:block;font-family:var(--body);font-weight:400;font-size:12px}
+.eps{display:flex;flex-wrap:wrap;gap:10px}
+.ep{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:8px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:150px;transition:opacity .15s,transform .15s}
+.ep b{font-size:15.5px}
+.ep small{color:var(--muted);font-size:12.5px}
+.ep .bars{display:flex;gap:3px;margin-top:4px}
+.ep .bars i{height:6px;border-radius:3px;display:block}
+.levels.focus .ep{opacity:.32}
+.levels.focus .ep.sel,.levels.focus .ep.need,.levels.focus .ep.feed,.levels.focus .ep.need2{opacity:1}
+.ep.sel{border-color:var(--ink);box-shadow:0 0 0 3px var(--soft);transform:translateY(-2px)}
+.ep.need{border-color:var(--view);background:var(--view-soft)}
+.ep.need2{border-color:var(--view);border-style:dashed}
+.ep.feed{border-color:var(--yes);background:var(--yes-soft)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted)}
+.legend span{display:flex;gap:6px;align-items:center}
+.legend i{width:16px;height:16px;border-radius:5px;border:2px solid var(--line);display:inline-block}
+
+/* DEMO view */
+.roles{display:flex;flex-wrap:wrap;gap:8px}
+.roles button{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 14px;font-weight:600;display:flex;flex-direction:column;align-items:flex-start;line-height:1.3}
+.roles button small{font-weight:400;color:var(--muted);font-size:12.5px}
+.roles button[aria-pressed="true"]{border-color:var(--r);background:var(--rs)}
+.r-owner{--r:var(--owner);--rs:var(--owner-soft)} .r-desk{--r:var(--desk);--rs:var(--desk-soft)} .r-coach{--r:var(--coach);--rs:var(--coach-soft)} .r-client{--r:var(--client);--rs:var(--client-soft)}
+.demo{display:grid;grid-template-columns:330px minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:820px){.demo{grid-template-columns:1fr;justify-items:center}}
+.phone{width:min(320px,100%);background:var(--phone);border-radius:38px;padding:12px;box-shadow:0 18px 40px rgba(0,0,0,.18)}
+.screen{background:var(--screen);border-radius:28px;height:580px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.sbar{display:flex;justify-content:space-between;font-size:12px;padding:8px 18px 4px;color:var(--muted);font-weight:600}
+.appbar{display:flex;align-items:center;gap:8px;padding:8px 16px 10px;border-bottom:1px solid var(--line)}
+.appbar b{font-family:var(--display);font-size:17px;flex:1}
+.appbar .who{font-size:11.5px;border-radius:6px;padding:1px 7px;background:var(--rs);color:var(--r);font-weight:700}
+.sbody{flex:1;overflow:auto;padding:14px 14px 18px;display:flex;flex-direction:column;gap:10px;font-size:14.5px}
+.big{border:0;border-radius:16px;padding:14px;font-size:17px;font-weight:700;text-align:left;display:flex;align-items:center;gap:12px;background:var(--rs);color:var(--ink)}
+.big .ico{width:38px;height:38px;border-radius:12px;background:var(--r);color:var(--surface);display:grid;place-items:center;font-size:18px;flex:none}
+.big.go{outline:3px solid var(--r);outline-offset:2px;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{outline-offset:5px}}
+@media (prefers-reduced-motion:reduce){.big.go,.cta.go{animation:none}}
+.cta{border:0;border-radius:14px;padding:12px;font-weight:700;font-size:16px;background:var(--r);color:var(--surface);width:100%}
+.cta.ghost{background:var(--soft);color:var(--ink)}
+.cta.go{animation:pulse2 1.6s ease-in-out infinite}
+@keyframes pulse2{50%{box-shadow:0 0 0 5px var(--rs)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.card.red{border-color:var(--no);background:var(--no-soft)}
+.card.ok{border-color:var(--yes);background:var(--yes-soft)}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}
+.stat small{color:var(--muted);font-size:12px}
+.stat b{font-family:var(--display);font-size:20px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.input{border:2px solid var(--r);border-radius:12px;padding:9px 12px;font-size:16px;background:var(--surface)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills span{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:600;background:var(--surface)}
+.pills span.on{border:2px solid var(--r);background:var(--rs)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--no);margin-right:4px}
+.dot.g{background:var(--yes)}
+.toast{background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px;font-size:13.5px;display:flex;justify-content:space-between;gap:8px}
+.toast u{text-decoration:none;color:var(--view);font-weight:700}
+.sms{align-self:flex-start;max-width:90%;background:var(--soft);border-radius:16px 16px 16px 4px;padding:10px 12px}
+.sms small{display:block;color:var(--muted);font-size:11.5px}
+.bar5{display:flex;gap:4px}
+.bar5 i{flex:1;height:10px;border-radius:5px;background:var(--line)}
+.bar5 i.on{background:var(--r)}
+.notif{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.caption{display:flex;flex-direction:column;gap:14px;min-width:0;width:100%}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--surface);font-family:var(--display);font-weight:700;font-size:14px}
+.dots button[aria-current="step"]{background:var(--r);color:var(--surface);border-color:var(--r)}
+.behind{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14.5px;display:flex;flex-direction:column;gap:6px}
+.behind ol{margin:0;padding-left:20px}
+
+/* FLOWS view */
+.loop{display:flex;flex-direction:column;gap:12px}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.node{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:6px 12px;font-weight:600;display:flex;flex-direction:column;align-items:flex-start;line-height:1.3;text-align:left}
+.node small{font-weight:400;color:var(--muted);font-size:12px}
+.node[aria-pressed="true"]{border-color:var(--c);background:var(--cs)}
+.chain .to{color:var(--muted);font-weight:700}
+.chain .back{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:4px 10px}
+.nodeinfo{background:var(--cs);border-radius:12px;padding:12px 14px;font-size:15px}
+
+/* PLAN view */
+.gantt{display:flex;flex-direction:column;gap:6px;min-width:640px}
+.grow{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px;align-items:center}
+.grow .lab{font-size:14px;font-weight:600;line-height:1.3}
+.grow .lab small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.track{position:relative;height:30px;background:repeating-linear-gradient(90deg,var(--soft) 0 1px,transparent 1px calc(100% / var(--wk)));border-radius:8px}
+.gbar{position:absolute;top:3px;bottom:3px;border-radius:7px;background:var(--c);color:var(--surface);font-size:12.5px;font-weight:700;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+.gbar.light{background:var(--cs);color:var(--c);border:1px solid var(--c)}
+.gmark{position:absolute;top:-2px;bottom:-2px;width:3px;border-radius:2px;background:var(--client)}
+.weeks{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px;font-size:12px;color:var(--muted)}
+.weeks div:last-child{display:flex;justify-content:space-between}
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.toggle button{border:0;background:transparent;padding:8px 14px;font-weight:600}
+.toggle button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.controls label{display:flex;gap:8px;align-items:center;font-weight:600}
+.controls input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--surface);color:var(--ink)}
+.todo{display:flex;flex-direction:column;gap:8px}
+.todo label{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.todo input{width:20px;height:20px;margin-top:3px;accent-color:var(--brand)}
+.todo label.on{background:var(--yes-soft);border-color:transparent}
+.todo label.on span b{text-decoration:line-through;color:var(--muted)}
+.todo small{color:var(--muted)}
+.rel{display:flex;flex-direction:column;gap:10px}
+.relcard{display:grid;grid-template-columns:90px minmax(0,1fr);gap:14px;align-items:start}
+.relcard .v{font-family:var(--display);font-weight:700;font-size:26px;color:var(--c);line-height:1}
+.relcard .v small{display:block;font-family:var(--body);font-size:12.5px;color:var(--muted);font-weight:400;margin-top:4px}
+
+/* DESIGN view */
+.rule{display:flex;flex-direction:column;gap:10px}
+.rule .ex{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}
+.rule .ex div{border-radius:10px;padding:8px 10px}
+.rule .ex .bad{background:var(--no-soft)}
+.rule .ex .good{background:var(--yes-soft)}
+.rule .ex small{display:block;font-weight:700;font-size:12px}
+.rule .ex .bad small{color:var(--no)} .rule .ex .good small{color:var(--yes)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.sw{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 12px 6px 6px;font-weight:600}
+.sw i{width:28px;height:28px;border-radius:8px;background:var(--r)}
+footer{font-size:13.5px;color:var(--muted);padding-block:10px 0;border-top:1px solid var(--line);margin-top:20px}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="logo"><i></i>PulseStudio</div>
+    <nav class="tabs" id="tabs" aria-label="ভাগ"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<div style="margin-top:16px;padding:12px 16px;border-radius:12px;background:var(--view-soft);color:var(--ink)"><b>এটা পুরনো, বড় পরিকল্পনা (আসল software-এর জন্য)।</b> ১৯ নভেম্বর ২০২৬-এ ভাইয়ের feedback-এর পর এখনকার কাজ চলছে demo পরিকল্পনা ধরে: <a href="https://claude.ai/artifact/CE3gDyKNy1ZnMHJ1uGCsPm" style="color:var(--brand);font-weight:700">Pulse Studio ডেমো পরিকল্পনা</a></div>
+
+<!-- START -->
+<section class="view" id="v-start" data-view="start">
+  <div class="hero">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <span class="kicker">কোড লেখার আগের পরিকল্পনা · ১৮ নভেম্বর ২০২৬</span>
+      <h1>খাতা থেকে ফোনে: <span>জিম চালানোর বাংলা app</span> বানানোর রোডম্যাপ</h1>
+      <p class="lead">কী বানাব, কেন বানাব, কোনটা আগে আর কোনটা পরে, কোনটা কার উপর নির্ভর করে, আর কখন কাজ “শেষ” ধরব — সব এক জায়গায়। যেকোনো বাক্সে ক্লিক করলে বিস্তারিত খুলবে।</p>
+      <div class="links" style="--c:var(--brand)">
+        <button class="btn primary" data-goto="roadmap">রোডম্যাপ দেখুন →</button>
+        <button class="btn" data-goto="demo">app দেখতে কেমন হবে</button>
+      </div>
+    </div>
+    <div class="panel" style="display:flex;flex-direction:column;gap:12px">
+      <h3>এক নজরে</h3>
+      <div class="qa c-p0"><h4><i>কী</i>বানাচ্ছি</h4><p>জিম আর ক্লাস স্টুডিওর জন্য বাংলা web app: মেম্বার, পাস, নগদ-bKash-Nagad, চেক-ইন, বুকিং, SMS।</p></div>
+      <div class="qa c-M1"><h4><i>কেন</i>বানাচ্ছি</h4><p>ঢাকার ৫০০+ জিম খাতায় চলে, টাকা হারায়, বকেয়া আদায় হয় না, নতুন মেম্বারের ৪০–৫০% ২ মাসে চলে যান।</p></div>
+      <div class="qa c-M2"><h4><i>কার</i>জন্য</h4><p>মালিক, রিসেপশন, instructor আর মেম্বার। সাধারণ মানুষ থেকে IT-জানা মানুষ — সবাই চালাতে পারবেন।</p></div>
+      <div class="qa c-M3"><h4><i>কবে</i>হবে</h4><p>৩টা মাইলস্টোনে: ১ জন developer-এ ~৩৫ সপ্তাহ, ২ জনে ~২৭ সপ্তাহ। প্রথম বিক্রি M1-এর পরেই।</p></div>
+    </div>
+  </div>
+
+  <div class="panel" style="display:flex;flex-direction:column;gap:14px">
+    <div class="row" style="flex-wrap:wrap"><h3>পুরো যাত্রা: ১২টা ধাপ</h3><span class="chip">ক্লিক করলে সেই ধাপ খুলবে</span></div>
+    <div class="journey" id="journey"></div>
+    <div class="hint"><b>এখন:</b><span>নকশা আর PRD তৈরি। স্টুডিও সেটআপ, স্টাফ, ক্লাসের ধরন আর রুটিনের পাতা বানানো আছে। <b>পরের কাজ: ধাপ ১ — ৫ জন জিম মালিকের সাথে কথা বলা।</b></span></div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <h3>এই পাতা কীভাবে পড়বেন</h3>
+    <div class="howto">
+      <a href="#roadmap"><b>রোডম্যাপ</b><span class="muted small">প্রতিটা ধাপে কী বানাব, কেন, কী আগে লাগবে, কখন শেষ</span></a>
+      <a href="#map"><b>ফিচারের মানচিত্র</b><span class="muted small">কোন অংশ কোন অংশের উপর দাঁড়িয়ে</span></a>
+      <a href="#demo"><b>app-এর demo</b><span class="muted small">মালিক, রিসেপশন, ক্লায়েন্ট কী দেখবেন — ক্লিক করে চালান</span></a>
+      <a href="#plan"><b>সপ্তাহের পরিকল্পনা</b><span class="muted small">কবে কী হবে, আর কাল থেকে কী করবেন</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="view" id="v-roadmap" data-view="roadmap" hidden>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <span class="kicker">ধাপে ধাপে</span>
+    <h2>রোডম্যাপ: কোন ধাপের পরে কোন ধাপ</h2>
+    <p class="lead muted">বাঁ দিকের ধাপে ক্লিক করুন। ডান দিকে দেখাবে: কী বানাব, কেন (ব্যবসা), আগে কী লাগবে, কখন শেষ ধরব, আর এর পরে কী খুলে যায়। হলুদ রঙের ধাপগুলো এই ধাপের আগে শেষ হতে হবে।</p>
+  </div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="road">
+    <div class="steps" id="steps" role="list"></div>
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section class="view" id="v-map" data-view="map" hidden>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <span class="kicker">কোনটা কার সাথে জোড়া</span>
+    <h2>ফিচারের মানচিত্র: ১৬টা অংশ (epic)</h2>
+    <p class="lead muted">উপরের সারি আগে বানাতে হয়, নিচেরগুলো তার উপর দাঁড়ায়। একই সারির জিনিস একসাথে বানানো যায়। একটা বাক্সে ক্লিক করুন: যেটার উপর নির্ভর করে সেটা <b style="color:var(--view)">হলুদ</b>, আর যারা এর উপর নির্ভর করে সেগুলো <b style="color:var(--yes)">সবুজ</b> হবে।</p>
+  </div>
+  <div class="legend">
+    <span><i style="border-color:var(--ink)"></i>বাছাই করা</span>
+    <span><i style="border-color:var(--view);background:var(--view-soft)"></i>সরাসরি আগে লাগবে</span>
+    <span><i style="border-color:var(--view);border-style:dashed"></i>তারও আগে লাগবে</span>
+    <span><i style="border-color:var(--yes);background:var(--yes-soft)"></i>এর উপর দাঁড়ায়</span>
+    <span>নিচের রঙিন দাগ: <b style="color:var(--brand)">M1</b> · <b style="color:var(--coach)">M2</b> · <b style="color:var(--desk)">M3</b> · <b style="color:var(--muted)">পরে</b>-তে কতটা কাজ</span>
+  </div>
+  <div class="levels" id="levels"></div>
+  <div id="epinfo"></div>
+</section>
+
+<!-- DEMO -->
+<section class="view" id="v-demo" data-view="demo" hidden>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <span class="kicker">ক্লিক করে চালিয়ে দেখুন</span>
+    <h2>app দেখতে কেমন হবে</h2>
+    <p class="lead muted">একজন মানুষ বাছুন, তারপর ফোনের ভেতরের জ্বলজ্বলে বোতাম চাপুন বা “পরের ধাপ” চাপুন। ডান দিকে লেখা থাকবে এখানে কী হচ্ছে, পেছনে কী হয়, আর কোন মাইলস্টোনে এটা আসবে। নাম আর টাকার অঙ্ক উদাহরণ।</p>
+  </div>
+  <div class="roles" id="roles"></div>
+  <div class="demo">
+    <div class="phone"><div class="screen" id="screen"></div></div>
+    <div class="caption" id="caption"></div>
+  </div>
+</section>
+
+<!-- FLOWS -->
+<section class="view" id="v-flows" data-view="flows" hidden>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <span class="kicker">কী করলে কী হয়</span>
+    <h2>কাজের চক্র: ফিচারগুলো একসাথে কীভাবে চলে</h2>
+    <p class="lead muted">প্রতিটা সারি একটা চক্র: বাঁ থেকে ডানে চলে, শেষে আবার শুরুতে ফেরে। যেকোনো ঘরে ক্লিক করলে নিচে লেখা আসবে — কে করেন, কী হয়, কোন মাইলস্টোনে।</p>
+  </div>
+  <div id="loops" style="display:flex;flex-direction:column;gap:16px"></div>
+</section>
+
+<!-- BUSINESS -->
+<section class="view" id="v-business" data-view="business" hidden>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <span class="kicker">ব্যবসা</span>
+    <h2>কেন বানাচ্ছি, কে টাকা দেবে, কোন release-এ কী পাবে</h2>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>জিমের সমস্যা</th><th>আমাদের সমাধান</th><th>কখন</th><th>কীভাবে বুঝব কাজ করছে</th></tr></thead>
+    <tbody id="probs"></tbody>
+  </table></div>
+  <h3>৩টা release: কে কিনবে, কেন এই ক্রমে</h3>
+  <div class="rel" id="releases"></div>
+  <div class="grid2">
+    <div class="panel" style="display:flex;flex-direction:column;gap:12px">
+      <h3>প্রস্তাবিত দাম (মাসিক)</h3>
+      <div id="prices" style="display:flex;flex-direction:column;gap:8px"></div>
+      <p class="small muted">১৪ দিন ফ্রি। বছরে দিলে ২ মাস ফ্রি। খাতা থেকে মেম্বার তোলা আমরা ফ্রিতে করে দিই। দাম ৫ জন মালিকের সাথে কথা বলে চূড়ান্ত হবে।</p>
+    </div>
+    <div class="panel" style="display:flex;flex-direction:column;gap:12px">
+      <h3>একটা স্টুডিও থেকে মাসে কত থাকে (সাধারণ প্ল্যান)</h3>
+      <div id="cost" style="display:flex;flex-direction:column;gap:6px"></div>
+      <p class="small muted">খরচের কয়েকটা সংখ্যা অনুমান (Blocks খরচ, support সময়, VAT)। যাচাই বাকি।</p>
+    </div>
+  </div>
+  <h3>৭টা কারণে PulseStudio আলাদা</h3>
+  <div class="grid4" id="unique"></div>
+  <h3>আপনার সিদ্ধান্ত লাগবে — কোন ধাপের আগে</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>ID</th><th>প্রশ্ন</th><th>কার সাথে কথা</th><th>কোন ধাপের আগে</th></tr></thead>
+    <tbody id="decisions"></tbody>
+  </table></div>
+</section>
+
+<!-- DESIGN -->
+<section class="view" id="v-design" data-view="design" hidden>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <span class="kicker">ডিজাইন সুন্দর আর গোছানো রাখার নিয়ম</span>
+    <h2>ডিজাইনের ১০টা নিয়ম</h2>
+    <p class="lead muted">প্রতিটা পাতা বানানোর আগে এই নিয়মগুলো মিলিয়ে দেখা হবে। প্রতি release-এর আগে ৫ জন সাধারণ মানুষকে দিয়ে চালিয়ে দেখা হবে, ৫ জনের ৪ জন সাহায্য ছাড়া পারলে তবেই release।</p>
+  </div>
+  <div class="grid2" id="rules"></div>
+  <h3>প্রতিটা মানুষের নিজের রং</h3>
+  <p class="muted">app-এর সব জায়গায় একই রং একই মানুষকে বোঝায়। এতে পাতা দেখেই বোঝা যায় কার জন্য।</p>
+  <div class="swatches">
+    <span class="sw r-owner"><i></i>মালিক</span>
+    <span class="sw r-desk"><i></i>রিসেপশন</span>
+    <span class="sw r-coach"><i></i>Instructor</span>
+    <span class="sw r-client"><i></i>ক্লায়েন্ট / মেম্বার</span>
+    <span class="sw" style="--r:var(--admin)"><i></i>আমরা (platform)</span>
+  </div>
+  <h3>কী করব, কী করব না</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th style="color:var(--yes)">✓ করব</th><th style="color:var(--no)">✗ করব না</th></tr></thead>
+    <tbody id="dos"></tbody>
+  </table></div>
+</section>
+
+<!-- PLAN -->
+<section class="view" id="v-plan" data-view="plan" hidden>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <span class="kicker">কবে কী</span>
+    <h2>সপ্তাহের পরিকল্পনা</h2>
+    <p class="lead muted">developer কয়জন আর কবে শুরু, সেটা বদলালে তারিখ নিজে থেকে হিসাব হবে। গাঢ় দাগ মানে বানানো, হালকা দাগ মানে আসল জিমে চালিয়ে দেখা (pilot)। গোলাপি দাগ মানে release।</p>
+  </div>
+  <div class="controls">
+    <div class="toggle" role="group" aria-label="developer"><button id="dev1" aria-pressed="true">১ জন developer</button><button id="dev2" aria-pressed="false">২ জন developer</button></div>
+    <label for="startDate">কবে শুরু <input type="date" id="startDate" value="2026-12-01"></label>
+  </div>
+  <div class="tablewrap" style="padding:14px"><div class="gantt" id="gantt"></div></div>
+  <div id="gsum" class="hint"></div>
+
+  <div class="grid2">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <h3>কাল থেকে: প্রথম ১৪ দিনের কাজ</h3>
+      <p class="muted small">টিক দিলে এই ব্রাউজারে মনে থাকবে।</p>
+      <div class="todo" id="todo"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <h3>প্রতিটা কাজের নিয়ম</h3>
+      <div class="box"><h4><span class="ic" style="--cs:var(--view-soft);--c:var(--view)">▶</span>শুরুর আগে (Definition of Ready)</h4><ul class="clean" id="dor" style="--c:var(--view)"></ul></div>
+      <div class="box done"><h4><span class="ic" style="--cs:var(--surface);--c:var(--yes)">✓</span>শেষ ধরার আগে (Definition of Done)</h4><ul class="clean checks" id="dod"></ul></div>
+      <div class="box"><h4>কে কী করবেন</h4><div id="raci" style="display:flex;flex-direction:column;gap:6px"></div></div>
+    </div>
+  </div>
+</section>
+
+<footer>সূত্র: PulseStudio PRD v4.1 (PS-PRD-001) আর Tech Design v2.1 (PS-TDD-001)। সংখ্যা আর নাম উদাহরণ; দাম আর সময় অনুমান, মালিকদের সাথে কথা বলে চূড়ান্ত হবে।</footer>
+</main>
+
+<script>
+(function () {
+const bn = (s) => String(s).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+/* ---------------- data ---------------- */
+const TABS = [["start", "শুরু"], ["roadmap", "রোডম্যাপ"], ["map", "ফিচারের মানচিত্র"], ["demo", "app-এর demo"], ["flows", "কাজের চক্র"], ["business", "ব্যবসা"], ["design", "ডিজাইন"], ["plan", "সপ্তাহের পরিকল্পনা"]];
+const MSNAME = { p0: "প্রস্তুতি", M1: "M1", M2: "M2", M3: "M3", go: "চালু", done: "হয়ে গেছে" };
+
+const EPICS = [
+  ["EP-01", "ভিত্তি ও app-এর কাঠামো", [], "role অনুযায়ী home আর menu, ফোনে বসানো যায় (PWA), ফিরিয়ে আনা, shortcut", "সব পাতা এর উপর দাঁড়ায়। সহজ হলে support খরচ কম, মালিক ছেড়ে যান না।", [5, 1, 1, 1]],
+  ["EP-02", "অ্যাকাউন্ট ও প্রবেশ", ["EP-01"], "ফোন OTP, sign up, স্টাফ invite আর বন্ধ, PIN, অ্যাকাউন্ট উদ্ধার", "অনেক মালিকের ইমেইল নেই, তাই ফোনেই লগইন। স্টাফ চলে গেলে সাথে সাথে বন্ধ — চুরি থামে।", [5, 0, 3, 1]],
+  ["EP-03", "স্টুডিও সেটআপ", ["EP-02"], "ব্যবসার ধরন, প্রোফাইল, শাখা, রুম, প্রশ্ন করে সেটআপ, অনুশীলন মোড", "“আজই চালু” — প্রতিযোগীরা লোক পাঠিয়ে বসায়, আমরা ১৫ মিনিটে নিজে নিজে।", [6, 0, 1, 0]],
+  ["EP-04", "মেম্বার", ["EP-03"], "মেম্বার খোলা, শেষ ৪ সংখ্যায় খোঁজা, Excel থেকে আনা, ছবি, গোপনীয়তা", "Excel থেকে একবারে আনা — চালুর সবচেয়ে বড় বাধা দূর হয়।", [3, 1, 5, 1]],
+  ["EP-05", "পাস ও দাম", ["EP-03"], "মাসিক/প্যাক পাস, ভর্তি ফি, ইন্ট্রো অফার, freeze, PT প্যাকেজ", "জিমের আয় এখান থেকেই আসে। জিমের নিজের নিয়মে দাম বানানো যায়।", [4, 0, 1, 1]],
+  ["EP-06", "টাকা ও ক্যাশ", ["EP-04", "EP-05"], "নগদ-bKash-Nagad, কিস্তি, ফেরত, বাতিল, “কে কী করল” খাতা, ক্যাশ মেলানো, অনলাইন", "মালিকের ১ নম্বর কষ্ট। টাকা মোছা যায় না — এটাই আমাদের সবচেয়ে বড় অনন্য দিক।", [11, 1, 1, 1]],
+  ["EP-07", "চেক-ইন", ["EP-04", "EP-05"], "ফোন বা QR দিয়ে চেক-ইন, মেয়াদের লাল সতর্কতা, “আসেনি”, fingerprint ফাইল", "প্রতিদিনের অভ্যাস। মেয়াদ শেষ হলে সাথে সাথে ধরা পড়ে — টাকা হারায় না।", [3, 2, 1, 2]],
+  ["EP-08", "রুটিন ও ক্লাস", ["EP-03"], "ক্লাসের ধরন, সাপ্তাহিক রুটিন, সময় মিলে যাওয়া আটকানো, ছুটি, রমজান, শুধু নারী", "ক্লাস স্টুডিওর (যোগা, জুম্বা) বাজার খোলে। রমজান মোড বাংলাদেশের জন্য বিশেষ।", [0, 5, 3, 1]],
+  ["EP-09", "বুকিং", ["EP-08", "EP-05", "EP-04"], "৩ ট্যাপে বুক, ওয়েটলিস্ট, বাতিলের নিয়ম, রিসেপশন থেকে বুক", "ক্লাস ভরা থাকে; কেউ বাতিল করলে ওয়েটলিস্টের মানুষ নিজে জায়গা পান।", [0, 5, 1, 2]],
+  ["EP-10", "বার্তা (SMS)", ["EP-04"], "রসিদ, মেয়াদ আর বকেয়ার SMS, খরচের মিটার, মালিকের রাতের খবর", "বকেয়া টাকা ফেরায়। মিটার থাকায় SMS খরচ নিয়ন্ত্রণে থাকে।", [2, 0, 1, 1]],
+  ["EP-11", "ধরে রাখা ও বৃদ্ধি", ["EP-06", "EP-07", "EP-10"], "বকেয়া তালিকা, ৫ ভিজিটের পথ, “হারিয়ে যাচ্ছেন”, নবায়ন লিংক, খোঁজের খাতা", "৪০–৫০% নতুন মেম্বার চলে যান। এটা কমানোই মালিকের কাছে সবচেয়ে বড় লাভ।", [1, 2, 2, 1]],
+  ["EP-12", "ক্লায়েন্ট নিজে", ["EP-02", "EP-06", "EP-09"], "ক্লায়েন্টের sign up, স্টুডিওর নিজের পাতা, পাসওয়ার্ড ছাড়া লিংক", "রিসেপশনের কাজ কমে; মেম্বার রাতেও নিজে নবায়ন করেন।", [0, 3, 0, 1]],
+  ["EP-13", "রিপোর্ট ও হিসাব", ["EP-06", "EP-07"], "আজকের আয়, উপস্থিতি, export, খরচের খাতা, আসল লাভ", "মালিক ফোনে আয় দেখে ভরসা পান; লাভ দেখলে app চালু রাখেন।", [1, 0, 1, 1]],
+  ["EP-14", "সাহায্য", ["EP-01"], "WhatsApp-এ সাহায্য, প্রতিটা পাতায় “?” বাংলা ভিডিও", "ভয় কম, ছেড়ে যাওয়া কম। সাহায্য চাওয়া কমলে আমাদের খরচও কমে।", [1, 0, 1, 1]],
+  ["EP-15", "অফলাইন ও প্রিন্ট", ["EP-06", "EP-07"], "নেট ছাড়া কাউন্টার, তালিকা প্রিন্ট, QR কার্ড", "লোডশেডিং বা নেট গেলেও কাউন্টার থামে না।", [0, 0, 2, 0]],
+  ["EP-16", "প্ল্যাটফর্ম (আমাদের)", ["EP-02"], "আমাদের admin, এক মালিকের কয়েকটা স্টুডিও, খোলা API", "আমাদের নিজেদের কাজ; ১০টা স্টুডিও চালুর পরে।", [0, 0, 0, 4]]
+];
+
+// tasks: [id, type, days, title]
+const T = {
+  "T-101": ["Design", 5, "M1-এর সব পাতার নকশা: আজ, মেম্বার, টাকা, চেক-ইন, সেটআপ"],
+  "T-102": ["BE", 4, "প্রতিটা টেবিলে studioId আর data policy — এক স্টুডিওর ডেটা অন্যজন দেখে না"],
+  "T-103": ["BE", 3, "৫টা role আর ১৬টা permission"],
+  "T-104": ["Ops", 3, "SMS কোম্পানি যুক্ত করা (Blocks proxy), খরচের মিটার"],
+  "T-105": ["BE", 4, "ফোন OTP দিয়ে sign up/লগইন, SMS-এ স্টাফ invite"],
+  "T-106": ["BE+FE", 3, "প্রশ্ন করে স্টুডিও সেটআপ; জিম না ক্লাস স্টুডিও"],
+  "T-107": ["FE", 5, "app-এর কাঠামো: role-এর home, menu, বাংলা, ফিরিয়ে আনা, WhatsApp সাহায্য"],
+  "T-117": ["Ops", 2, "Production environment, domain, backup, error log"],
+  "T-108": ["BE+FE", 5, "মেম্বার: খোলা, শেষ ৪ সংখ্যা ও বাংলা-ইংরেজি নামে খোঁজা, Excel থেকে আনা"],
+  "T-109": ["BE+FE", 5, "পাসের ধরন আর পাস বিক্রি: ভর্তি ফি, ইন্ট্রো, freeze, আপগ্রেড"],
+  "T-110": ["BE+FE", 6, "টাকা: সব পদ্ধতি, TrxID, কিস্তি, পেছনের তারিখ, বাতিল, ফেরত, “কে কী করল” খাতা"],
+  "T-112": ["BE+FE", 2, "দিনের ক্যাশ মেলানো"],
+  "T-111": ["BE+FE", 3, "জিম মোডে চেক-ইন: মেয়াদ ও grace সতর্কতা, QR"],
+  "T-113": ["BE", 3, "নিজে থেকে মেয়াদ আর বকেয়ার SMS; বকেয়া তালিকা"],
+  "T-114": ["FE", 4, "মালিকের “আজ” পাতা, রিপোর্ট, সব ডেটা export"],
+  "T-115": ["QA", 5, "M1-এর সব acceptance criteria আর ৫ role-এর permission-এর স্বয়ংক্রিয় টেস্ট"],
+  "T-116": ["QA", 3, "৫ জন সাধারণ মানুষ দিয়ে সহজ ব্যবহারের পরীক্ষা"],
+  "T-118": ["Pilot", 0, "১টা জিমে ডেটা এনে ২ সপ্তাহ চালানো"],
+  "T-201": ["BE", 3, "রুটিন তৈরি আর সময় মিলে যাওয়া আটকানো server-এ"],
+  "T-202": ["BE+FE", 2, "ক্লাস বাতিল/ফিরিয়ে আনা + SMS"],
+  "T-203": ["BE+FE", 6, "বুক, বাতিল, ওয়েটলিস্ট — একই সিট দুইবার বিক্রি হয় না"],
+  "T-206": ["BE+FE", 3, "ক্লাসে চেক-ইন আর নিজে থেকে “আসেনি”"],
+  "T-208": ["BE+FE", 2, "Instructor-এর পাতা; ক্লায়েন্টের ফোন লুকানো"],
+  "T-204": ["BE+FE", 5, "ক্লায়েন্ট sign up (OTP), স্টুডিওর পাতা, পাসওয়ার্ড ছাড়া লিংক"],
+  "T-205": ["BE", 6, "অনলাইন পেমেন্ট: bKash/SSLCommerz, webhook, প্রতিদিন মিলিয়ে দেখা"],
+  "T-207": ["BE+FE", 3, "৫ ভিজিটের পথ আর SMS-এ নবায়ন লিংক"],
+  "T-209": ["FE", 2, "সহজ/বিস্তারিত দেখা"],
+  "T-210": ["QA", 4, "M2 acceptance টেস্ট আর শেষ সিটের load test"],
+  "T-211": ["Pilot", 0, "২–৩টা ক্লাস স্টুডিওতে ৪ সপ্তাহ"],
+  "T-301": ["FE+BE", 8, "অফলাইন: নেট ছাড়া কাজ জমা, পরে পাঠানো, গোলমালের তালিকা"],
+  "T-302": ["FE", 2, "প্রিন্টের নকশা আর QR কার্ড"],
+  "T-303": ["BE+FE", 3, "স্টাফ PIN, ৫ মিনিটে লক"],
+  "T-304": ["BE+FE", 2, "মেম্বারের ছবি আর সম্মতি"],
+  "T-305": ["BE+Ops", 2, "মালিকের অ্যাকাউন্ট উদ্ধার"],
+  "T-306": ["BE+FE", 3, "অনুশীলন মোড"],
+  "T-307": ["Content+FE", 4, "“?” বাংলা ভিডিও, বড় লেখা, সংখ্যার ধরন"],
+  "T-308": ["BE+FE", 5, "ছুটি, রমজান মোড, শুধু নারী"],
+  "T-309": ["BE+FE", 4, "হারিয়ে যাচ্ছেন তালিকা, খোঁজের খাতা, শেয়ার লিংক"],
+  "T-310": ["BE+FE", 4, "খরচের খাতা, রাতের SMS, রসিদ PDF/VAT"],
+  "T-311": ["BE+FE", 5, "একসাথে অনেকের কাজ, সেভ ফিল্টার, fingerprint ফাইল আমদানি"],
+  "T-312": ["BE+FE", 3, "PT প্যাকেজ, waiver"],
+  "T-313": ["BE", 2, "মেম্বারের ডেটা দেখানো/মোছার অনুরোধ"],
+  "T-314": ["QA", 4, "M3 acceptance টেস্ট, ২৪ ঘণ্টা অফলাইন টেস্ট, সহজ ব্যবহারের পরীক্ষা"]
+};
+
+// roadmap steps
+const STEPS = [
+  { id: 0, ms: "done", status: "done", title: "যা হয়ে গেছে", sub: "নকশা, PRD, প্রথম পাতাগুলো", time: "শেষ", who: "Product owner + developer",
+    build: ["PRD v4.1 (বাংলা ও ইংরেজি, Word ও PDF) আর Tech Design v2.1", "UI ডিজাইন, flow map আর রঙিন PRD", "Blocks-এ dev project আর লগইন", "বানানো পাতা: স্টুডিও সেটআপ, স্টাফ, ক্লাসের ধরন, সাপ্তাহিক রুটিন"],
+    why: "কী বানাব তা লেখা না থাকলে developer অনুমানে কাজ করেন, পরে বদলাতে দ্বিগুণ সময় লাগে। এখন প্রতিটা জিনিসের মাপকাঠি লেখা আছে।",
+    needs: [], done: ["PRD-তে ১০৩টা requirement, প্রতিটার acceptance criteria", "দুইবার architect রিভিউ"], unlocks: "ধাপ ১: আসল মালিকদের সাথে কথা", result: "পরিষ্কার পরিকল্পনা — এই পাতা" },
+  { id: 1, ms: "p0", status: "now", title: "যাচাই: মালিকদের সাথে কথা", sub: "ধাপ ০ · কোড না", time: "১–২ সপ্তাহ", who: "আপনি (Product owner)",
+    build: ["৫ জন জিম/স্টুডিও মালিকের সাক্ষাৎকার (PRD-তে ১০টা প্রশ্ন আছে)", "১টা জিমকে pilot-এর জন্য রাজি করানো", "SMS কোম্পানি আর masking নাম বাছাই", "SELISE: staging ও production project, ডেটা কোথায় থাকে", "কর পরামর্শক: VAT ৫% না ১৫%"],
+    why: "এখনো আসল মালিকের মুখে শোনা হয়নি (F-01)। ভুল জিনিস বানালে মাসের পর মাস নষ্ট। ২ সপ্তাহের কথা বলা ৩ মাসের ভুল কাজ বাঁচায়।",
+    needs: [0], done: ["৫টা সাক্ষাৎকার প্রমাণের খাতায় লেখা", "৫ জনের ৪ জন বলেন টাকা-বকেয়া বড় কষ্ট (H-01)", "৫ জনের ৩ জন দামে রাজি (H-02)", "১টা pilot জিম রাজি", "SMS কোম্পানি চূড়ান্ত"],
+    unlocks: "M1-এর ভিত্তি শুরু", result: "প্রমাণ: ঠিক জিনিস বানাচ্ছি" },
+  { id: 2, ms: "M1", status: "next", title: "M1 · ভিত্তি", sub: "লগইন, role, ডেটা আলাদা", time: "~৬ সপ্তাহ (১ জন)", who: "Developer + designer",
+    tasks: ["T-101", "T-102", "T-103", "T-104", "T-105", "T-106", "T-107", "T-117"], epics: ["EP-01", "EP-02", "EP-03"],
+    why: "বাকি সব এর উপর দাঁড়ায়। এক জিমের ডেটা অন্য জিম দেখতে পেলে বিক্রিই সম্ভব না। ফোন OTP দরকার কারণ অনেক মালিকের ইমেইল নেই।",
+    needs: [1], done: ["মালিক ফোন নম্বর দিয়ে ১৫ মিনিটে স্টুডিও সাজান", "স্টাফ ফোনে invite পান; বন্ধ করলে সাথে সাথে লগইন বন্ধ", "ভুল role দিয়ে কিছু করতে গেলে আটকায় (403)", "স্টুডিও A কোনোভাবে স্টুডিও B-র ডেটা দেখে না (টেস্ট)"],
+    unlocks: "মেম্বার, পাস, টাকা", result: "নিরাপদ ভিত্তি; কেউ লগইন করে নিজের role-এর পাতা দেখেন" },
+  { id: 3, ms: "M1", status: "later", title: "M1 · মেম্বার, পাস, টাকা", sub: "কাউন্টারের মূল কাজ", time: "~৪ সপ্তাহ", who: "Developer",
+    tasks: ["T-108", "T-109", "T-110", "T-112"], epics: ["EP-04", "EP-05", "EP-06"],
+    why: "মালিকের ১ নম্বর কষ্ট টাকা। এখানেই আমাদের অনন্য দিক: টাকা মোছা যায় না, বাতিলে মালিক SMS পান, একই bKash নম্বর দুইবার চলে না।",
+    needs: [2], done: ["Excel থেকে মেম্বার আসে, ভুল লাইন লালে দেখায়", "১ মিনিটে টাকা নিয়ে রসিদ SMS যায়", "একই TrxID দ্বিতীয়বার আটকায়", "কোনো পেমেন্ট মোছা যায় না, শুধু কারণ লিখে বাতিল", "দিনের শেষে ক্যাশ মেলে"],
+    unlocks: "চেক-ইন, বকেয়া, রিপোর্ট", result: "খাতা ছাড়া টাকা নেওয়া" },
+  { id: 4, ms: "M1", status: "later", title: "M1 · চেক-ইন, বকেয়া, SMS, রিপোর্ট", sub: "প্রতিদিনের ব্যবহার", time: "~২ সপ্তাহ", who: "Developer",
+    tasks: ["T-111", "T-113", "T-114"], epics: ["EP-07", "EP-10", "EP-11", "EP-13"],
+    why: "চেক-ইন app-কে প্রতিদিনের অভ্যাস বানায়। বকেয়ার SMS সরাসরি টাকা ফেরায়। মালিক ফোনে আয় দেখলে ভরসা পান।",
+    needs: [3], done: ["১০ সেকেন্ডে চেক-ইন", "মেয়াদ শেষ হলে লাল সতর্কতা আর বাকির অঙ্ক", "মেয়াদের ৩ দিন আগে নিজে থেকে SMS (সকাল ৯টা–রাত ৯টা)", "মালিক ফোনে আজকের আয়, উপস্থিতি, বাকি দেখেন"],
+    unlocks: "টেস্ট আর pilot", result: "পুরো কাউন্টার app-এ" },
+  { id: 5, ms: "M1", status: "later", title: "M1 · টেস্ট ও Pilot ১", sub: "Release 1.0 → প্রথম বিক্রি", time: "~২ সপ্তাহ + ২ সপ্তাহ pilot", who: "QA + আপনি + pilot জিম",
+    tasks: ["T-115", "T-116", "T-118"], release: "1.0",
+    why: "আসল জিমে ২ সপ্তাহ না চালিয়ে বিক্রি করলে প্রথম ভুলেই নাম খারাপ হয়। pilot পাস করলে তবেই বিক্রি শুরু।",
+    needs: [4], done: ["M1-এর সব acceptance criteria-র স্বয়ংক্রিয় টেস্ট পাস", "৫টা role-এর permission টেস্ট পাস", "৫ জনের ৪ জন সাহায্য ছাড়া কাজ করতে পারেন", "১টা জিম ২ সপ্তাহ খাতা ছাড়া চালায়; ৯০% দিনে ক্যাশ মেলে; একটা টাকাও হারায় না"],
+    kpi: ["K-01 সেটআপ ≤ ২ ঘণ্টা", "K-02 চেক-ইন ≤ ১০ সেকেন্ড", "K-03 খাতা ছাড়া দিন ≥ ৯০%", "K-04 ক্যাশ ঠিক ≥ ৯৫%", "K-05 বকেয়া আদায় ≥ ৭০%"],
+    unlocks: "বিক্রি শুরু (জিম) + M2", result: "Release 1.0: জিমের কাছে বিক্রি শুরু" },
+  { id: 6, ms: "M2", status: "later", title: "M2 · ক্লাস ও বুকিং", sub: "ক্লাস স্টুডিওর জন্য", time: "~৩ সপ্তাহ", who: "Developer",
+    tasks: ["T-201", "T-202", "T-203", "T-206", "T-208"], epics: ["EP-08", "EP-09"],
+    why: "যোগা, জুম্বা, নারীদের ক্লাস — নতুন বাজার। M1-এর মেম্বার আর পাসের উপর দাঁড়ায়, তাই M1-এর পরে। রুটিনের পাতা আগেই আংশিক বানানো।",
+    needs: [5], done: ["রুম বা instructor-এর সময় মিলে গেলে সেভ হয় না", "শেষ সিটে ১০০ জন একসাথে চাপলেও একজনই পান", "বাতিল হলে ওয়েটলিস্টের ১ নম্বর নিজে জায়গা পান", "Instructor ক্লায়েন্টের পুরো ফোন নম্বর দেখেন না"],
+    unlocks: "ক্লায়েন্ট নিজে বুক করা", result: "ক্লাস স্টুডিও চালাতে পারে" },
+  { id: 7, ms: "M2", status: "later", title: "M2 · ক্লায়েন্ট নিজে, অনলাইন টাকা", sub: "রিসেপশনের কাজ কমে", time: "~৩ সপ্তাহ", who: "Developer + bKash/SSLCommerz",
+    tasks: ["T-204", "T-205", "T-207", "T-209"], epics: ["EP-12", "EP-06", "EP-11"],
+    why: "মেম্বার রাতেও SMS-এর লিংক থেকে নিজে নবায়ন করেন — রিসেপশনের কাজ কমে, নবায়ন বাড়ে। নতুন মেম্বার ৫ ভিজিট পর্যন্ত এলে থেকে যান।",
+    needs: [5, 6], done: ["পাসওয়ার্ড ছাড়া SMS লিংকে নিজের মেয়াদ আর বাকি দেখা যায়", "অনলাইন পেমেন্টের ১০০% gateway-র সাথে মেলে", "পাস চালু হয় শুধু gateway নিশ্চিত করলে", "নতুন মেম্বার ৭ দিন না এলে নিজে থেকে মনে করানো"],
+    unlocks: "টেস্ট আর pilot ২", result: "পুরো MVP (M1 + M2)" },
+  { id: 8, ms: "M2", status: "later", title: "M2 · টেস্ট, Pilot ২, Early access", sub: "Release 1.1", time: "~১ সপ্তাহ + ৪ সপ্তাহ pilot", who: "QA + ৩টা জিম + ২–৩টা স্টুডিও",
+    tasks: ["T-210", "T-211"], release: "1.1",
+    why: "বিভিন্ন এলাকা আর আকারের জিমে চালালে লুকানো সমস্যা বের হয়। এখান থেকেই প্রমাণ হয় মানুষ টাকা দিয়ে চালাবেন কিনা।",
+    needs: [7], done: ["M2-এর সব acceptance টেস্ট পাস", "২–৩টা ক্লাস স্টুডিও ৪ সপ্তাহ চালায়; ৬০%+ বুকিং ক্লায়েন্ট নিজে করেন", "৩টা জিমের ২টা টাকা দিয়ে চালাতে রাজি"],
+    kpi: ["K-06 নিজে বুকিং ≥ ৬০%", "K-07 ৫ ভিজিটের পথ ≥ ৫০%", "K-08 ওয়েটলিস্ট থেকে ভরা ≥ ৮০%"],
+    unlocks: "১০টা স্টুডিও (early access) + M3", result: "Release 1.1: ক্লাস স্টুডিওর কাছেও বিক্রি" },
+  { id: 9, ms: "M3", status: "later", title: "M3 · ভরসা", sub: "অফলাইন, PIN, ছবি, উদ্ধার", time: "~৪ সপ্তাহ", who: "Developer",
+    tasks: ["T-301", "T-302", "T-303", "T-304", "T-305"], epics: ["EP-15", "EP-02", "EP-04"],
+    why: "বাংলাদেশে লোডশেডিং আর নেট সমস্যা সাধারণ। এক কম্পিউটারে কয়েকজন কাজ করলে কে কী করল বোঝা দরকার। এগুলো pilot থেকে শিখে বানালে ভুল কম হয়।",
+    needs: [8], done: ["২৪ ঘণ্টা নেট ছাড়া চললেও কোনো কাজ হারায় না", "PIN দিয়ে কর্মী বদল; প্রতিটা কাজ সেই মানুষের নামে", "চেক-ইনে মেম্বারের ছবি (সম্মতি নিয়ে)"],
+    unlocks: "বৃদ্ধির ফিচার", result: "যেকোনো অবস্থায় কাউন্টার চলে" },
+  { id: 10, ms: "M3", status: "later", title: "M3 · বৃদ্ধি", sub: "রমজান, লাভ, মেম্বার ফেরানো", time: "~৬ সপ্তাহ", who: "Developer + content",
+    tasks: ["T-306", "T-307", "T-308", "T-309", "T-310", "T-311", "T-312", "T-313"], epics: ["EP-08", "EP-11", "EP-13", "EP-14"],
+    why: "মালিক আসল লাভ দেখলে app ছাড়েন না। হারিয়ে যাওয়া মেম্বার ফেরালে সরাসরি আয় বাড়ে। রমজান এক ক্লিকে — প্রতিযোগীদের নেই।",
+    needs: [8], done: ["রমজান মোড এক ক্লিকে, শেষে নিজে আগের মতো", "খরচ লিখলে মাসের আসল লাভ দেখায়", "১৪ দিন না আসা মেম্বারের তালিকা, এক চাপে SMS", "মেম্বার চাইলে তাঁর ডেটা ৩০ দিনে মোছা"],
+    unlocks: "সবার জন্য চালু", result: "বড় জিমও Pro প্ল্যানে আসে" },
+  { id: 11, ms: "go", status: "later", title: "Release 1.2 · সবার জন্য চালু", sub: "খোলা দাম, নিজে sign up", time: "~১ সপ্তাহ টেস্ট, তারপর চলমান", who: "সবাই",
+    tasks: ["T-314"], release: "1.2",
+    why: "১০টা স্টুডিও টাকা দিয়ে চালালে প্রমাণ হয় পণ্য কাজ করে। তখন বিজ্ঞাপন আর সরাসরি বিক্রি বাড়ানো নিরাপদ।",
+    needs: [9, 10], done: ["M3-এর সব acceptance টেস্ট পাস", "১০টা স্টুডিও টাকা দিয়ে চালায়", "মাসে ৩%-এর কম স্টুডিও ছেড়ে যায়", "প্রতি স্টুডিওতে মাসে ২-এর কম সাহায্যের অনুরোধ"],
+    kpi: ["K-09 মেম্বার ধরে রাখা ≥ ৬০%", "K-10 স্টুডিও ছেড়ে যাওয়া < ৩%", "K-11 সাহায্যের অনুরোধ < ২"],
+    unlocks: "Backlog-এর ১৮টা জিনিস (প্রমাণ দেখে বাছাই)", result: "সবার জন্য চালু" }
+];
+
+/* ---------------- tabs + routing ---------------- */
+const tabs = $("#tabs");
+tabs.innerHTML = TABS.map(([k, t], i) => `<a href="#${k}" data-k="${k}"><b>${bn(i + 1)}</b>${t}</a>`).join("");
+function show() {
+  const k = (location.hash || "#start").slice(1);
+  const key = TABS.some((t) => t[0] === k) ? k : "start";
+  document.querySelectorAll(".view").forEach((v) => (v.hidden = v.dataset.view !== key));
+  tabs.querySelectorAll("a").forEach((a) => (a.dataset.k === key ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  const cur = tabs.querySelector('[aria-current="page"]'); if (cur) cur.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+function go(k) { if (location.hash === "#" + k) show(); else location.hash = k; window.scrollTo({ top: 0 }); }
+window.addEventListener("hashchange", () => { show(); window.scrollTo({ top: 0 }); });
+document.addEventListener("click", (e) => { const g = e.target.closest("[data-goto]"); if (g) { e.preventDefault(); go(g.dataset.goto); } });
+
+/* ---------------- start: journey ---------------- */
+$("#journey").innerHTML = STEPS.map((s, i) => `${i ? '<span class="arrow" aria-hidden="true">›</span>' : ""}<button class="jstep c-${s.ms} ${s.status}" data-step="${s.id}"><span class="ms">${s.status === "done" ? "✓ " : ""}${bn(s.id)} · ${MSNAME[s.ms]}${s.status === "now" ? ' <span class="badge-now">এখন</span>' : ""}</span><b>${s.title.replace(/^M\d · /, "")}</b><small>${s.time}</small></button>`).join("");
+$("#journey").addEventListener("click", (e) => { const b = e.target.closest("[data-step]"); if (b) { sel = +b.dataset.step; renderRoad(); go("roadmap"); } });
+
+/* ---------------- roadmap ---------------- */
+let sel = 1;
+const epName = (id) => (EPICS.find((e) => e[0] === id) || [id, id])[1];
+const allNeeds = (id, acc = new Set()) => { STEPS[id].needs.forEach((n) => { acc.add(n); allNeeds(n, acc); }); return acc; };
+function renderRoad() {
+  const s = STEPS[sel];
+  const needs = allNeeds(sel);
+  $("#progress").innerHTML = STEPS.map((x) => `<i class="c-${x.ms} ${x.status} ${x.id === sel ? "sel" : ""}"></i>`).join("");
+  $("#steps").innerHTML = STEPS.map((x) => `<button role="listitem" class="step c-${x.ms} ${x.status} ${needs.has(x.id) ? "dep" : ""}" aria-pressed="${x.id === sel}" data-s="${x.id}"><span class="n">${x.status === "done" ? "✓" : bn(x.id)}</span><span class="t"><b>${x.title}${x.status === "now" ? '<span class="badge-now">এখন</span>' : ""}</b><small>${x.sub}</small></span></button>`).join("");
+  const days = s.tasks ? s.tasks.reduce((a, t) => a + T[t][1], 0) : 0;
+  const unlockedBy = STEPS.filter((x) => x.needs.includes(sel));
+  $("#detail").className = "detail c-" + s.ms;
+  $("#detail").innerHTML = `
+    <div class="dhead"><span class="chip tag ms">${s.ms === "done" ? "✓ হয়ে গেছে" : (s.ms === "p0" ? "ধাপ ০ · প্রস্তুতি" : s.ms === "go" ? "চালু" : s.ms)}</span>${s.status === "now" ? '<span class="chip" style="background:var(--client);color:var(--surface)">আমরা এখানে</span>' : ""}${s.release ? `<span class="chip" style="background:var(--client-soft);color:var(--client)">Release ${s.release}</span>` : ""}<h2>${bn(s.id)}. ${s.title}</h2></div>
+    <div class="facts">
+      <div class="fact"><small>সময়</small><b>${s.time}</b></div>
+      <div class="fact"><small>কে করবেন</small><b style="font-size:15px">${s.who}</b></div>
+      <div class="fact"><small>কাজ</small><b>${s.tasks ? bn(s.tasks.length) + "টা task" : bn(s.build.length) + "টা কাজ"}</b></div>
+      <div class="fact"><small>কাজের দিন</small><b>${days ? "~" + bn(days) + " দিন" : "—"}</b></div>
+    </div>
+    <div class="box why"><h4><span class="ic">?</span>কেন এই ধাপ — ব্যবসার কারণ</h4><p>${s.why}</p>${s.epics ? `<div class="links">${s.epics.map((e) => `<button data-ep="${e}"><b>${e}</b> ${epName(e)}</button>`).join("")}</div>` : ""}</div>
+    <div class="grid2">
+      <div class="box"><h4><span class="ic">▤</span>কী বানাব / করব</h4>${s.tasks ? `<div class="tasks">${s.tasks.map((t) => `<div class="task"><code>${t}</code><span>${T[t][2]}<span class="ty">${T[t][0]}</span></span><span class="d">${T[t][1] ? bn(T[t][1]) + " দিন" : "ক্যালেন্ডার"}</span></div>`).join("")}</div>` : `<ul class="clean">${s.build.map((b) => `<li>${b}</li>`).join("")}</ul>`}</div>
+      <div class="box done"><h4><span class="ic" style="--cs:var(--surface);--c:var(--yes)">✓</span>কখন “শেষ” ধরব (acceptance)</h4><ul class="clean checks">${s.done.map((d) => `<li>${d}</li>`).join("")}</ul>${s.kpi ? `<p class="small"><b>মাপব (KPI):</b> ${s.kpi.join(" · ")}</p>` : ""}</div>
+    </div>
+    <div class="grid2">
+      <div class="box" style="background:var(--view-soft);border-color:transparent"><h4><span class="ic" style="--cs:var(--surface);--c:var(--view)">←</span>আগে শেষ হতে হবে</h4>${s.needs.length ? `<div class="links">${s.needs.map((n) => `<button data-s="${n}" class="c-${STEPS[n].ms}"><b>${bn(n)}</b> ${STEPS[n].title}</button>`).join("")}</div>` : '<p class="muted">কিছু না — এখনই শুরু করা যায়।</p>'}</div>
+      <div class="box" style="background:var(--yes-soft);border-color:transparent"><h4><span class="ic" style="--cs:var(--surface);--c:var(--yes)">→</span>শেষ হলে খুলে যায়</h4><p>${s.unlocks}</p>${unlockedBy.length ? `<div class="links">${unlockedBy.map((n) => `<button data-s="${n.id}"><b>${bn(n.id)}</b> ${n.title}</button>`).join("")}</div>` : ""}<p class="small"><b>ফল:</b> ${s.result}</p></div>
+    </div>
+    <div class="navrow"><button class="btn" data-s="${sel - 1}" ${sel === 0 ? "disabled" : ""}>← আগের ধাপ</button><button class="btn primary" data-s="${sel + 1}" ${sel === STEPS.length - 1 ? "disabled" : ""}>পরের ধাপ: ${sel < STEPS.length - 1 ? STEPS[sel + 1].title : ""} →</button></div>`;
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("#steps [data-s], #detail [data-s]");
+  if (b && !b.disabled) { sel = +b.dataset.s; renderRoad(); if (e.target.closest("#detail")) $("#v-roadmap").scrollIntoView({ block: "start" }); }
+  const ep = e.target.closest("#detail [data-ep]");
+  if (ep) { pickEpic(ep.dataset.ep); go("map"); }
+});
+renderRoad();
+
+/* ---------------- epic map ---------------- */
+const lvl = {};
+const lv = (id) => lvl[id] || (lvl[id] = 1 + Math.max(0, ...EPICS.find((e) => e[0] === id)[2].map(lv)));
+EPICS.forEach((e) => lv(e[0]));
+const maxL = Math.max(...Object.values(lvl));
+const lvNames = ["সবার নিচের ভিত", "প্রবেশ", "সাজানো", "মূল জিনিস", "প্রতিদিনের কাজ", "বৃদ্ধি ও নিজে"];
+const msCol = ["var(--brand)", "var(--coach)", "var(--desk)", "var(--muted)"];
+$("#levels").innerHTML = Array.from({ length: maxL }, (_, i) => `<div class="level"><div class="lv">স্তর ${bn(i + 1)}<small>${lvNames[i] || ""}</small></div><div class="eps">${EPICS.filter((e) => lvl[e[0]] === i + 1).map((e) => { const tot = e[5].reduce((a, b) => a + b, 0) || 1; return `<button class="ep" data-e="${e[0]}"><small>${e[0]}</small><b>${e[1]}</b><span class="bars" aria-label="M1 ${e[5][0]}, M2 ${e[5][1]}, M3 ${e[5][2]}, পরে ${e[5][3]}">${e[5].map((n, j) => n ? `<i style="width:${Math.max(8, (n / tot) * 120)}px;background:${msCol[j]}"></i>` : "").join("")}</span></button>`; }).join("")}</div></div>`).join("");
+function deepNeeds(id, acc = new Set()) { EPICS.find((e) => e[0] === id)[2].forEach((d) => { acc.add(d); deepNeeds(d, acc); }); return acc; }
+function pickEpic(id) {
+  const e = EPICS.find((x) => x[0] === id);
+  const direct = new Set(e[2]); const deep = deepNeeds(id);
+  const feeds = EPICS.filter((x) => x[2].includes(id)).map((x) => x[0]);
+  $("#levels").classList.add("focus");
+  $("#levels").querySelectorAll(".ep").forEach((b) => { const k = b.dataset.e; b.className = "ep" + (k === id ? " sel" : direct.has(k) ? " need" : deep.has(k) ? " need2" : feeds.includes(k) ? " feed" : ""); });
+  const firstMs = e[5][0] ? "M1" : e[5][1] ? "M2" : e[5][2] ? "M3" : "পরে";
+  $("#epinfo").innerHTML = `<div class="panel" style="display:flex;flex-direction:column;gap:12px">
+    <div class="row" style="flex-wrap:wrap"><h3>${e[0]} · ${e[1]}</h3><button class="btn" id="epclear">সব দেখান</button></div>
+    <p>${e[3]}</p>
+    <div class="box why"><h4>ব্যবসার কারণ</h4><p>${e[4]}</p></div>
+    <div class="grid3">
+      <div class="box" style="background:var(--view-soft);border-color:transparent"><h4>আগে লাগবে</h4><p>${e[2].length ? e[2].map((d) => `<b>${d}</b> ${epName(d)}`).join("<br>") : "কিছু না — সবার আগে"}</p></div>
+      <div class="box" style="background:var(--yes-soft);border-color:transparent"><h4>এর উপর দাঁড়ায়</h4><p>${feeds.length ? feeds.map((d) => `<b>${d}</b> ${epName(d)}`).join("<br>") : "কেউ না"}</p></div>
+      <div class="box"><h4>কোন মাইলস্টোনে কত requirement</h4><p class="num">M1: ${bn(e[5][0])} · M2: ${bn(e[5][1])} · M3: ${bn(e[5][2])} · পরে: ${bn(e[5][3])}</p><p class="small muted">প্রথম আসে: <b>${firstMs}</b></p></div>
+    </div></div>`;
+}
+$("#levels").addEventListener("click", (e) => { const b = e.target.closest(".ep"); if (b) pickEpic(b.dataset.e); });
+$("#epinfo").addEventListener("click", (e) => { if (e.target.id === "epclear") { $("#levels").classList.remove("focus"); $("#levels").querySelectorAll(".ep").forEach((b) => (b.className = "ep")); $("#epinfo").innerHTML = ""; } });
+pickEpic("EP-06");
+
+/* ---------------- demo ---------------- */
+const ROLES = {
+  desk: { name: "রিসেপশন", who: "রিনা · কাউন্টারে", cls: "r-desk", steps: [
+    { t: "আজকের পাতা", ms: "M1", fr: "FR-EASY-01", s: `<p class="muted">শুভ সকাল, রিনা</p><div class="stat"><div><small>আজ এসেছেন</small><b>৪২</b></div><div><small>আজকের ক্যাশ</small><b>৳৮,৫০০</b></div></div><button class="big go" data-next><span class="ico">✓</span>চেক-ইন</button><button class="big"><span class="ico">৳</span>টাকা নিন</button><button class="big"><span class="ico">+</span>নতুন মেম্বার</button>`,
+      c: "রিসেপশন app খুললেই ৩টা বড় বোতাম দেখেন — আজকের কাজ। কোনো menu খুঁজতে হয় না।", b: ["role দেখে app ঠিক করে কোন পাতা দেখাবে (Blocks IAM)", "আজকের সংখ্যা server থেকে আসে, শুধু এই স্টুডিওর"] },
+    { t: "খোঁজা", ms: "M1", fr: "FR-CHK-01, FR-EASY-09", s: `<div class="input">৪৫৬৭</div><p class="small muted">ফোনের শেষ ৪ সংখ্যা বা নামের অংশ</p><button class="card red go" data-next style="text-align:left;border-width:2px"><div class="row"><b>করিম হাসান</b><span class="small">…৪৫৬৭</span></div><span class="small"><span class="dot"></span>মেয়াদ শেষ ৩ দিন আগে · বাকি ৳৩,০০০</span></button><div class="card"><div class="row"><b>রহিমা খাতুন</b><span class="small">…৪৫৬৭</span></div><span class="small"><span class="dot g"></span>চালু · ১২-১২ পর্যন্ত</span></div>`,
+      c: "শেষ ৪ সংখ্যা লিখলেই ১ সেকেন্ডে মেম্বার পাওয়া যায়। লাল বিন্দু আর লেখা — শুধু রঙে না, শব্দেও বোঝানো।", b: ["“রহিম” লিখলে “Rahim”-ও মেলে", "মেয়াদ আর বাকি server হিসাব করে, ফোনের ঘড়ি না"] },
+    { t: "লাল সতর্কতা", ms: "M1", fr: "FR-CHK-04, BR-16", s: `<div class="card red"><b style="font-size:17px">করিমের মেয়াদ ১৫-১১-এ শেষ</b><span>বাকি <b>৳৩,০০০</b> · grace আর ২ দিন</span></div><button class="cta go" data-next>এখনই নবায়ন করুন</button><button class="cta ghost">আজ ঢুকতে দিন (grace)</button>`,
+      c: "মেয়াদ শেষ হলে চেক-ইনের আগেই ধরা পড়ে। এখান থেকেই টাকা নেওয়া যায়, অন্য পাতায় যেতে হয় না।", b: ["জিমের নিয়মে grace দিন (ডিফল্ট ৩) পর্যন্ত ঢুকতে দেওয়া যায়, তারপর বন্ধ", "এভাবে টাকা না দিয়ে মাসের পর মাস আসা বন্ধ হয়"] },
+    { t: "টাকা নিন", ms: "M1", fr: "FR-PAY-01, FR-SAFE-03", s: `<div class="card"><div class="row"><b>মাসিক জিম</b><b>৳৩,০০০</b></div><span class="small muted">১৬-১১ থেকে ১৫-১২</span></div><p class="small"><b>কীভাবে দিলেন?</b></p><div class="pills"><span>নগদ</span><span class="on">bKash</span><span>Nagad</span><span>Rocket</span><span>কিস্তি</span></div><p class="small"><b>bKash TrxID</b></p><div class="input">8N7A6B5C4D</div><button class="cta go" data-next>পরের ধাপ</button>`,
+      c: "নগদ, bKash, Nagad, Rocket বা কিস্তি — যেভাবে দিলেন সেটা বাছাই। bKash-এ TrxID লাগবেই।", b: ["একই TrxID আগে ব্যবহার হলে আটকায় আর আগের রসিদ দেখায়", "কিস্তি হলে বাকি অঙ্ক আর কবে দেবেন লেখা থাকে"] },
+    { t: "নিশ্চিত করুন", ms: "M1", fr: "FR-EASY-08", s: `<div class="card" style="padding:16px"><p style="font-size:17px"><b>৳৩,০০০</b> bKash থেকে <b>করিম হাসান</b> (…৪৫৬৭)।</p><p class="muted">মাসিক জিম, ১৫-১২ পর্যন্ত।</p><p style="font-size:17px"><b>ঠিক আছে?</b></p></div><button class="cta go" data-next>হ্যাঁ, টাকা নিলাম</button><button class="cta ghost">না, বদলাই</button>`,
+      c: "টাকার কাজের আগে একটা সাধারণ বাক্যে মিলিয়ে নেওয়া — ভুল মানুষ বা ভুল অঙ্ক এখানেই ধরা পড়ে।", b: ["দুইবার চাপলেও একটাই পেমেন্ট হয় (idempotency key)"] },
+    { t: "শেষ", ms: "M1", fr: "FR-PAY-03, FR-SAFE-01", s: `<div class="card ok" style="padding:16px"><b style="font-size:18px">✓ টাকা নেওয়া হলো</b><span>রসিদ #১০৪২ করিমের ফোনে SMS-এ গেছে</span><span>✓ করিম চেক-ইন হয়েছেন</span></div><div class="sms"><small>করিমের ফোনে SMS</small>৳৩,০০০ পেয়েছি। মেয়াদ ১৫-১২ পর্যন্ত। রসিদ #১০৪২ · পালস জিম</div><div class="toast">ভুল হয়েছে? <u>ফিরিয়ে আনুন (৮)</u></div><button class="cta ghost" data-restart>আবার শুরু</button>`,
+      c: "পুরো কাজ ১ মিনিটের কম। মেম্বার সাথে সাথে রসিদ পান, আর ৮ সেকেন্ড পর্যন্ত ফেরানো যায়।", b: ["server-এ একসাথে লেখা হয়: পাস, পেমেন্ট আর “কে কী করল” খাতা", "পেমেন্ট আর কখনো মোছা যায় না — শুধু কারণ লিখে বাতিল, তখন মালিক SMS পান", "টাকা রিনার আজকের ক্যাশে যোগ হয়"] }
+  ] },
+  owner: { name: "মালিক", who: "জামিল ভাই · ফোনে", cls: "r-owner", steps: [
+    { t: "প্রথম দিন: প্রশ্ন করে সেটআপ", ms: "M1", fr: "FR-EASY-02, FR-ACC-01", s: `<p class="small muted">ধাপ ৩ / ৬</p><p style="font-size:18px"><b>আপনার জিমে কয়টা রুম?</b></p><div class="pills"><span>১</span><span class="on">২</span><span>৩</span><span>৪+</span></div><p style="font-size:18px"><b>কখন খোলা থাকে?</b></p><div class="pills"><span class="on">সকাল ৬টা</span><span>–</span><span class="on">রাত ১০টা</span></div><button class="cta go" data-next>পরের প্রশ্ন</button><p class="small muted">ফোন নম্বর আর OTP দিয়ে অ্যাকাউন্ট খোলা হয়েছে, ইমেইল লাগেনি।</p>`,
+      c: "মালিক ফোন নম্বর দিয়ে নিজে অ্যাকাউন্ট খোলেন, তারপর ৬টা সহজ প্রশ্নের উত্তর দেন। কোনো লোক পাঠাতে হয় না — ১৫ মিনিটে চালু।", b: ["উত্তর থেকে app নিজে শাখা, রুম আর সময় বানায়", "এরপর Excel থেকে মেম্বার আনা"] },
+    { t: "আজকের পাতা", ms: "M1", fr: "FR-REP-01", s: `<p class="muted">আজ, শনিবার</p><div class="card"><small class="muted">আজকের আয়</small><b style="font-size:26px;font-family:var(--display)">৳১২,৪০০</b><span class="small">নগদ ৳৭,০০০ · bKash ৳৪,৯০০ · Nagad ৳৫০০</span></div><div class="stat"><div><small>এসেছেন</small><b>৮৬</b></div><div><small>মেয়াদ শেষ হচ্ছে</small><b>৮</b></div></div><button class="card red go" data-next style="text-align:left"><b>৫ জনের বাকি · ৳১১,৫০০</b><span class="small">দেখুন →</span></button>`,
+      c: "মালিক জিমে না থেকেও ফোনে আজকের আয়, কে এসেছেন আর কার বাকি দেখেন।", b: ["সংখ্যাগুলো আসে টাকা আর চেক-ইনের রেকর্ড থেকে", "রাত ৯টায় এর সারাংশ SMS-এ আসে (M3)"] },
+    { t: "বাকির তালিকা", ms: "M1", fr: "FR-COM-02, FR-GROW-01", s: `<b>বাকি আছে</b><div class="card"><div class="row"><b>করিম হাসান</b><b>৳৩,০০০</b></div><span class="small"><span class="dot"></span>৩ দিন পার</span></div><div class="card"><div class="row"><b>সুমি আক্তার</b><b>৳১,৫০০</b></div><span class="small"><span class="dot"></span>কিস্তি: আজ দেওয়ার কথা</span></div><div class="card"><div class="row"><b>তানভীর</b><b>৳২,৫০০</b></div><span class="small">১ দিন পার</span></div><button class="cta go" data-next>৫ জনকে মনে করানোর SMS</button><p class="small muted">SMS মিটার: এ মাসে ৪১২ / ৬০০</p>`,
+      c: "কে কত বাকি, কবে দেওয়ার কথা — এক তালিকায়। এক চাপে সবাইকে ভদ্র SMS।", b: ["মনে করানোর SMS শুধু সকাল ৯টা–রাত ৯টা (BTRC)", "প্রতিটা SMS মিটারে গোনা হয়, ৮০%-এ সতর্কতা"] },
+    { t: "সতর্কতা: টাকা বাতিল", ms: "M1", fr: "FR-SAFE-02, FR-SAFE-01", s: `<div class="notif"><small class="muted">SMS · এখন</small><br><b>সতর্কতা:</b> সুমন ৳১,৫০০ বাতিল করেছেন। কারণ: ভুল এন্ট্রি</div><b>কে কী করল</b><div class="card"><div class="row"><b>সুমন</b><span class="small">সন্ধ্যা ৬:১২</span></div><span class="small">বাতিল: ৳১,৫০০ নগদ · তানভীর · কারণ: ভুল এন্ট্রি</span></div><div class="card"><div class="row"><b>রিনা</b><span class="small">সকাল ১০:০৪</span></div><span class="small">টাকা নিলেন: ৳৩,০০০ bKash · করিম</span></div><button class="cta go" data-next>দিনের ক্যাশ দেখুন</button>`,
+      c: "কেউ টাকা বাতিল করলে মালিক সাথে সাথে SMS পান। “কে কী করল” খাতা কেউ বদলাতে বা মুছতে পারে না।", b: ["টাকার রেকর্ড কখনো মোছা যায় না — এটাই চুরি-রোধী হিসাব", "খাতা ২ বছর রাখা হয়, শুধু মালিক দেখেন"] },
+    { t: "দিনের ক্যাশ মেলানো", ms: "M1", fr: "FR-PAY-04, BR-13", s: `<b>আজকের ক্যাশ</b><div class="card ok"><div class="row"><b>রিনা</b><span>✓ মিলেছে</span></div><span class="small">থাকার কথা ৳৮,৫০০ · গোনা ৳৮,৫০০</span></div><div class="card red"><div class="row"><b>সুমন</b><span>✗ ৳২০০ কম</span></div><span class="small">থাকার কথা ৳৪,০০০ · গোনা ৳৩,৮০০<br>কারণ: “খুচরা কম ছিল”</span></div><button class="cta ghost" data-restart>আবার শুরু</button>`,
+      c: "প্রতিটা কর্মীর ক্যাশ আলাদা মেলে। না মিললে কারণ লিখতেই হয়, আর মালিক জানতে পারেন।", b: ["প্রতিটা নগদ টাকা যে কর্মী নিলেন তাঁর নামে যোগ হয়"] }
+  ] },
+  client: { name: "ক্লায়েন্ট", who: "করিম · নিজের ফোনে", cls: "r-client", steps: [
+    { t: "SMS এল", ms: "M1 + M2", fr: "FR-COM-01, FR-GROW-04", s: `<p class="small muted" style="text-align:center">বার্তা · পালস জিম</p><div class="sms"><small>সকাল ১০:০০</small>আপনার মেয়াদ ৩ দিনে শেষ। নবায়ন করুন: <u>ps.bd/k7x2</u></div><button class="cta go" data-next>লিংকে চাপুন</button>`,
+      c: "মেয়াদ শেষের ৩ দিন আগে নিজে থেকে SMS আসে (M1)। M2 থেকে SMS-এর ভেতরেই নবায়নের লিংক থাকে।", b: ["SMS যায় সকাল ৯টা–রাত ৯টার মধ্যে", "লিংকটা শুধু করিমের জন্য, কিছুক্ষণ পরে নিজে বন্ধ হয়"] },
+    { t: "নিজের পাতা — পাসওয়ার্ড ছাড়া", ms: "M2", fr: "FR-GROW-02, FR-COM-03", s: `<b style="font-size:18px">আসসালামু আলাইকুম, করিম</b><div class="card"><small class="muted">মেয়াদ</small><b>১৮-১১ পর্যন্ত · ৩ দিন বাকি</b></div><div class="card"><small class="muted">এ মাসে এসেছেন</small><div class="bar5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><span class="small">৫ ভিজিটের পথে ৪ — আর ১ বার!</span></div><button class="cta go" data-next>নবায়ন: ৳৩,০০০</button><button class="cta ghost">ক্লাস বুক করুন</button>`,
+      c: "কোনো পাসওয়ার্ড বা app নামাতে হয় না। নিজের মেয়াদ, বাকি আর কতবার এসেছেন দেখা যায়।", b: ["নতুন মেম্বার প্রথম ৫ বার এলে থেকে যাওয়ার সম্ভাবনা বেশি — তাই অগ্রগতি দেখানো"] },
+    { t: "bKash-এ টাকা", ms: "M2", fr: "FR-PAY-02", s: `<div class="card"><div class="row"><b>মাসিক জিম</b><b>৳৩,০০০</b></div><span class="small muted">১৯-১১ থেকে ১৮-১২</span></div><div class="pills"><span class="on">bKash</span><span>কার্ড</span></div><button class="cta go" data-next>bKash দিয়ে দিন</button><p class="small muted">bKash-এর নিজের পাতায় PIN দেবেন; আমরা PIN দেখি না।</p>`,
+      c: "ক্লায়েন্ট রাত ১১টায়ও নিজে টাকা দিতে পারেন। রিসেপশনের কিছু করতে হয় না।", b: ["পাস চালু হয় শুধু bKash নিশ্চিত করলে, ব্রাউজার দেখে না", "প্রতিদিন bKash-এর হিসাবের সাথে মেলানো হয়"] },
+    { t: "হয়ে গেছে", ms: "M2", fr: "FR-PAY-03", s: `<div class="card ok" style="padding:16px"><b style="font-size:18px">✓ নবায়ন হয়েছে</b><span>মেয়াদ ১৮-১২ পর্যন্ত</span><span>রসিদ SMS-এ গেছে</span></div><button class="cta go" data-next>শনিবার সকালের ক্লাস দেখুন</button>`,
+      c: "টাকা দেওয়ার সাথে সাথে পাস চালু আর রসিদ।", b: ["একই অর্ডারে টাকা দুইবার কাটে না"] },
+    { t: "ক্লাস বুক", ms: "M2", fr: "FR-BKG-01, FR-BKG-02", s: `<b>শনিবার</b><div class="card"><div class="row"><b>যোগা · সকাল ৭টা</b><span class="small">৩ সিট বাকি</span></div><span class="small muted">রুম ১ · নাসরিন</span><button class="cta" style="margin-top:6px">বুক করুন</button></div><div class="card"><div class="row"><b>জুম্বা · সকাল ৯টা</b><span class="small">ফুল</span></div><span class="small muted">রুম ২ · তানিয়া</span><button class="cta ghost" style="margin-top:6px">লাইনে দাঁড়ান (২ নম্বর হবেন)</button></div><p class="small muted">১২ ঘণ্টা আগে বাতিল করলে ক্রেডিট ফেরত।</p><button class="cta ghost" data-restart>আবার শুরু</button>`,
+      c: "৩ ট্যাপে বুক। ক্লাস ফুল হলে লাইনে দাঁড়ানো যায়; কেউ বাতিল করলে নিজে জায়গা পান আর SMS আসে।", b: ["শেষ সিটে অনেকে একসাথে চাপলেও একজনই পান", "বাতিলের নিয়ম বুক করার আগেই দেখানো"] }
+  ] },
+  coach: { name: "Instructor", who: "নাসরিন · ক্লাসে", cls: "r-coach", steps: [
+    { t: "আজকের ক্লাস", ms: "M2", fr: "FR-EASY-01", s: `<p class="muted">আজ আপনার ক্লাস</p><button class="big go" data-next><span class="ico">৭</span>যোগা · সকাল ৭টা · ১২/১৫</button><button class="big"><span class="ico">৬</span>যোগা · সন্ধ্যা ৬টা · ৮/১৫</button>`,
+      c: "Instructor শুধু নিজের ক্লাস দেখেন। টাকা বা অন্য কিছু তাঁর menu-তে নেই।", b: ["role অনুযায়ী menu: instructor-এর সর্বোচ্চ ৩টা"] },
+    { t: "হাজিরা", ms: "M2", fr: "FR-CHK-03, FR-SAFE-06", s: `<b>যোগা · সকাল ৭টা</b><div class="card"><div class="row"><span>✓ করিম হাসান</span><span class="small muted">…৫৬৭</span></div></div><div class="card"><div class="row"><span>✓ সুমি আক্তার</span><span class="small muted">…২৩৪</span></div></div><div class="card"><div class="row"><span>☐ তানভীর</span><span class="small muted">…৮৯০</span></div></div><button class="cta go" data-next>ক্লাস শেষ</button>`,
+      c: "নামের পাশে টিক দিলেই হাজিরা। ক্লায়েন্টের ফোনের শুধু শেষ ৩ সংখ্যা দেখা যায় — গোপনীয়তা।", b: ["Instructor পুরো ফোন নম্বর দেখতে পান না (data policy)"] },
+    { t: "নিজে থেকে “আসেনি”", ms: "M2", fr: "FR-CHK-05, BR-07", s: `<div class="card ok"><b>✓ ক্লাস শেষ</b><span class="small">১১ জন এসেছেন</span></div><div class="card red"><b>তানভীর আসেননি</b><span class="small">ক্রেডিট কাটা গেছে (নিয়ম অনুযায়ী)</span></div><button class="cta ghost" data-restart>আবার শুরু</button>`,
+      c: "ক্লাস শেষে যাঁরা আসেননি তাঁদের নিজে থেকে “আসেনি” চিহ্ন পড়ে। কাউকে হাতে কিছু করতে হয় না।", b: ["নিয়ম আগেই বলা থাকে: দেরিতে বাতিল বা না এলে ক্রেডিট ফেরত না"] }
+  ] }
+};
+let role = "desk", di = 0;
+$("#roles").innerHTML = Object.entries(ROLES).map(([k, r]) => `<button class="${r.cls}" data-role="${k}" aria-pressed="${k === role}">${r.name}<small>${r.who} · ${bn(r.steps.length)}টা ধাপ</small></button>`).join("");
+function renderDemo() {
+  const R = ROLES[role], st = R.steps[di];
+  $("#roles").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.role === role));
+  const scr = $("#screen"); scr.className = "screen " + R.cls;
+  scr.innerHTML = `<div class="sbar"><span>১০:০৪</span><span>4G ▮▮▮</span></div><div class="appbar"><b>${st.t}</b><span class="who">${R.name}</span></div><div class="sbody">${st.s}</div>`;
+  const cap = $("#caption"); cap.className = "caption " + R.cls;
+  cap.innerHTML = `<div class="row" style="flex-wrap:wrap"><span class="chip" style="background:var(--rs);color:var(--r)">${R.name}</span><span class="chip">ধাপ ${bn(di + 1)} / ${bn(R.steps.length)}</span><span class="chip ms tag c-${st.ms.startsWith("M2") ? "M2" : st.ms.startsWith("M3") ? "M3" : "M1"}">${st.ms}-এ আসবে</span></div>
+    <h3>${st.t}</h3><p style="font-size:17px">${st.c}</p>
+    <div class="behind"><b>পেছনে কী হয়</b><ol>${st.b.map((x) => `<li>${x}</li>`).join("")}</ol><span class="small muted">PRD requirement: ${st.fr}</span></div>
+    <div class="dots" aria-label="ধাপ">${R.steps.map((x, i) => `<button data-di="${i}" ${i === di ? 'aria-current="step"' : ""} title="${x.t}">${bn(i + 1)}</button>`).join("")}</div>
+    <div class="navrow"><button class="btn" data-di="${di - 1}" ${di === 0 ? "disabled" : ""}>← আগের</button><button class="btn primary" data-di="${di + 1 < R.steps.length ? di + 1 : 0}">${di + 1 < R.steps.length ? "পরের ধাপ →" : "আবার শুরু ↺"}</button></div>`;
+}
+$("#roles").addEventListener("click", (e) => { const b = e.target.closest("[data-role]"); if (b) { role = b.dataset.role; di = 0; renderDemo(); } });
+$("#screen").addEventListener("click", (e) => { if (e.target.closest("[data-next]")) { di = Math.min(di + 1, ROLES[role].steps.length - 1); renderDemo(); } else if (e.target.closest("[data-restart]")) { di = 0; renderDemo(); } });
+$("#caption").addEventListener("click", (e) => { const b = e.target.closest("[data-di]"); if (b && !b.disabled) { di = +b.dataset.di; renderDemo(); } });
+renderDemo();
+
+/* ---------------- flows ---------------- */
+const LOOPS = [
+  { name: "জিমের টাকার চক্র", ms: "M1", sub: "প্রতি মাসে প্রতিটা মেম্বারের সাথে ঘোরে", back: "আবার টাকা নেওয়া", nodes: [
+    ["মেম্বার খোলা", "রিসেপশন · EP-04", "নাম আর ফোন দিয়ে ১০ সেকেন্ডে, বা Excel থেকে একবারে সবাই।"],
+    ["পাস বিক্রি", "রিসেপশন · EP-05", "মাসিক/৩ মাস; প্রথমবার ভর্তি ফি নিজে যোগ হয়।"],
+    ["টাকা নেওয়া", "রিসেপশন · EP-06", "নগদ/bKash/Nagad/কিস্তি; রসিদ SMS; “কে কী করল” খাতায় ওঠে।"],
+    ["চেক-ইন", "রিসেপশন · EP-07", "প্রতিদিন আসার সময়; মেয়াদ শেষ হলে লাল।"],
+    ["মেয়াদের SMS", "নিজে থেকে · EP-10", "শেষ হওয়ার ৩ দিন আগে, সকাল ৯টা–রাত ৯টায়।"],
+    ["নবায়ন", "রিসেপশন বা ক্লায়েন্ট · EP-11", "কাউন্টারে বা (M2 থেকে) SMS-এর লিংকে নিজে। তারপর আবার টাকা নেওয়া থেকে চক্র।"]] },
+  { name: "ক্লাসের চক্র", ms: "M2", sub: "ক্লাস স্টুডিওতে প্রতিটা ক্লাসে", back: "নতুন ক্লাস", nodes: [
+    ["রুটিন", "মালিক · EP-08", "সাপ্তাহিক নিয়ম একবার; app তারিখ ধরে ক্লাস বানায়, সময় মিলে গেলে আটকায়।"],
+    ["বুকিং", "ক্লায়েন্ট · EP-09", "৩ ট্যাপে; ফুল হলে ওয়েটলিস্ট; বাতিল হলে পরের জন নিজে জায়গা পান।"],
+    ["হাজিরা", "Instructor · EP-07", "নামের পাশে টিক; শেষে না-আসাদের নিজে “আসেনি”।"],
+    ["ক্রেডিট কাটা", "নিজে থেকে · EP-05", "যে পাস আগে শেষ হবে সেটা থেকে ১ ক্রেডিট।"],
+    ["৫ ভিজিটের পথ", "নিজে থেকে · EP-11", "নতুন মেম্বার কতবার এলেন দেখায়; ৭ দিন না এলে মনে করায়।"]] },
+  { name: "ভরসার চক্র", ms: "M1", sub: "প্রতিদিন — চুরি রোধ", back: "পরের দিন", nodes: [
+    ["টাকার কাজ", "রিসেপশন · EP-06", "টাকা নেওয়া, ফেরত বা বাতিল — সব server-এ।"],
+    ["“কে কী করল” খাতা", "নিজে থেকে · EP-06", "কে, কখন, কী, আগে কী ছিল; বদলানো যায় না।"],
+    ["দিনের ক্যাশ মেলানো", "রিসেপশন · EP-06", "থাকার কথা বনাম গোনা টাকা, কর্মী ধরে।"],
+    ["মালিককে SMS", "নিজে থেকে · EP-10", "গরমিল বা বাতিল হলে সাথে সাথে।"],
+    ["রিপোর্ট", "মালিক · EP-13", "ফোনে আজকের আয়, কে কত নিলেন।"]] },
+  { name: "ক্লায়েন্টের চক্র", ms: "M2", sub: "রিসেপশন ছাড়াই", back: "পরের মাস", nodes: [
+    ["SMS লিংক", "নিজে থেকে · EP-12", "পাসওয়ার্ড ছাড়া, শুধু ওই মেম্বারের জন্য।"],
+    ["মেয়াদ ও বাকি দেখা", "ক্লায়েন্ট · EP-12", "মেয়াদ, বাকি, কতবার এসেছেন।"],
+    ["অনলাইনে টাকা", "ক্লায়েন্ট · EP-06", "bKash বা কার্ড; gateway নিশ্চিত করলে তবেই।"],
+    ["পাস চালু", "নিজে থেকে · EP-05", "সাথে সাথে, রসিদ SMS।"],
+    ["ক্লাস বুক", "ক্লায়েন্ট · EP-09", "নিজের পাতা থেকেই।"]] },
+  { name: "একটা বোতাম চাপলে ভেতরে কী হয় (developer-এর জন্য)", ms: "M1", sub: "যেমন “টাকা নিলাম”", back: "পর্দায় ফল", nodes: [
+    ["পর্দা (React)", "ফোন বা কম্পিউটার", "ছোট একটা অনুরোধ বানায়: কে, কত টাকা, কোন পাস, idempotencyKey।"],
+    ["SDK", "@seliseblocks/client", "Blocks-এর সাথে কথা বলার একমাত্র পথ; সরাসরি fetch না।"],
+    ["লগইন যাচাই", "Blocks IAM", "কে চাপলেন, তাঁর role কী, এই কাজের অনুমতি আছে কিনা।"],
+    ["Logic function", "sellPass ইত্যাদি", "দাম, TrxID, নিয়ম যাচাই; টাকার হিসাব সবসময় এখানে, ব্রাউজারে না।"],
+    ["Data Gateway", "টেবিল", "Payment, ClientPass, AuditLog লেখে; প্রতিটা স্টুডিওর ডেটা আলাদা।"],
+    ["Workflow / Proxy", "SMS, bKash", "রসিদের SMS পাঠায়; পরে চলার কাজ (মেয়াদের SMS) সময় ধরে।"]] }
+];
+$("#loops").innerHTML = LOOPS.map((L, li) => `<div class="panel loop c-${L.ms}"><div class="row" style="flex-wrap:wrap"><h3>${L.name}</h3><span class="chip tag ms">${L.ms}</span></div><p class="small muted">${L.sub}</p><div class="chain">${L.nodes.map((n, ni) => `${ni ? '<span class="to" aria-hidden="true">→</span>' : ""}<button class="node" data-l="${li}" data-n="${ni}" aria-pressed="${ni === 0}">${bn(ni + 1)}. ${n[0]}<small>${n[1]}</small></button>`).join("")}<span class="to" aria-hidden="true">↺</span><span class="back">${L.back}</span></div><div class="nodeinfo" id="ni-${li}"><b>১. ${L.nodes[0][0]}:</b> ${L.nodes[0][2]}</div></div>`).join("");
+$("#loops").addEventListener("click", (e) => { const b = e.target.closest(".node"); if (!b) return; const l = +b.dataset.l, n = +b.dataset.n, N = LOOPS[l].nodes[n]; b.parentElement.querySelectorAll(".node").forEach((x) => x.setAttribute("aria-pressed", x === b)); $("#ni-" + l).innerHTML = `<b>${bn(n + 1)}. ${N[0]}</b> <span class="muted">(${N[1]})</span>: ${N[2]}${n < LOOPS[l].nodes.length - 1 ? `<br><span class="small muted">তারপর → ${LOOPS[l].nodes[n + 1][0]}</span>` : `<br><span class="small muted">তারপর ↺ ${LOOPS[l].back}</span>`}`; });
+
+/* ---------------- business ---------------- */
+const PROBS = [
+  ["খাতা হারায়, মাস শেষে হিসাব মেলে না", "ডিজিটাল কাউন্টার আর দিনের ক্যাশ মেলানো", "M1", "খাতা ছাড়া দিন ≥ ৯০% (K-03)"],
+  ["রিসেপশন টাকা সরালে ধরা যায় না", "টাকা মোছা যায় না, বাতিলে মালিককে SMS, একই TrxID দুইবার না", "M1", "ক্যাশ ঠিক ≥ ৯৫% (K-04)"],
+  ["বকেয়া আদায় হয় না", "কিস্তি, বকেয়া তালিকা, নিজে থেকে SMS", "M1", "৩০ দিনে ৭০% বকেয়া আদায় (K-05)"],
+  ["চালু করতে লোক লাগে, দাম লুকানো", "ফোনে নিজে ১৫ মিনিটে, খোলা দাম", "M1", "সেটআপ ≤ ২ ঘণ্টা (K-01)"],
+  ["ক্লাস খালি থাকে, ফোনে বুকিং ঝামেলা", "নিজে বুকিং, ওয়েটলিস্ট", "M2", "নিজে বুকিং ≥ ৬০% (K-06), ওয়েটলিস্টে ভরা ≥ ৮০% (K-08)"],
+  ["নতুন মেম্বার ২ মাসে চলে যান", "৫ ভিজিটের পথ (M2), হারিয়ে যাচ্ছেন তালিকা (M3)", "M2–M3", "৫ ভিজিটে পৌঁছান ≥ ৫০% (K-07), ৩ মাস পরেও ≥ ৬০% (K-09)"],
+  ["নেট বা কারেন্ট গেলে কাজ বন্ধ", "অফলাইন কাউন্টার, প্রিন্ট", "M3", "২৪ ঘণ্টা অফলাইনে কিছু হারায় না"],
+  ["রমজানে সব সময় হাতে বদলাতে হয়", "রমজান মোড এক ক্লিকে", "M3", "মালিকের সময় বাঁচে"],
+  ["আসল লাভ কত বোঝা যায় না", "খরচের খাতা আর মাসের লাভ", "M3", "মালিক app চালু রাখেন: ছেড়ে যাওয়া < ৩% (K-10)"]
+];
+$("#probs").innerHTML = PROBS.map((p) => `<tr><td>${p[0]}</td><td><b>${p[1]}</b></td><td><span class="chip tag ms c-${p[2].slice(0, 2)}">${p[2]}</span></td><td class="small">${p[3]}</td></tr>`).join("");
+const RELS = [
+  ["M1", "1.0", "M1-এর পরে · জিম", "কে কিনবেন: সাধারণ জিম — বাংলাদেশে সবচেয়ে বেশি।", "কী পাবেন: খাতা ছাড়া কাউন্টার, চুরি-রোধী টাকা, বকেয়ার SMS, ফোনে আয়।", "কেন আগে: জিমের সবচেয়ে বড় কষ্ট টাকা; বুকিং লাগে না, তাই কম কাজে বিক্রি শুরু।"],
+  ["M2", "1.1", "M2-এর পরে · ক্লাস স্টুডিও", "কে কিনবেন: যোগা, জুম্বা, নারীদের ক্লাস স্টুডিও; জিমের মেম্বাররাও লাভবান।", "কী পাবেন: অনলাইন বুকিং, ওয়েটলিস্ট, নিজে টাকা দেওয়া, ৫ ভিজিটের পথ।", "কেন এখন: M1-এর মেম্বার, পাস আর টাকার উপর দাঁড়ায়। M1 + M2 = পুরো MVP।"],
+  ["M3", "1.2", "M3-এর পরে · সবাই", "কে কিনবেন: বড় জিম (Pro), কয়েকজন কর্মীর কাউন্টার।", "কী পাবেন: অফলাইন, PIN, রমজান, লাভ, হারিয়ে যাওয়া মেম্বার ফেরানো।", "কেন পরে: pilot থেকে শিখে বানালে ভুল কম; আগে মূল জিনিস ঠিক হওয়া দরকার।"]
+];
+$("#releases").innerHTML = RELS.map((r) => `<div class="panel relcard c-${r[0]}"><div class="v">${r[1]}<small>${r[2]}</small></div><div style="display:flex;flex-direction:column;gap:4px"><p>${r[3]}</p><p>${r[4]}</p><p class="muted">${r[5]}</p></div></div>`).join("");
+const PRICES = [["শুরু", "৳১,৯৯০", "১ শাখা, ১৫০ মেম্বার পর্যন্ত, ২ স্টাফ, মাসে ৩০০ SMS", "M1"], ["সাধারণ", "৳৩,৯৯০", "১ শাখা, ৫০০ মেম্বার, সীমাহীন স্টাফ, মাসে ৬০০ SMS, ক্লাস বুকিং", "M2"], ["প্রো", "৳৬,৯৯০", "২ শাখা, সীমাহীন মেম্বার, মাসে ১,৫০০ SMS, বিস্তারিত রিপোর্ট", "M3"]];
+$("#prices").innerHTML = PRICES.map((p) => `<div class="card c-${p[3]}" style="border-left:5px solid var(--c)"><div class="row"><b>${p[0]}</b><b style="font-family:var(--display);font-size:20px;color:var(--c)">${p[1]}</b></div><span class="small">${p[2]}</span></div>`).join("");
+const COST = [["SMS (৬০০টা)", 315], ["OTP SMS", 60], ["Blocks hosting", 500], ["Support", 300], ["Gateway ফি", 100], ["VAT (৫% ধরে)", 200]];
+const ctot = COST.reduce((a, c) => a + c[1], 0);
+$("#cost").innerHTML = `<div class="row"><b>আয়</b><b class="num">৳৩,৯৯০</b></div>` + COST.map((c) => `<div class="row small"><span>− ${c[0]}</span><span class="num">৳${bn(c[1])}</span></div><div style="height:6px;border-radius:3px;background:var(--line)"><div style="height:6px;border-radius:3px;background:var(--desk);width:${(c[1] / 3990) * 100}%"></div></div>`).join("") + `<div class="row" style="border-top:1px solid var(--line);padding-top:6px"><b>থাকে</b><b class="num" style="color:var(--yes)">৳${bn((3990 - ctot).toLocaleString("en-IN"))} (~${bn(Math.round(((3990 - ctot) / 3990) * 100))}%)</b></div>`;
+const UNIQ = [["আজই চালু", "ফোন + OTP, ৬টা প্রশ্ন, Excel থেকে আনা; খোলা দাম"], ["টাকা চুরি-রোধী", "পেমেন্ট মোছা যায় না, বাতিলে মালিককে SMS"], ["যে কেউ চালাতে পারে", "বাংলা আগে, ৩ বোতাম, ভুল ফেরানো"], ["বাংলাদেশের নিয়মে", "নগদ, bKash, Nagad, কিস্তি, রমজান, শুধু নারী"], ["মেম্বার ধরে রাখে", "৫ ভিজিটের পথ, হারিয়ে যাচ্ছেন তালিকা"], ["ভরসা ও গোপনীয়তা", "তথ্য আইন মানে, আঙুলের ছাপ রাখে না"], ["সাধারণ থেকে অভিজ্ঞ", "সহজ আর বিস্তারিত দেখা, shortcut"]];
+$("#unique").innerHTML = UNIQ.map((u, i) => `<div class="panel" style="padding:14px;display:flex;flex-direction:column;gap:4px"><span class="kicker">${bn(i + 1)}</span><b>${u[0]}</b><span class="small muted">${u[1]}</span></div>`).join("") + `<div class="panel" style="padding:14px;background:var(--brand-soft);border-color:transparent;display:flex;flex-direction:column;gap:4px"><b>বাজারে যা নেই</b><span class="small">বিদেশি app বাংলাদেশে টাকা নিতে পারে না; স্থানীয়রা দাম লুকায় বা একবারে ৳১৫ হাজার–৩ লাখ নেয়।</span></div>`;
+const DEC = [["OI-01 · OI-13", "কোন SMS কোম্পানি, স্টুডিওর নাম দেখাতে কী লাগে", "SMS কোম্পানি", 1], ["OI-15", "Staging ও production Blocks project কে বানাবে, খরচ কে দেবে", "SELISE", 2], ["OI-11", "ডেটা কোন দেশে থাকে; তথ্য আইনে সমস্যা আছে কিনা", "SELISE + আইনি পরামর্শ", 2], ["OI-10", "VAT ৫% না ১৫%", "কর পরামর্শক", 5], ["OI-12", "bKash merchant আর subscription, নাকি SSLCommerz", "bKash / SSLCommerz", 7], ["OI-16", "Support কে দেবেন, কোন সময়ে", "আপনি", 8], ["OI-14", "একই ফোনে পরিবারের কয়েকজন মেম্বার", "pilot দেখে", 8]];
+$("#decisions").innerHTML = DEC.map((d) => `<tr><td><b>${d[0]}</b></td><td>${d[1]}</td><td>${d[2]}</td><td><button class="chip tag c-${STEPS[d[3]].ms}" data-step-link="${d[3]}" style="border:0">${bn(d[3])}. ${STEPS[d[3]].title}</button></td></tr>`).join("");
+$("#decisions").addEventListener("click", (e) => { const b = e.target.closest("[data-step-link]"); if (b) { sel = +b.dataset.stepLink; renderRoad(); go("roadmap"); } });
+
+/* ---------------- design ---------------- */
+const RULES = [
+  ["এক পাতায় এক কাজ", "প্রতিটা পাতার একটাই মূল বোতাম।", "একই পাতায় টাকা, মেম্বার, রিপোর্ট সব", "“টাকা নিন” পাতায় শুধু টাকা নেওয়া"],
+  ["কাজের ভাষা, প্রযুক্তির ভাষা না", "মানুষ যে নামে ডাকে, বোতামেও সেই নাম।", "Record payment / Submit", "টাকা নিলাম"],
+  ["রং + আইকন + শব্দ", "শুধু রঙে কিছু বোঝানো হবে না।", "শুধু লাল রঙের নাম", "লাল ● “বকেয়া ৳৫০০”"],
+  ["বড় বোতাম", "আঙুলে সহজে চাপা যায়, ছোট ফোনেও।", "ছোট লিংক, ১২px লেখা", "বোতাম ≥ ৪৮px, লেখা ≥ ১৬px"],
+  ["ভুল ফেরানো যায়", "কোনো কাজ চিরতরে মোছে না।", "“Delete? OK”", "৮ সেকেন্ডের “ফিরিয়ে আনুন”, ৩০ দিনের বিন"],
+  ["টাইপ কম", "বাছাই, আগে থেকে ভরা ঘর, ছোট খোঁজা।", "পুরো নাম আর ১১ সংখ্যার ফোন টাইপ", "শেষ ৪ সংখ্যা: ৪৫৬৭"],
+  ["ভুলের বার্তায় সমাধান", "কী হয়েছে + এখন কী করবেন।", "Error 409", "“এই সময়ে রুম ২ ব্যস্ত। অন্য সময় বা রুম বাছুন।”"],
+  ["যা দরকার শুধু সেটুকু", "শুরুতে ৫টা ধাপ; বাকি দরকার হলে খোলে।", "প্রথম দিনেই ৩০টা menu", "জিম মোডে বুকিংয়ের menu-ই নেই"],
+  ["প্রতিটা role-এ সর্বোচ্চ ৫টা menu", "কম জিনিস = কম ভুল।", "সবাই সব menu দেখেন", "Instructor: আজ, আমার ক্লাস, সাহায্য"],
+  ["নেট বা কারেন্ট গেলেও কাজ চলে", "অফলাইনে জমা, কাগজে প্রিন্ট।", "“No internet” সাদা পাতা", "হলুদ ব্যানার: “অফলাইন: ৩টা কাজ পাঠানো বাকি”"]
+];
+$("#rules").innerHTML = RULES.map((r, i) => `<div class="panel rule"><h4><span class="kicker" style="margin-right:6px">${bn(i + 1)}</span>${r[0]}</h4><p class="muted">${r[1]}</p><div class="ex"><div class="bad"><small>✗ না</small>${r[2]}</div><div class="good"><small>✓ হ্যাঁ</small>${r[3]}</div></div></div>`).join("");
+const DOS = [["প্রতিটা নতুন ফিচার আগে একজন সাধারণ মানুষকে দিয়ে চালিয়ে দেখুন", "“সবাই চাইবে” ভেবে প্রমাণ ছাড়া ফিচার যোগ করবেন না"], ["টাকার প্রতিটা কাজ server-এ, idempotency key দিয়ে", "টাকার হিসাব ব্রাউজারে করবেন না, কোনো পেমেন্ট মুছবেন না"], ["বোতামে কাজের ভাষা, বাংলা আগে", "“Submit”, “Entity”, “Error 409” দেখাবেন না"], ["প্রতিটা মাইলস্টোন শেষে আসল স্টুডিওতে pilot", "pilot ছাড়া পরের মাইলস্টোনে যাবেন না"], ["মালিককে সবসময় ফ্রিতে পুরো ডেটা নিতে দিন", "ক্লায়েন্টকে অন্য স্টুডিও দেখাবেন না"], ["নতুন কিছু ঢোকাতে হলে অন্য কিছু বের করুন", "মাইলস্টোনের মাঝে চুপচাপ কাজ বাড়াবেন না"]];
+$("#dos").innerHTML = DOS.map((d) => `<tr><td style="background:var(--yes-soft)">${d[0]}</td><td style="background:var(--no-soft)">${d[1]}</td></tr>`).join("");
+
+/* ---------------- plan ---------------- */
+let devs = 1;
+const PLAN = {
+  1: [["ধাপ ০ · যাচাই", "মালিকদের সাথে কথা", "p0", 0, 2], ["M1 বানানো", "ধাপ ২–৫", "M1", 2, 13], ["Pilot ১", "১টা জিম", "M1", 15, 2, 1], ["M2 বানানো", "ধাপ ৬–৮", "M2", 15, 8], ["Pilot ২", "৩টা জিম + ২–৩টা স্টুডিও", "M2", 23, 4, 1], ["M3 বানানো", "ধাপ ৯–১১", "M3", 23, 10], ["Early access", "১০টা স্টুডিও", "go", 27, 8, 1]],
+  2: [["ধাপ ০ · যাচাই", "মালিকদের সাথে কথা", "p0", 0, 2], ["M1 বানানো", "ধাপ ২–৫", "M1", 2, 8], ["Pilot ১", "১টা জিম", "M1", 10, 2, 1], ["M2 বানানো", "ধাপ ৬–৮", "M2", 10, 5], ["Pilot ২", "৩টা জিম + ২–৩টা স্টুডিও", "M2", 15, 4, 1], ["M3 বানানো", "ধাপ ৯–১১", "M3", 15, 6], ["Early access", "১০টা স্টুডিও", "go", 19, 8, 1]]
+};
+const REL = { 1: [["1.0", 17], ["1.1", 27], ["1.2", 35]], 2: [["1.0", 12], ["1.1", 19], ["1.2", 27]] };
+const MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+function wkDate(w) { const v = $("#startDate").value; const d = v ? new Date(v + "T00:00:00") : null; if (!d || isNaN(d)) return null; d.setDate(d.getDate() + w * 7); return d; }
+const fmt = (d) => (d ? `${MONTHS[d.getMonth()]} ${bn(d.getFullYear())}` : "");
+function renderPlan() {
+  const rows = PLAN[devs], rel = REL[devs];
+  const W = Math.max(...rows.map((r) => r[3] + r[4]));
+  $("#dev1").setAttribute("aria-pressed", devs === 1); $("#dev2").setAttribute("aria-pressed", devs === 2);
+  const pct = (w) => (w / W) * 100;
+  $("#gantt").innerHTML = rows.map((r) => `<div class="grow c-${r[2]}"><div class="lab">${r[0]}<small>${r[1]}</small></div><div class="track" style="--wk:${W}"><div class="gbar ${r[5] ? "light" : ""}" style="left:${pct(r[3])}%;width:${pct(r[4])}%" title="সপ্তাহ ${r[3] + 1}–${r[3] + r[4]}">${bn(r[4])} সপ্তাহ</div></div></div>`).join("")
+    + `<div class="grow"><div class="lab">Release<small>বিক্রির জন্য তৈরি</small></div><div class="track" style="--wk:${W}">${rel.map((x) => `<div class="gmark" style="left:${pct(x[1])}%"></div><span style="position:absolute;left:calc(${pct(x[1])}% + 6px);top:5px;font-size:12.5px;font-weight:700;color:var(--client)">${x[0]}</span>`).join("")}</div></div>`
+    + `<div class="weeks"><div></div><div><span>সপ্তাহ ১</span><span>সপ্তাহ ${bn(Math.round(W / 2))}</span><span>সপ্তাহ ${bn(W)}</span></div></div>`;
+  const s = wkDate(0);
+  $("#gsum").innerHTML = `<b>${devs === 1 ? "১ জন" : "২ জন"} developer:</b><span>প্রথম বিক্রি (1.0) ~সপ্তাহ ${bn(rel[0][1])}${s ? " · " + fmt(wkDate(rel[0][1])) : ""} · পুরো MVP (1.1) ~সপ্তাহ ${bn(rel[1][1])}${s ? " · " + fmt(wkDate(rel[1][1])) : ""} · সবার জন্য চালু (1.2) ~সপ্তাহ ${bn(rel[2][1])}${s ? " · " + fmt(wkDate(rel[2][1])) : ""}। ছুটি আর অপেক্ষার সময় ধরা নেই; ১০–২০% বেশি ধরে রাখুন।</span>`;
+}
+$("#dev1").addEventListener("click", () => { devs = 1; renderPlan(); });
+$("#dev2").addEventListener("click", () => { devs = 2; renderPlan(); });
+$("#startDate").addEventListener("input", renderPlan);
+renderPlan();
+
+const TODO = [
+  ["এই পাতা আর PRD-র PDF ভাইকে দেখান, মতামত নিন", "বাইরের রিভিউ (F-18)", "দিন ১–২"],
+  ["৫ জন জিম/স্টুডিও মালিকের সাথে সময় ঠিক করুন", "ভিন্ন এলাকা আর আকার: মিরপুর, উত্তরা, ধানমন্ডি", "দিন ১–৩"],
+  ["সাক্ষাৎকার নিন: PRD-র ১০টা প্রশ্ন, app দেখাবেন না, শুধু শুনুন", "প্রমাণের খাতায় লিখুন (PRD §২৫)", "দিন ৩–১০"],
+  ["১টা জিমকে pilot-এর জন্য রাজি করান", "M1 শেষে ২ সপ্তাহ চালাবে", "দিন ১০–১৪"],
+  ["২–৩টা SMS কোম্পানির দাম আর masking নিয়ম জানুন", "OI-01, OI-13 · ধাপ ২-এর আগে লাগবে", "দিন ১–৭"],
+  ["SELISE-এর সাথে: staging/production project আর ডেটা কোথায় থাকে", "OI-15, OI-11", "দিন ১–৭"],
+  ["developer কয়জন ঠিক করুন", "২ জন হলে প্রথম বিক্রি ~৫ সপ্তাহ আগে", "দিন ৭"],
+  ["M1-এর নকশা (T-101) চূড়ান্ত করুন", "UI ডিজাইন artifact থেকে; বাংলা লেখা চূড়ান্ত", "দিন ১০–১৪"],
+  ["কর পরামর্শকের কাছে VAT প্রশ্ন", "OI-10 · Release 1.0-এর আগে", "দিন ১৪"]
+];
+let done = {}; try { done = JSON.parse(localStorage.getItem("ps-roadmap-todo") || "{}"); } catch (e) { done = {}; }
+function renderTodo() {
+  $("#todo").innerHTML = TODO.map((t, i) => `<label class="${done[i] ? "on" : ""}" for="td${i}"><input type="checkbox" id="td${i}" data-i="${i}" ${done[i] ? "checked" : ""}><span><b>${t[0]}</b><br><small>${t[1]}</small></span><small class="num">${t[2]}</small></label>`).join("");
+}
+$("#todo").addEventListener("change", (e) => { const i = e.target.dataset.i; if (i == null) return; done[i] = e.target.checked; try { localStorage.setItem("ps-roadmap-todo", JSON.stringify(done)); } catch (err) {} renderTodo(); });
+renderTodo();
+$("#dor").innerHTML = ["ID, মোড, role, মাইলস্টোন ঠিক আছে", "acceptance criteria লেখা আর মালিক রাজি", "যার উপর নির্ভর করে সেটা শেষ বা আগে আছে", "নকশা আছে, বাংলা লেখা চূড়ান্ত", "কোন endpoint লাগবে জানা (Tech Design)", "একটা requirement-এ একটাই টেস্টযোগ্য কাজ"].map((x) => `<li>${x}</li>`).join("");
+$("#dod").innerHTML = ["সব acceptance criteria-র স্বয়ংক্রিয় টেস্ট পাস", "ভুল role দিয়ে ডাকলে 403 (টেস্ট)", "বাংলা ও ইংরেজি লেখা; ফোনের মাপে ঠিক দেখায়", "টাকার কাজ “কে কী করল” খাতায় ওঠে", "code review, production-এ চালু, history-তে লেখা"].map((x) => `<li>${x}</li>`).join("");
+$("#raci").innerHTML = [["আপনি (Product owner)", "কী বানাব আর কোনটা আগে, pilot-এর সই, দাম, আইন", "var(--brand)"], ["Tech lead", "architecture, release, টেস্টের মান", "var(--admin)"], ["Developer", "কোড, টেস্ট, deploy", "var(--coach)"], ["Designer", "নকশা আর বাংলা লেখা", "var(--client)"], ["Pilot জিমের মালিক", "আসল জিমে চালিয়ে মতামত আর সই", "var(--desk)"]].map((r) => `<div class="row" style="justify-content:flex-start;align-items:flex-start;gap:10px"><i style="width:10px;height:10px;border-radius:3px;background:${r[2]};margin-top:9px;flex:none"></i><span><b>${r[0]}:</b> ${r[1]}</span></div>`).join("");
+
+show();
+})();
+</script>

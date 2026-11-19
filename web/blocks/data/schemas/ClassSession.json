@@ -1,0 +1,7 @@
+{
+  "schemaName": "ClassSession",
+  "collectionName": "ClassSessions",
+  "schemaType": 1,
+  "description": "One dated class people can book.",
+  "fields": [ { "name": "ruleId", "type": "String", "isArray": false }, { "name": "classTypeId", "type": "String", "isArray": false }, { "name": "roomId", "type": "String", "isArray": false }, { "name": "instructorId", "type": "String", "isArray": false }, { "name": "startAt", "type": "DateTime", "isArray": false }, { "name": "endAt", "type": "DateTime", "isArray": false }, { "name": "capacity", "type": "Int", "isArray": false }, { "name": "status", "type": "String", "isArray": false } ]
+}

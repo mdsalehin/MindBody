@@ -1,0 +1,7 @@
+{
+  "schemaName": "Room",
+  "collectionName": "Rooms",
+  "schemaType": 1,
+  "description": "A room inside a location, with max people.",
+  "fields": [ { "name": "locationId", "type": "String", "isArray": false }, { "name": "name", "type": "String", "isArray": false }, { "name": "capacity", "type": "Int", "isArray": false }, { "name": "isArchived", "type": "Boolean", "isArray": false } ]
+}

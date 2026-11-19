@@ -1,0 +1,7 @@
+{
+  "schemaName": "ScheduleRule",
+  "collectionName": "ScheduleRules",
+  "schemaType": 1,
+  "description": "A repeating class, e.g. every Mon and Wed at 07:00.",
+  "fields": [ { "name": "classTypeId", "type": "String", "isArray": false }, { "name": "roomId", "type": "String", "isArray": false }, { "name": "instructorId", "type": "String", "isArray": false }, { "name": "daysOfWeek", "type": "Int", "isArray": true }, { "name": "startTime", "type": "String", "isArray": false }, { "name": "startDate", "type": "DateTime", "isArray": false }, { "name": "weeks", "type": "Int", "isArray": false }, { "name": "capacity", "type": "Int", "isArray": false } ]
+}

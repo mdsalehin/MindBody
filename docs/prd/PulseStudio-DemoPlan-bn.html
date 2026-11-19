@@ -1,0 +1,732 @@
+<title>Pulse Studio ডেমো পরিকল্পনা</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one scrolling page, sticky anchor bar. Building (levels) → phase stepper with detail panel → Blocks service grid → what is out. No connector lines; relations shown by highlighting. */
+:root{
+  --bg:#f5f6f2; --surface:#ffffff; --ink:#1a2320; --muted:#59665f; --line:#dde3de; --soft:#eef2ee;
+  --brand:#0d7a62; --brand-soft:#dcf1e9;
+  --blocks:#6d3fd1; --blocks-soft:#efe9fd;
+  --desk:#c2560f; --desk-soft:#fdeee2;
+  --coach:#1f6fd1; --coach-soft:#e3eefc;
+  --yes:#167a3e; --yes-soft:#dcf3e4; --part:#8a6a00; --part-soft:#fbf1cf; --no:#a4302a; --no-soft:#fbe4e2;
+  --display:"Baloo Da 2","Hind Siliguri",system-ui,sans-serif; --body:"Hind Siliguri",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1513; --surface:#171f1c; --ink:#e6eeea; --muted:#9fb0a8; --line:#2a3631; --soft:#1d2723;
+  --brand:#4cc8a6; --brand-soft:#15382f; --blocks:#b49bff; --blocks-soft:#2a2247;
+  --desk:#f4a46a; --desk-soft:#3a2516; --coach:#7fb1ff; --coach-soft:#18294a;
+  --yes:#6fd99a; --yes-soft:#163a24; --part:#e9c75c; --part-soft:#352c0c; --no:#f39a90; --no-soft:#3d1a17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1513; --surface:#171f1c; --ink:#e6eeea; --muted:#9fb0a8; --line:#2a3631; --soft:#1d2723;
+  --brand:#4cc8a6; --brand-soft:#15382f; --blocks:#b49bff; --blocks-soft:#2a2247;
+  --desk:#f4a46a; --desk-soft:#3a2516; --coach:#7fb1ff; --coach-soft:#18294a;
+  --yes:#6fd99a; --yes-soft:#163a24; --part:#e9c75c; --part-soft:#352c0c; --no:#f39a90; --no-soft:#3d1a17; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.25;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4.4vw,42px)}
+h2{font-size:clamp(23px,3vw,30px)}
+h3{font-size:20px}
+p{margin:0}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--brand)}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:14px;padding-block:8px}
+.logo{font-family:var(--display);font-weight:700;font-size:19px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.logo i{width:12px;height:12px;border-radius:4px;background:var(--brand);display:inline-block}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{white-space:nowrap;text-decoration:none;color:var(--muted);padding:6px 12px;border-radius:999px;font-weight:600;font-size:15px}
+nav.tabs a:hover{background:var(--soft);color:var(--ink)}
+
+section{padding-block:40px;border-bottom:1px solid var(--line);scroll-margin-top:60px}
+.sec-head{display:flex;flex-direction:column;gap:6px;margin-bottom:22px;max-width:720px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:820px){.hero{grid-template-columns:1fr}}
+.hero p.lead{font-size:18px;margin-top:10px;max-width:60ch}
+.changes{display:flex;flex-direction:column;gap:10px}
+.chg{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.chg b.ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-family:var(--display);font-size:15px}
+.chg div{min-width:0}
+.chg strong{display:block}
+.nowbox{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 11px;font-size:14px;font-weight:600;white-space:nowrap}
+.p-now{background:var(--desk-soft);color:var(--desk)}
+.p-yes{background:var(--yes-soft);color:var(--yes)}
+.p-part{background:var(--part-soft);color:var(--part)}
+.p-no{background:var(--no-soft);color:var(--no)}
+.p-blk{background:var(--blocks-soft);color:var(--blocks)}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:14px}
+@media (max-width:560px){.strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.strip button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 6px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0}
+.strip button small{font-size:12px;color:var(--muted)}
+.strip button b{font-family:var(--display);font-size:14px;line-height:1.3}
+.strip button.now{border-color:var(--desk);box-shadow:inset 0 0 0 1px var(--desk)}
+
+/* building */
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:820px){.bgrid{grid-template-columns:1fr}}
+.building{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 16px 0}
+.roof{height:14px;margin:0 30px;border-radius:8px 8px 0 0;background:var(--soft)}
+.floor{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);text-align:left;width:100%}
+.floor .fn{font-family:var(--display);font-weight:700;font-size:15px}
+.floor .fn small{display:block;font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted)}
+.floor .chips{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.floor .chips span{font-size:13px;border-radius:6px;padding:1px 7px;background:var(--soft)}
+.floor.full{background:var(--yes-soft);border-color:transparent}
+.floor.full .chips span{background:var(--surface)}
+.floor.part{background:var(--part-soft);border-color:transparent}
+.floor.part .chips span.in{background:var(--surface)}
+.floor.part .chips span.out{background:transparent;text-decoration:line-through;color:var(--muted)}
+.floor.later{opacity:.75;border-style:dashed}
+.floor.sel{outline:3px solid var(--ink);outline-offset:1px}
+.ground{height:10px;margin:0 -16px;background:var(--line);border-radius:0 0 14px 14px}
+@media (max-width:480px){.floor{grid-template-columns:1fr auto}.floor .chips{grid-column:1/-1;grid-row:2}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+
+/* phases */
+.stepper{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:16px}
+@media (max-width:820px){.stepper{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.step{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:4px;min-width:0}
+.step .n{font-family:var(--display);font-weight:700;font-size:13px;color:var(--muted)}
+.step b{font-family:var(--display);font-size:15px;line-height:1.3}
+.step small{font-size:12px;color:var(--muted)}
+.step.now .n{color:var(--desk)}
+.step.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.step.sel .n,.step.sel small{color:var(--bg);opacity:.8}
+.step.prev{background:var(--part-soft);border-color:transparent}
+.step.next{background:var(--brand-soft);border-color:transparent}
+.relhint{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.detail{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+@media (max-width:820px){.detail{grid-template-columns:1fr}}
+.dhead{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.box h4{font-family:var(--display);font-size:16px;margin:0}
+.box.why{background:var(--desk-soft);border-color:transparent}
+.box.done{background:var(--yes-soft);border-color:transparent}
+.box.blk{background:var(--blocks-soft);border-color:transparent}
+.box.risk{border-style:dashed}
+.done ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.svlist{display:flex;flex-direction:column;gap:6px}
+.sv{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.sv b{font-family:var(--display);color:var(--blocks);font-size:15px}
+.navrow{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px}
+.navrow button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 16px;font-weight:600}
+.navrow button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.navrow button:disabled{opacity:.35;cursor:default}
+
+/* blocks */
+.layers{display:flex;flex-direction:column;gap:8px;max-width:760px}
+.layer{border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.layer .lt{font-family:var(--display);font-weight:700;min-width:150px}
+.layer.l1{background:var(--brand-soft)}
+.layer.l2{background:var(--soft);font-size:14px}
+.layer.l3{background:var(--blocks-soft)}
+.layer.l3 .pill{background:var(--surface);color:var(--blocks)}
+.down{color:var(--muted);font-size:14px;padding-left:16px}
+.envs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+@media (max-width:700px){.envs{grid-template-columns:1fr}}
+.env{border-radius:12px;padding:14px 16px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:4px}
+.env.off{border-style:dashed;opacity:.8}
+.env b{font-family:var(--display);font-size:18px}
+.mx-wrap{overflow-x:auto;margin-top:26px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table.mx{border-collapse:collapse;width:100%;min-width:640px}
+.mx th,.mx td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;font-size:14px}
+.mx th:first-child,.mx td:first-child{text-align:left}
+.mx thead th{font-family:var(--display);font-size:14px;color:var(--muted);font-weight:600}
+.mx tbody tr{cursor:pointer}
+.mx tbody tr:hover{background:var(--soft)}
+.mx tbody tr.sel{background:var(--blocks-soft)}
+.mx td b{font-family:var(--display);color:var(--blocks)}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--blocks)}
+.mx thead th.hl{color:var(--blocks)}
+
+/* out */
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.cols3{grid-template-columns:1fr}}
+.outlist{display:flex;flex-direction:column;gap:8px}
+.oi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px dashed var(--line);padding-bottom:7px}
+.oi:last-child{border-bottom:0}
+.oi small{display:block;color:var(--muted);font-size:13px}
+.ask{counter-reset:a;display:flex;flex-direction:column;gap:10px;list-style:none;padding:0;margin:0}
+.ask li{counter-increment:a;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px}
+.ask li::before{content:counter(a,bengali);font-family:var(--display);font-weight:700;width:28px;height:28px;border-radius:50%;background:var(--desk-soft);color:var(--desk);display:grid;place-items:center}
+footer{padding-block:28px;font-size:14px;color:var(--muted)}
+
+/* phase 1 board */
+.parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+@media (max-width:820px){.parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.part{border-left:4px solid var(--brand);background:var(--surface);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column}
+.part b{font-family:var(--display)}
+.part span{font-size:13px;color:var(--brand);font-weight:600}
+.part small{font-size:13px;color:var(--muted)}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:1000px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* database */
+.dbgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:1000px){.dbgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.dbgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dbg{background:var(--soft);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.dbg h4{font-family:var(--display);font-size:14px;margin:0 2px;color:var(--muted)}
+.tbl{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 10px;text-align:left;display:flex;flex-direction:column;gap:1px;min-width:0}
+.tbl b{font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}
+.tbl small{font-size:13px;color:var(--muted)}
+.tbl .st{align-self:flex-start;font-size:11px;border-radius:999px;padding:0 7px;font-weight:700}
+.dbgrid.focus .tbl{opacity:.4}
+.dbgrid.focus .tbl.sel,.dbgrid.focus .tbl.rel{opacity:1}
+.tbl.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tbl.sel small{color:var(--bg)}
+.tbl.rel{background:var(--yes-soft);border-color:var(--yes)}
+.fields{width:100%;border-collapse:collapse}
+.fields td{padding:5px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+.fields td:first-child{font-family:ui-monospace,Menlo,monospace;white-space:nowrap;width:1%}
+.fields tr.newf td:first-child{color:var(--blocks);font-weight:700}
+.rm td,.rm th{font-size:14px}
+.sumrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:700px){.sumrow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sum{border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;white-space:normal;align-items:flex-start}
+.sum b{font-family:var(--display);font-size:30px;line-height:1.1}
+.sum span{font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-weight:600;font-size:14px}
+.chips button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fr{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);align-items:start}
+.fr:last-child{border-bottom:0}
+.fr code{font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700}
+.fr small{display:block;color:var(--desk);font-weight:600;font-size:13px}
+@media (max-width:560px){.fr{grid-template-columns:1fr auto}.fr>div{grid-column:1/-1;grid-row:2}}
+.rm td.c{font-weight:600}
+@media (max-width:520px){.board{grid-template-columns:1fr}}
+.lane{background:var(--soft);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.lane.you{background:var(--desk-soft)}
+.lane h4{font-family:var(--display);font-size:15px;margin:0 2px}
+.lane h4 small{display:block;font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted)}
+.task{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 10px;text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0}
+.task .tid{font-family:var(--display);font-weight:700;font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.task b{font-size:15px;line-height:1.35}
+.task .who{font-size:11px;border-radius:999px;padding:0 7px;font-weight:700}
+.who.me{background:var(--brand-soft);color:var(--brand)}
+.who.you{background:var(--desk-soft);color:var(--desk)}
+.who.both{background:var(--coach-soft);color:var(--coach)}
+.who.ok{background:var(--blocks-soft);color:var(--blocks)}
+.board.focus .task{opacity:.4}
+.board.focus .task.sel,.board.focus .task.need,.board.focus .task.feed{opacity:1}
+.task.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.task.sel .tid{color:var(--bg)}
+.task.need{background:var(--part-soft);border-color:var(--part)}
+.task.feed{background:var(--yes-soft);border-color:var(--yes)}
+@media (prefers-reduced-motion:no-preference){.step,.floor,.strip button{transition:background .15s,border-color .15s}}
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="logo"><i></i>Pulse Studio ডেমো</div>
+  <nav class="tabs" aria-label="অংশ">
+    <a href="#now">এখন</a><a href="#floors">ভাই কী চান</a><a href="#phases">৬টা ফেজ</a><a href="#prd">PRD → ফেজ</a><a href="#p1">ফেজ ১-এর কাজ</a><a href="#db">ডেটাবেস</a><a href="#roles">কে কী করবে</a><a href="#blocks">সব Blocks-এ</a><a href="#out">বাদ ও সিদ্ধান্ত</a>
+  </nav>
+</div></header>
+
+<main>
+<section id="now"><div class="wrap">
+  <div class="hero">
+    <div>
+      <p class="eyebrow">ভাইয়ের feedback-এর পর নতুন পরিকল্পনা · ১৯ নভেম্বর ২০২৬</p>
+      <h1>এটা demo, আসল বিক্রির software না</h1>
+      <p class="lead">লক্ষ্য একটাই: ভাই নিজে খুলে চালিয়ে দেখবেন এমন একটা <b>কাজ করা web app</b>। টাকা খরচ বা বাইরের চুক্তি লাগে এমন সব কিছু এখন বাদ। পুরোটা বানানো হবে <b>SELISE Blocks OS</b> দিয়ে।</p>
+      <div class="nowbox">
+        <span class="pill p-now">এখন: ফেজ ১ শুরুর অপেক্ষায়</span>
+        <span class="muted small">আপনি “ok” বললে শুরু</span>
+      </div>
+      <div class="strip" id="strip"></div>
+      <p class="muted small" style="margin-top:8px">একটা ফেজে চাপুন, নিচে তার পুরো বিবরণ খুলবে। মোট সময় আনুমানিক <b>৯ সপ্তাহ</b>।</p>
+    </div>
+    <div class="changes">
+      <div class="chg"><b class="ic p-yes">EN</b><div><strong>app ইংরেজিতে</strong><span class="muted small">app-এর সব লেখা ইংরেজি। আপনাকে সব কিছু বুঝিয়ে বলব বাংলায়, এই পাতার মতো।</span></div></div>
+      <div class="chg"><b class="ic p-blk">B</b><div><strong>সব কিছু Blocks দিয়ে</strong><span class="muted small">আলাদা server বা database নেই। লগইন, তথ্য, email, notice, হিসাব — সব Blocks-এর সেবা দিয়ে হবে।</span></div></div>
+      <div class="chg"><b class="ic p-part">2</b><div><strong>শুধু dev আর stg</strong><span class="muted small">prod নেই, নিজের domain নেই। ঠিকানা থাকবে Blocks-এর দেওয়া।</span></div></div>
+      <div class="chg"><b class="ic p-no">✕</b><div><strong>SMS, bKash, অফলাইন, WhatsApp বাদ</strong><span class="muted small">টাকা শুধু নগদে। বার্তা যাবে app-এর ভেতরে আর email-এ।</span></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="floors"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">ভাইয়ের “level” মানে কী</p>
+    <h2>৬ তলার একটা বাড়ি: ৪ তলা পুরো, ৫ তলার কিছু অংশ</h2>
+    <p class="muted">app-টাকে একটা বাড়ি ভাবুন। নিচের তলা না হলে ওপরের তলা বানানো যায় না। ভাই বলেছেন ১ থেকে ৪ তলা পুরো চাই, আর ৫ তলার কিছু অংশ। একটা তলায় চাপুন, পাশে দেখাবে কী আছে আর কোন ফেজে বানানো হবে।</p>
+  </div>
+  <div class="bgrid">
+    <div class="building" id="building"></div>
+    <div class="panel" id="floorinfo"></div>
+  </div>
+</div></section>
+
+<section id="phases"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">কোনটার পর কোনটা</p>
+    <h2>৬টা ফেজ, একটার পর একটা</h2>
+    <p class="muted">প্রতিটা ফেজ আগে dev-এ শেষ হবে, তারপর stg-তে তুলে ভাইকে দেখানো হবে। হলুদ ফেজ আগে শেষ হতে হবে, সবুজটা এর পরে আসবে।</p>
+  </div>
+  <div class="stepper" id="stepper"></div>
+  <div class="detail" id="detail"></div>
+</div></section>
+
+<section id="prd"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">PRD v4.1 থেকে demo</p>
+    <h2>PRD-এর ১০৩টা requirement কোন ফেজে গেল</h2>
+    <p class="muted">PRD-এর প্রতিটা requirement ভাইয়ের feedback-এর সাথে মিলিয়েছি। কোনটা demo-র কোন ফেজে যাবে, কোনটা বদলে যাবে, কোনটা ভাই বাদ দিয়েছেন, আর কোনটা পরে (আসল software-এ) হবে।</p>
+  </div>
+  <div class="sumrow" id="prdsum"></div>
+  <div class="mx-wrap" style="margin-top:16px"><table class="mx" id="msmap"></table></div>
+  <p class="muted small" style="margin-top:8px">PRD-এর M1, M2, M3 মাইলস্টোন রয়ে গেল আসল software-এর জন্য। এখনকার কাজ একটাই মাইলস্টোন: <b>Demo</b>, আর তার ভেতরে ৬টা ফেজ।</p>
+  <div class="chips" id="prdtabs" style="margin-top:18px"></div>
+  <div class="panel" id="prdlist" style="margin-top:12px"></div>
+</div></section>
+
+<section id="p1"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">ফেজ ১ · নকশা ও ভিত্তি · ২০টা কাজ · ~২ সপ্তাহ</p>
+    <h2>ফেজ ১-এ ঠিক কী কী করব</h2>
+    <p class="muted">কোড লেখার আগে পুরো demo-র নকশা করব: ডেটাবেস, কে কী করতে পারবে, কোন কোন পাতা থাকবে, server কোন কাজ করবে। তারপর সেই নকশা Blocks-এ বসিয়ে app-এর নতুন কাঠামো বানাব। একটা কাজে চাপুন: <span class="pill p-part">হলুদ</span> কাজগুলো আগে শেষ হতে হবে, আর <span class="pill p-yes">সবুজ</span> কাজগুলো এর পরে শুরু হবে।</p>
+  </div>
+  <div class="parts">
+    <div class="part"><b>ক · নকশা</b><span>দিন ১–৪</span><small>ডেটাবেস, role, পাতা, server-এর কাজ, দেখতে কেমন হবে</small></div>
+    <div class="part"><b>খ · ঘর গোছানো</b><span>দিন ১–২, নকশার পাশাপাশি</span><small>কোড save, ইংরেজি, নাম</small></div>
+    <div class="part"><b>গ · ভিত্তি বানানো</b><span>দিন ৫–৮</span><small>Blocks-এ টেবিল, নিরাপত্তার নিয়ম, role, app-এর কাঠামো</small></div>
+    <div class="part"><b>ঘ · stg ও শেষ</b><span>দিন ৯–১০</span><small>GitHub, stg-তে তোলা, মিলিয়ে দেখা</small></div>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="detail" id="tdetail" style="margin-top:16px"></div>
+  <div class="cols3" style="margin-top:22px">
+    <div class="panel">
+      <h3>ফেজ ১ শেষ হবে যখন</h3>
+      <ol class="ask" id="exit"></ol>
+    </div>
+    <div class="panel">
+      <h3>যেসব জায়গায় আপনার “ok” নেব</h3>
+      <p class="muted small">এগুলো কোড save বা Blocks-এ কিছু বদলায়। আগে দেখাব কী হবে (পরীক্ষামূলক চালানো), তারপর আপনার ok পেলে আসল কাজ।</p>
+      <div class="outlist" id="oks"></div>
+    </div>
+    <div class="panel">
+      <h3>stg বা GitHub দেরি হলে</h3>
+      <p>কাজ থামবে না। শুধু ১.১৯ অপেক্ষা করবে, আর ফেজ ২ dev-এ শুরু হয়ে যাবে। stg তৈরি হলে একবারে তুলে দেব।</p>
+      <p class="muted small">ভাইকে জিজ্ঞেস করবেন: GitHub repo কার account-এ হবে, SELISE-এর নাকি আপনার নিজের?</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="db"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">কাজ ১.১-এর খসড়া · আপনার ok-র অপেক্ষায়</p>
+    <h2>ডেটাবেসের নকশা: ১৫টা টেবিল</h2>
+    <p class="muted">টেবিল মানে Excel-এর একটা sheet-এর মতো, যেখানে এক ধরনের তথ্য থাকে। যেমন “Member” টেবিলের প্রতিটা সারিতে একজন মেম্বার। একটা টেবিলে চাপুন: তার ঘরগুলো (field) দেখাবে, আর যে টেবিলগুলোর সাথে সেটা যুক্ত সেগুলো <span class="pill p-yes">সবুজ</span> হবে।</p>
+  </div>
+  <div class="legend" style="margin-bottom:12px"><span class="pill p-yes">আছে</span><span class="pill p-part">আছে, বদলাবে</span><span class="pill p-blk">নতুন</span></div>
+  <div class="dbgrid" id="dbgrid"></div>
+  <div class="panel" id="dbinfo" style="margin-top:14px"></div>
+  <p class="muted small" style="margin-top:10px">প্রতিটা টেবিলে <b>studioId</b> থাকবে, যাতে বোঝা যায় সারিটা কোন জিমের। এছাড়া Blocks নিজে থেকে কিছু ঘর যোগ করে: ItemId, কে কখন বানাল আর কে কখন বদলাল। পরে যোগ হবে: Booking (সময় থাকলে, ফেজ ৬-এ)।</p>
+</div></section>
+
+<section id="roles"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">কাজ ১.২-এর খসড়া · আপনার ok-র অপেক্ষায়</p>
+    <h2>কে কী করতে পারবে</h2>
+    <p class="muted">demo-তে ৪ ধরনের মানুষ লগইন করবেন। মেম্বাররা লগইন করবেন না।</p>
+  </div>
+  <div class="mx-wrap" style="margin-top:0"><table class="mx rm" id="rm"></table></div>
+  <div class="legend" style="margin-top:10px"><span class="pill p-yes">✓ করতে পারেন</span><span class="pill p-part">শুধু দেখেন</span><span class="pill p-no">✕ পারেন না</span></div>
+</div></section>
+
+<section id="blocks"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">সব কিছু Blocks OS দিয়ে</p>
+    <h2>app কীভাবে Blocks-এর সাথে কথা বলে</h2>
+    <p class="muted">আমাদের কাজ শুধু ওপরের app-টা বানানো। নিচের সব কাজ Blocks করে দেয়।</p>
+  </div>
+  <div class="layers">
+    <div class="layer l1"><span class="lt">Pulse Studio web app</span><span class="small">React, ব্রাউজারে চলে। Owner, Front desk, Instructor-এর পাতা।</span></div>
+    <div class="down">↓ কথা বলে শুধু Blocks-এর নিজের SDK (@seliseblocks/client) দিয়ে</div>
+    <div class="layer l2"><span class="lt">blocks CLI</span><span>ডেটার কাঠামো, role, email-এর নমুনা, workflow বসানোর কাজ আমি এখান থেকে করি</span></div>
+    <div class="down">↓</div>
+    <div class="layer l3"><span class="lt">SELISE Blocks OS</span><span id="svpills" style="display:flex;flex-wrap:wrap;gap:6px"></span></div>
+  </div>
+
+  <div class="envs">
+    <div class="env"><span class="pill p-yes" style="align-self:flex-start">আছে</span><b>dev</b><span class="small">আমরা প্রতিদিন এখানে বানাই আর পরীক্ষা করি।</span><span class="small muted">dfeepq.slsblx.com</span></div>
+    <div class="env"><span class="pill p-now" style="align-self:flex-start">বানাতে হবে (ফেজ ১)</span><b>stg</b><span class="small">প্রতিটা ফেজ শেষে এখানে তুলে ভাইকে দেখানো হবে।</span><span class="small muted">Blocks portal থেকে বানাতে হয়, CLI দিয়ে হয় না</span></div>
+    <div class="env off"><span class="pill p-no" style="align-self:flex-start">এখন না</span><b>prod</b><span class="small">আসল ক্রেতাদের জন্য। ভাই বলেছেন এখন লাগবে না।</span></div>
+  </div>
+
+  <div class="mx-wrap">
+    <table class="mx" id="mx"><thead></thead><tbody></tbody></table>
+  </div>
+  <p class="muted small" style="margin-top:8px">একটা সারিতে চাপুন, দেখাবে সেই সেবা কোন কোন ফেজে লাগবে।</p>
+</div></section>
+
+<section id="out"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">মাথায় রাখার জন্য</p>
+    <h2>কী বাদ, কী আমি ঠিক করলাম, আপনার কাছে কী লাগবে</h2>
+  </div>
+  <div class="cols3">
+    <div class="panel">
+      <h3>এখন বাদ (পরের পর্বে)</h3>
+      <div class="outlist" id="outlist"></div>
+    </div>
+    <div class="panel">
+      <h3>যেগুলো আমি নিজে ঠিক করলাম</h3>
+      <p class="muted small">ভাইয়ের কথায় পরিষ্কার ছিল না, তাই সবচেয়ে সহজটা ধরেছি। বদলাতে চাইলে বলবেন।</p>
+      <div class="outlist" id="mine"></div>
+    </div>
+    <div class="panel">
+      <h3>আপনার কাছে যা লাগবে</h3>
+      <ol class="ask">
+        <li><span><b>“ok”</b> বললে ফেজ ১ শুরু করব।</span></li>
+        <li><span><b>stg environment:</b> Blocks portal থেকে বানাতে হয়। ভাই বা আপনি বানিয়ে দিন, অথবা বলুন কাকে জিজ্ঞেস করব।</span></li>
+        <li><span><b>কোড save:</b> ফেজ ১-এ কোড git-এ save করার আগে একবার জিজ্ঞেস করব।</span></li>
+        <li><span><b>প্রতিটা ফেজ শেষে</b> ৫ মিনিট দেখে বলবেন ঠিক আছে কিনা। তারপর পরের ফেজ।</span></li>
+      </ol>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">ফাইল: docs/prd/PulseStudio-DemoPlan-bn.html · সময় আনুমানিক, ১ জন developer ধরে · পুরনো বড় PRD আর রোডম্যাপ থাকবে পরের পর্বের (আসল software) জন্য।</div></footer>
+
+<script>
+const bn = (s) => String(s).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+const $ = (q) => document.querySelector(q);
+
+const SV = {
+  iam:   ["IAM", "লগইন, role, স্টাফ invite ও বন্ধ"],
+  org:   ["Organizations", "প্রতিটা স্টুডিওর তথ্য আলাদা"],
+  data:  ["Data Gateway", "সব তথ্য রাখা: মেম্বার, পাস, টাকা"],
+  store: ["Data Storage", "profile ছবি, লোগো, Excel ফাইল"],
+  fn:    ["Logic Function", "server-এ হিসাব: টাকা save, সময় মেলানো"],
+  wf:    ["Workflow", "নিজে নিজে চলা কাজ, যেমন প্রতিদিন সকালে মেয়াদ দেখা"],
+  mail:  ["Mail", "email: invite, রসিদ, মনে করানো"],
+  notif: ["Notifier", "app-এর ভেতরের notice (ঘণ্টা চিহ্ন)"],
+  i18n:  ["Localization", "app-এর সব লেখা (ইংরেজি)"],
+  rel:   ["Release", "dev থেকে stg-তে তোলা"],
+  sec:   ["Secrets", "গোপন চাবি নিরাপদে রাখা"],
+};
+
+const PH = [
+  { t: "নকশা ও ভিত্তি", s: "ডেটাবেস, role, কাঠামো", fl: "সব তলার নকশা", time: "~২ সপ্তাহ", now: true,
+    why: "কোড লেখার আগে পুরো demo-র নকশা চাই: কোন তথ্য কোথায় থাকবে, কে কী করতে পারবে, কোন কোন পাতা থাকবে। ভিত ঠিক থাকলে পরের ফেজগুলোতে শুধু পাতা ভরতে হবে।",
+    build: ["ডেটাবেসের নকশা: ১৫টা টেবিল, তাদের ঘর আর সম্পর্ক", "role আর অনুমতির ছক", "পাতার তালিকা আর প্রতিটা role-এর menu", "server-এর কাজ (Logic Function, Workflow) আর email-এর তালিকা", "জিম আলাদা রাখার পরীক্ষা", "ডিজাইনের নিয়ম আর ৪টা মূল পাতার ছবি", "Blocks dev-এ সব টেবিল, নিরাপত্তার নিয়ম আর ৪টা role", "app ইংরেজিতে, নাম Pulse Studio, role অনুযায়ী নতুন menu", "কোড save, GitHub, stg-তে প্রথমবার তোলা", "<a href=\"#p1\">২০টা কাজের পুরো তালিকা দেখুন ↓</a>"],
+    sv: ["data", "iam", "org", "i18n", "rel"],
+    done: ["ডেটাবেস, role আর পাতার নকশা দেখে ok দেওয়া যায়", "Blocks dev-এ ১৫টা টেবিল তৈরি", "লগইন করলে role অনুযায়ী নতুন menu", "stg-এর ঠিকানায় app খোলে"],
+    reuse: "লগইন, স্টুডিও সেটআপ, স্টাফ, ক্লাসের ধরন আর রুটিনের পাতা আগেই আছে। ৭টা টেবিলও আছে।" },
+  { t: "দরজা ও চাবি", s: "লগইন, role, স্টাফ", fl: "তলা ১ + ২", time: "~১.৫ সপ্তাহ",
+    why: "কে কী দেখবে আর করবে, সেটা আগে ঠিক না হলে টাকার পাতা বানানো বিপজ্জনক। স্টাফ চলে গেলে সাথে সাথে বন্ধ করা যায়, তাই চুরি কমে।",
+    build: ["ফেজ ১-এ বানানো role আর menu সত্যিই কাজ করানো", "প্রতিটা role-এর home পাতা ভরা", "email আর password দিয়ে লগইন, password ভুলে গেলে নতুন", "Owner email দিয়ে স্টাফকে invite করবেন", "Owner যেকোনো স্টাফকে বন্ধ করতে পারবেন", "প্রতিটা পাতায় ছোট “?” সাহায্য"],
+    sv: ["iam", "mail", "i18n"],
+    done: ["Owner লগইন করে Front desk-কে invite করেন", "স্টাফ email পেয়ে নিজের password দেন", "Front desk শুধু নিজের menu দেখেন, সেটিং দেখেন না", "Owner বন্ধ করলে সেই স্টাফ আর ঢুকতে পারেন না"] },
+  { t: "স্টুডিও সাজানো", s: "সেটআপ, আলাদা তথ্য", fl: "তলা ৩", time: "~১ সপ্তাহ",
+    why: "demo-তে কয়েকটা জিম দেখাতে হবে। এক জিমের তথ্য অন্য জিম দেখলে বিশ্বাস নষ্ট হয়।",
+    build: ["প্রশ্ন করে করে সেটআপ: ব্যবসার ধরন, নাম, লোগো, শাখা, রুম", "মেয়াদের পর ছাড় ৩ দিন, মালিক বদলাতে পারবেন", "প্রতিটা স্টুডিওর তথ্য আলাদা", "আমাদের admin পাতা: সব স্টুডিও দেখা, নতুন স্টুডিও খোলা"],
+    sv: ["data", "org", "store", "iam"],
+    done: ["নতুন মালিক ১৫ মিনিটে সেটআপ শেষ করেন", "স্টুডিও A, স্টুডিও B-এর কিছুই দেখে না", "admin দুটো স্টুডিওই দেখেন"],
+    reuse: "স্টুডিও, শাখা আর রুমের পাতা আগেই বানানো আছে।",
+    risk: "ফেজের প্রথম দিনেই পরীক্ষা করব, Blocks Organizations দিয়ে স্টুডিওর তথ্য আলাদা রাখা যায় কিনা। না গেলে প্রতিটা তথ্যে স্টুডিওর চিহ্ন দিয়ে Data-র নিয়মে আলাদা করব।" },
+  { t: "মেম্বার, পাস, ক্লাস", s: "মূল জিনিস", fl: "তলা ৪", time: "~২ সপ্তাহ",
+    why: "মেম্বার আর পাস ছাড়া টাকা নেওয়া বা চেক-ইন হয় না। জিমের আয় আসে পাস থেকেই।",
+    build: ["মেম্বার খোলা ও বদলানো, নাম বা ফোনের শেষ ৪ সংখ্যায় খোঁজা", "Excel বা CSV থেকে একবারে মেম্বার আনা", "শুধু profile ছবি", "পাসের ধরন: মাসিক, ভিজিটের প্যাক, ভর্তি ফি, ইন্ট্রো অফার, freeze", "ক্লাসের ধরন, সাপ্তাহিক রুটিন, ছুটির দিন", "একই রুম বা instructor-এর সময় মিলে গেলে আটকানো, এখন server-এ"],
+    sv: ["data", "store", "fn"],
+    done: ["নমুনা Excel থেকে ৫০ জন মেম্বার আসে", "“মাসিক ৳২,০০০” পাস বানানো যায়", "রুটিনে সময় মিলে গেলে লাল সতর্কতা আসে, save হয় না"],
+    reuse: "ক্লাসের ধরন, রুটিন আর সময় মেলানোর পরীক্ষা আগেই আছে।" },
+  { t: "কাউন্টারের দিন", s: "নগদ, চেক-ইন, notice", fl: "তলা ৫ (অংশ)", time: "~২ সপ্তাহ",
+    why: "এটাই demo-র প্রাণ। মালিকের ১ নম্বর কষ্ট টাকার হিসাব। আমাদের app-এ টাকা মোছা যায় না, এটা আমাদের বড় অনন্য দিক।",
+    build: ["নগদে পাস বিক্রি, পুরো বা আংশিক (বাকিটা বকেয়া)", "রসিদ", "ভুল হলে মোছা যাবে না, কারণ লিখে বাতিল", "“কে কখন কী করল” খাতা", "দিনের শেষে ক্যাশ মেলানো", "চেক-ইন: খুঁজে এক চাপে, মেয়াদ শেষ হলে লাল সতর্কতা, ৩ দিনের ছাড়", "রসিদ আর “মেয়াদ শেষ হচ্ছে” বার্তা app-এর ভেতরে ও email-এ"],
+    sv: ["data", "fn", "wf", "mail", "notif"],
+    done: ["মেম্বার খোঁজা → মেয়াদ শেষ, লাল → নগদ নেওয়া → পাস নতুন → চেক-ইন সবুজ", "রসিদ email-এ যায়, app-এ notice আসে", "বাতিল করা টাকা খাতায় থেকে যায়, মোছা যায় না", "দিনের শেষে ক্যাশের হিসাব মেলে"] },
+  { t: "demo প্রস্তুত", s: "নমুনা তথ্য, stg", fl: "শেষ ধাপ", time: "~১ সপ্তাহ",
+    why: "ভাই নিজে খুলে, কারো সাহায্য ছাড়া চালিয়ে দেখবেন।",
+    build: ["নমুনা জিম “Demo Fitness”: ৩ জন স্টাফ, ৬০ জন মেম্বার, এক মাসের টাকা আর চেক-ইন", "শুরু থেকে শেষ পর্যন্ত পুরো পরীক্ষা", "stg-তে তোলা (Blocks Release)", "১০ মিনিটের demo script: কোন account দিয়ে কী দেখাবেন", "সময় থাকলে: রিসেপশন থেকে ক্লাস বুকিং"],
+    sv: ["rel", "data", "sec", "mail"],
+    done: ["ভাই stg-র ঠিকানায় লগইন করেন", "script ধরে Owner, Front desk, Instructor তিনটাই দেখেন", "কোনো বড় ভুল নেই যা demo থামিয়ে দেয়"] },
+];
+
+const FLOORS = [
+  { n: 6, name: "বৃদ্ধি ও মেম্বার নিজে", st: "later", items: [["মেম্বার ধরে রাখা", "out"], ["মেম্বার নিজে app চালাবেন", "out"], ["রিপোর্ট ও লাভের হিসাব", "out"], ["অফলাইন ও প্রিন্ট", "out"]], ph: null,
+    note: "এই তলা এখন বানানো হবে না। ভাই বলেছেন demo ৪ তলা পর্যন্ত, সাথে ৫ তলার কিছু।" },
+  { n: 5, name: "প্রতিদিনের কাজ", st: "part", items: [["নগদ টাকা নেওয়া", "in"], ["চেক-ইন", "in"], ["notice ও email", "in"], ["ক্লাস বুকিং", "out"]], ph: 5,
+    note: "ভাই “কিছু অংশ” বলেছেন। আমি ধরেছি নগদ টাকা, চেক-ইন আর notice ও email। SMS-এর জায়গায় app-এর ভেতরের notice আর email। বুকিং হবে সময় থাকলে, ফেজ ৬-এ।" },
+  { n: 4, name: "মূল জিনিস", st: "full", items: [["মেম্বার"], ["পাস ও দাম"], ["ক্লাস ও রুটিন"]], ph: 4, note: "পুরোটা বানানো হবে।" },
+  { n: 3, name: "স্টুডিও সাজানো", st: "full", items: [["স্টুডিও সেটআপ"], ["আমাদের admin পাতা"]], ph: 3, note: "পুরোটা বানানো হবে। admin পাতা ছোট রাখা হবে: স্টুডিওর তালিকা আর নতুন স্টুডিও খোলা।" },
+  { n: 2, name: "প্রবেশ", st: "full", items: [["লগইন ও অ্যাকাউন্ট"], ["সাহায্য “?”"]], ph: 2, note: "লগইন হবে email আর password দিয়ে, ফোন OTP থাকবে না কারণ SMS বাদ। সাহায্যে WhatsApp থাকবে না, শুধু পাতার “?”।" },
+  { n: 1, name: "ভিত্তি", st: "full", items: [["app-এর কাঠামো"], ["role অনুযায়ী menu"]], ph: 2, note: "পুরোটা বানানো হবে, ফেজ ২-এ লগইনের সাথে।" },
+];
+
+const OUT = [
+  ["SMS ও ফোন OTP", "ভাই: app-এর notice আর email দিয়ে চলবে"],
+  ["অনলাইন bKash/Nagad", "ভাই: এখন বাদ"],
+  ["অফলাইন মোড", "ভাই: শুধু নগদ"],
+  ["WhatsApp সাপোর্ট", "ভাই: এখন বাদ"],
+  ["prod server, নিজের domain", "ভাই: শুধু dev আর stg"],
+  ["ফোনের app", "ভাই: পরের পর্বে, এখন শুধু web"],
+  ["ID বা অন্য ছবি", "ভাই: শুধু profile ছবি"],
+  ["তলা ৬-এর সব কিছু", "ভাই: demo ৪ তলা আর ৫-এর অংশ"],
+];
+const MINE = [
+  ["টাকা শুধু নগদ", "কেউ নিজের bKash-এ টাকা পাঠালে সেটাও এখন লেখা যাবে না"],
+  ["মেম্বার লগইন করবেন না", "demo-তে লগইন করবেন শুধু Owner, Front desk আর Instructor"],
+  ["শর্ত আর সম্মতির লেখা আমাদের", "“App owner” মানে ধরেছি আমরা, মানে Pulse Studio"],
+  ["মালিকদের সাথে কথা পরে", "demo-র জন্য দরকার নেই, আসল software-এর আগে করব"],
+  ["PIN, রমজান মোড, শুধু-নারী ক্লাস, PT প্যাকেজ পরে", "demo ছোট আর পরিষ্কার রাখতে"],
+  ["ক্লাস বুকিং শুধু সময় থাকলে", "ফেজ ৬-এ, রিসেপশন থেকে"],
+];
+
+/* strip + stepper */
+let cur = 0;
+function renderStrip() {
+  $("#strip").innerHTML = PH.map((p, i) => `<button data-p="${i}" class="${p.now ? "now" : ""}"><small>ফেজ ${bn(i + 1)} · ${p.time}</small><b>${p.t}</b></button>`).join("");
+  $("#stepper").innerHTML = PH.map((p, i) => `<button class="step" data-p="${i}"><span class="n">ফেজ ${bn(i + 1)}${p.now ? " · এখন" : ""}</span><b>${p.t}</b><small>${p.fl} · ${p.time}</small></button>`).join("");
+}
+function pickPhase(i, scroll) {
+  cur = i;
+  document.querySelectorAll(".step").forEach((b) => {
+    const k = +b.dataset.p;
+    b.className = "step" + (PH[k].now ? " now" : "") + (k === i ? " sel" : k === i - 1 ? " prev" : k === i + 1 ? " next" : "");
+  });
+  const p = PH[i];
+  $("#detail").innerHTML = `
+    <div class="dhead">
+      <h3>ফেজ ${bn(i + 1)} · ${p.t}</h3>
+      <div class="facts"><span class="pill p-yes">${p.fl}</span><span class="pill p-part">সময়: ${p.time}</span>${p.now ? '<span class="pill p-now">এখন</span>' : ""}</div>
+    </div>
+    <div class="relhint" style="grid-column:1/-1">
+      ${i > 0 ? `<span class="pill p-part">আগে লাগবে: ফেজ ${bn(i)} · ${PH[i - 1].t}</span>` : '<span class="pill p-part">আগে কিছু লাগবে না</span>'}
+      ${i < PH.length - 1 ? `<span class="pill p-yes">এরপর: ফেজ ${bn(i + 2)} · ${PH[i + 1].t}</span>` : '<span class="pill p-yes">এরপর: ভাই demo দেখবেন</span>'}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+      <div class="box why"><h4>কেন এটা এখন</h4><p>${p.why}</p></div>
+      <div class="box"><h4>কী বানাব</h4><ul>${p.build.map((x) => `<li>${x}</li>`).join("")}</ul>${p.reuse ? `<p class="small muted">আগে থেকে আছে: ${p.reuse}</p>` : ""}</div>
+      ${p.risk ? `<div class="box risk"><h4>ঝুঁকি আর বিকল্প</h4><p class="small">${p.risk}</p></div>` : ""}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+      <div class="box done"><h4>শেষ হলে ভাই যা দেখবেন</h4><ol>${p.done.map((x) => `<li>${x}</li>`).join("")}</ol></div>
+      <div class="box blk"><h4>Blocks-এর যে সেবা লাগবে</h4><div class="svlist">${p.sv.map((k) => `<div class="sv"><b>${SV[k][0]}</b><span class="small">${SV[k][1]}</span></div>`).join("")}</div></div>
+    </div>
+    <div class="navrow">
+      <button id="prevb" ${i === 0 ? "disabled" : ""}>← আগের ফেজ</button>
+      <button id="nextb" class="primary" ${i === PH.length - 1 ? "disabled" : ""}>পরের ফেজ →</button>
+    </div>`;
+  $("#prevb").onclick = () => pickPhase(i - 1);
+  $("#nextb").onclick = () => pickPhase(i + 1);
+  markMatrixCol(i);
+  if (scroll) $("#phases").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-p]");
+  if (b) pickPhase(+b.dataset.p, !!b.closest("#strip") || !!b.closest(".floorgo"));
+});
+
+/* building */
+function renderBuilding() {
+  $("#building").innerHTML = '<div class="roof"></div>' + FLOORS.map((f) => `<button class="floor ${f.st}" data-f="${f.n}">
+      <span class="fn">তলা ${bn(f.n)}<small>${f.name}</small></span>
+      <span class="chips">${f.items.map(([x, s]) => `<span class="${s || "in"}">${x}</span>`).join("")}</span>
+      <span class="pill ${f.st === "full" ? "p-yes" : f.st === "part" ? "p-part" : "p-no"}">${f.st === "full" ? "পুরো" : f.st === "part" ? "কিছু" : "পরে"}</span>
+    </button>`).join("") + '<div class="ground"></div>';
+}
+function pickFloor(n) {
+  const f = FLOORS.find((x) => x.n === n);
+  document.querySelectorAll(".floor").forEach((b) => b.classList.toggle("sel", +b.dataset.f === n));
+  $("#floorinfo").innerHTML = `
+    <div class="legend"><span class="pill ${f.st === "full" ? "p-yes" : f.st === "part" ? "p-part" : "p-no"}">${f.st === "full" ? "demo-তে পুরো" : f.st === "part" ? "demo-তে কিছু অংশ" : "demo-তে নেই"}</span></div>
+    <h3>তলা ${bn(f.n)} · ${f.name}</h3>
+    <p>${f.note}</p>
+    <div class="legend">${f.items.map(([x, s]) => `<span class="pill ${s === "out" ? "p-no" : "p-yes"}">${s === "out" ? "✕" : "✓"} ${x}</span>`).join("")}</div>
+    ${f.ph ? `<p class="floorgo"><button class="pill p-blk" style="border:0" data-p="${f.ph - 1}">বানানো হবে ফেজ ${bn(f.ph)}-এ · ${PH[f.ph - 1].t} →</button></p>` : '<p class="muted small">পরের পর্বে, যখন demo থেকে আসল software বানানো হবে।</p>'}
+    <p class="muted small">নিচের তলাগুলো আগে লাগবে: ${f.n > 1 ? FLOORS.filter((x) => x.n < f.n).map((x) => "তলা " + bn(x.n)).reverse().join(", ") : "কিছু না, এটাই সবার নিচে"}।</p>`;
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (b) pickFloor(+b.dataset.f); });
+
+/* blocks matrix */
+const SVORDER = ["iam", "org", "data", "store", "fn", "wf", "mail", "notif", "i18n", "rel", "sec"];
+function renderMatrix() {
+  $("#svpills").innerHTML = SVORDER.map((k) => `<span class="pill">${SV[k][0]}</span>`).join("");
+  $("#mx thead").innerHTML = `<tr><th>Blocks-এর সেবা</th>${PH.map((p, i) => `<th data-c="${i}">ফেজ ${bn(i + 1)}</th>`).join("")}</tr>`;
+  $("#mx tbody").innerHTML = SVORDER.map((k) => `<tr data-s="${k}"><td><b>${SV[k][0]}</b><br><span class="muted small">${SV[k][1]}</span></td>${PH.map((p) => `<td>${p.sv.includes(k) ? '<span class="dot" aria-label="লাগবে"></span>' : ""}</td>`).join("")}</tr>`).join("");
+}
+function markMatrixCol(i) { document.querySelectorAll("#mx thead th[data-c]").forEach((th) => th.classList.toggle("hl", +th.dataset.c === i)); }
+document.addEventListener("click", (e) => {
+  const r = e.target.closest("#mx tbody tr");
+  if (!r) return;
+  const k = r.dataset.s;
+  document.querySelectorAll("#mx tbody tr").forEach((x) => x.classList.toggle("sel", x === r));
+  document.querySelectorAll("#mx thead th[data-c]").forEach((th) => th.classList.toggle("hl", PH[+th.dataset.c].sv.includes(k)));
+});
+
+/* out lists */
+$("#outlist").innerHTML = OUT.map(([a, b]) => `<div class="oi"><span>${a}<small>${b}</small></span><span class="pill p-no">বাদ</span></div>`).join("");
+$("#mine").innerHTML = MINE.map(([a, b]) => `<div class="oi"><span>${a}<small>${b}</small></span><span class="pill p-part">আমার</span></div>`).join("");
+
+/* PRD → demo map */
+const PRD = [["FR-SET-01","M1","Owner সেটআপের শুরুতে ব্যবসার ধরন বাছবেন (ক্লাস স্টুডিও / জিম)। পরে বদলানো যাবে, ডেটা হারাবে না।","D",3,""],["FR-SET-02","M1","স্টুডিও প্রোফাইল: নাম, লোগো, রং, টাকা, সময় অঞ্চল, ফ্রি বাতিলের ঘণ্টা, grace দিন।","D",3,""],["FR-SET-03","M1","শাখা (নাম, ঠিকানা)।","D",3,""],["FR-SET-04","M1","রুম, প্রতি রুমে সর্বোচ্চ কতজন।","D",3,""],["FR-SET-05","M1","Start here গাইড: আসল ডেটা দেখে সেটআপের অগ্রগতি দেখায়।","C",3,"Start পাতা ইংরেজিতে"],["FR-SET-06","M3","ছুটির দিন ঘোষণা (BR-18)।","D",4,""],["FR-SET-07","BL","একজন Owner-এর একাধিক স্টুডিও।","L",null,""],["FR-ACC-01","M1","Owner নিজে sign up করবেন: ফোন নম্বর + OTP (মূল), ইমেইল ঐচ্ছিক। স্টুডিও তৈরি হবে, তিনি Owner হবেন।","C",3,"Admin email দিয়ে জিম আর Owner খোলেন; ফোন OTP দিয়ে নিজে sign up নেই"],["FR-ACC-02","M1","স্টাফকে ফোন নম্বরে (SMS লিংক) বা ইমেইলে invite: ভূমিকা, Can teach। লিংক ৭ দিন চলবে, আবার পাঠানো যাবে।","C",2,"শুধু email দিয়ে invite"],["FR-ACC-03","M1","স্টাফ deactivate করলে সাথে সাথে লগইন বন্ধ (BR-19)।","D",2,""],["FR-ACC-04","M1","রিসেপশন শুধু নাম আর ফোন দিয়ে ক্লায়েন্ট খুলবে। ক্লায়েন্টের লগইন লাগবে না।","D",4,""],["FR-ACC-05","M2","ক্লায়েন্ট স্টুডিওর লিংকে নিজে sign up করবে: ফোন (স্টুডিওতে unique), ইমেইল ঐচ্ছিক।","L",null,""],["FR-ACC-06","M1","পাসওয়ার্ড ভুলে গেলে রিসেট, সব ডিভাইস থেকে লগআউট।","D",2,""],["FR-ACC-07","M1","লগইনের পর ভূমিকার home পেজে যাবে, শুধু অনুমোদিত menu দেখাবে।","D",1,""],["FR-ACC-08","M3","Waiver সই (Owner চাইলে চালু)।","X",null,"profile ছবি ছাড়া কিছু নেওয়া হবে না"],["FR-ACC-09","BL","Owner-এর জন্য দুই ধাপের লগইন (MFA)। (ফোন OTP লগইন FR-SAFE-08-এ চলে গেছে।)","L",null,""],["FR-SCH-01","M2","ক্লাসের ধরন: নাম, মিনিট, ডিফল্ট সিট, রং।","D",4,""],["FR-SCH-02","M2","সাপ্তাহিক নিয়ম থেকে প্রতিটা তারিখের ক্লাস নিজে তৈরি হয়।","D",4,""],["FR-SCH-03","M2","একই রুম বা instructor-এ সময় মিললে আটকানো (BR-09)। এখন ব্রাউজারে হয়, server-এ সরাতে হবে।","D",4,""],["FR-SCH-04","M2","সিট ≤ রুমের ধারণক্ষমতা (BR-10)।","D",4,""],["FR-SCH-05","M2","একটা দিনের ক্লাস বাতিল বা ফিরিয়ে আনা। বুকিং থাকলে ফেরত আর SMS (BR-08)।","C",4,"SMS-এর বদলে notice আর email"],["FR-SCH-06","M3","Women only ক্লাস বা সময় (BR-17)।","L",null,""],["FR-SCH-07","BL","বদলি instructor-এর আবেদন আর অনুমোদন।","L",null,""],["FR-BKG-01","M2","৩ ট্যাপে বুক। যে পাস আগে শেষ হবে সেটা নিজে বাছাই হবে (BR-01)।","L",null,""],["FR-BKG-02","M2","ক্লাস ফুল হলে ওয়েটলিস্টে যায়, লাইনে নম্বর দেখায় (BR-03)।","L",null,""],["FR-BKG-03","M2","কেউ বাতিল করলে লাইনের প্রথমজন নিজে বুক হয় (BR-04)।","L",null,""],["FR-BKG-04","M2","ফ্রি আর late cancel-এর নিয়ম (BR-05, BR-06)।","L",null,""],["FR-BKG-05","M2","রিসেপশন ক্লায়েন্টের হয়ে বুক বা বাতিল করবে।","O",6,""],["FR-BKG-06","M3","শেয়ার লিংক, Facebook বোতাম, রেফারেল।","L",null,""],["FR-BKG-07","BL","প্রতি সপ্তাহে নিজে বুক, বন্ধুর জন্য বুক।","L",null,""],["FR-PAS-01","M1","পাস: কোন ক্লাস বা জিম · কতবার · কতদিন।","D",4,""],["FR-PAS-02","M1","ভর্তি ফি, প্রথম মেম্বারশিপে একবার (BR-14)।","D",4,""],["FR-PAS-03","M1","ইন্ট্রো অফার: শুধু নতুনদের, একবার।","D",4,""],["FR-PAS-04","M1","Freeze (দিন আর ফি), বাতিল, আপগ্রেড।","D",4,""],["FR-PAS-05","M3","PT প্যাকেজ, ট্রেইনারের নামে।","L",null,""],["FR-PAS-06","BL","পরিবারের পাস, গিফট কার্ড, প্রোমো কোড।","L",null,""],["FR-PAY-01","M1","কাউন্টারে টাকা রেকর্ড: নগদ, bKash, Nagad, Rocket, কার্ড বা ব্যাংক (BR-11, BR-12)।","C",5,"শুধু নগদ"],["FR-PAY-02","M2","gateway দিয়ে অনলাইন পেমেন্ট (bKash বা কার্ড)।","X",null,"অনলাইন bKash নেই"],["FR-PAY-03","M1","রসিদ SMS বা ইমেইলে।","C",5,"email আর app-এর notice, SMS নেই"],["FR-PAY-04","M1","দিনের শেষে ক্যাশ মেলানো (BR-13)।","D",5,""],["FR-PAY-05","M1","টাকা ফেরত শুধু Owner দেবেন, কারণসহ।","D",5,""],["FR-PAY-06","M3","রসিদ নম্বর, PDF, VAT-এর ঘর।","C",5,"শুধু রসিদ নম্বর; PDF আর VAT পরে"],["FR-PAY-07","BL","নিজে থেকে মাসে মাসে টাকা কাটা: bKash subscription বা কার্ড।","X",null,"bKash subscription নেই"],["FR-CHK-01","M1","ফোন নম্বর দিয়ে খোঁজা, বা QR স্ক্যান।","C",5,"ফোন বা নাম দিয়ে খোঁজা; QR নেই"],["FR-CHK-02","M1","জিম মোড: খোলা থাকার সময়ে যেকোনো সময় চেক-ইন।","D",5,""],["FR-CHK-03","M2","স্টুডিও মোড: বুকিং অনুযায়ী চেক-ইন।","L",null,""],["FR-CHK-04","M1","মেয়াদ শেষ বা বকেয়া থাকলে লাল সতর্কতা, grace দিনের নিয়ম (BR-16)।","D",5,""],["FR-CHK-05","M2","ক্লাস শেষে নিজে থেকে “আসেনি” (BR-07)।","L",null,""],["FR-CHK-06","BL","নিজে চেক-ইনের kiosk, গেটের মেশিন।","L",null,""],["FR-COM-01","M1","SMS: বুকিং, মেয়াদ শেষের ৩ দিন আগে, বকেয়া (BR-15)।","C",5,"মেয়াদ আর বকেয়ার বার্তা email আর app-এর notice-এ"],["FR-COM-02","M1","বকেয়ার তালিকা।","D",5,""],["FR-COM-03","M2","৫ ভিজিটের পথ: অগ্রগতি, ৭ দিনের মনে করানো, ঝুঁকির তালিকা।","L",null,""],["FR-COM-04","M2","স্টুডিওর নিজের রং আর লিংকে ক্লায়েন্টের web পেজ।","L",null,""],["FR-COM-05","M3","মালিকের ফোনে রাতে দিনের সারাংশ SMS।","X",null,"SMS নেই"],["FR-COM-06","BL","WhatsApp, mobile app, শরীরের মাপ।","X",null,"WhatsApp বা ফোনের app নেই"],["FR-REP-01","M1","আয় (পদ্ধতি অনুযায়ী), উপস্থিতি, সক্রিয় সদস্য, স্টাফ অনুযায়ী ক্যাশ।","L",null,""],["FR-REP-02","M1","সব ডেটা CSV export।","L",null,""],["FR-REP-03","BL","Platform admin console।","C",3,"ছোট admin পাতা: জিমের তালিকা, নতুন জিম খোলা"],["FR-REP-04","BL","১:১ অ্যাপয়েন্টমেন্ট।","L",null,""],["FR-EASY-01","M1","প্রতিটা role-এর “আজ” পাতা আলাদা, সেখানে সর্বোচ্চ ৩টা বড় কাজের বোতাম (§{ux}.3)।","D",2,""],["FR-EASY-02","M1","প্রশ্ন-উত্তরে সেটআপ। app জিজ্ঞেস করবে “কয়টা রুম? কখন খোলেন? কী কী ক্লাস?”, আর উত্তর থেকে নিজেই শাখা, রুম আর রুটিন বানাবে।","D",3,""],["FR-EASY-03","M3","অনুশীলন মোড: ডেমো ডেটাসহ একটা নকল স্টুডিও। এখানে ভুল করলে আসল ডেটায় কিছু হয় না। নতুন স্টাফকে শেখানোর জন্য।","L",null,""],["FR-EASY-04","M1","প্রতিটা কাজের পর ৮ সেকেন্ড “ফিরিয়ে আনুন” বোতাম। সরানো জিনিস ৩০ দিন বিনে থাকে। কোথাও “মুছুন” লেখা থাকবে না, থাকবে “সরান (ফেরত আনা যায়)”।","L",null,""],["FR-EASY-05","M3","প্রতি পাতায় “?” বোতাম: ৩০–৬০ সেকেন্ডের বাংলা ভিডিও আর ৩ লাইনের লেখা।","C",2,"ছোট ইংরেজি সাহায্য লেখা, ভিডিও নেই"],["FR-EASY-06","M1","“WhatsApp-এ সাহায্য” বোতাম। চাপলে আমাদের support নম্বরে যাবে, সাথে কোন পাতা থেকে এসেছে সেটাও যাবে।","X",null,"WhatsApp সাপোর্ট নেই"],["FR-EASY-07","M3","বড় লেখা মোড। সংখ্যা বাংলায় (১২৩) নাকি ইংরেজিতে (123) দেখাবে, সেটা বাছাই করা যাবে।","X",null,"app ইংরেজিতে"],["FR-EASY-08","M1","টাকার কাজের আগে মানুষের ভাষায় নিশ্চিত করা: “রহিম (…৪৫৬) থেকে ৳১,৫০০ নগদ। ঠিক আছে?”","D",5,""],["FR-EASY-09","M1","খোঁজা যাবে ফোনের শেষ ৪ সংখ্যা বা নামের অংশ দিয়ে। নাম বাংলা বা ইংরেজি যেকোনো বানানে মিলবে (রহিম = Rahim)।","C",4,"বাংলা-ইংরেজি নাম মেলানো নেই"],["FR-EASY-10","BL","বাংলায় কথা বলে খোঁজা (ভয়েস)।","L",null,""],["FR-SAFE-01","M1","“কে কী করল” খাতা (audit log): প্রতিটা টাকা নেওয়া, ফেরত, বাতিল আর মেয়াদ বদল, কে করলেন আর কখন। কেউ এটা বদলাতে পারবেন না। শুধু Owner দেখবেন।","D",5,""],["FR-SAFE-02","M1","পেমেন্ট মোছা যাবে না, শুধু কারণ লিখে “বাতিল” করা যাবে। বাতিল হলে সাথে সাথে Owner-এর ফোনে SMS যাবে (BR-21)।","C",5,"Owner পান app-এর notice আর email, SMS না"],["FR-SAFE-03","M1","bKash-এর TrxID লেখা বাধ্যতামূলক। একই TrxID দ্বিতীয়বার দিলে আটকাবে (BR-22)।","X",null,"bKash নেই"],["FR-SAFE-04","M3","এক কম্পিউটার কয়েকজন ব্যবহার করলে প্রত্যেক স্টাফ নিজের ৪ সংখ্যার PIN দিয়ে ঢুকবেন। প্রতিটা কাজ সেই স্টাফের নামে রেকর্ড হবে।","L",null,""],["FR-SAFE-05","M3","চেক-ইনের সময় মেম্বারের ছবি দেখাবে, যাতে অন্যের কার্ড দিয়ে কেউ ঢুকতে না পারে। ছবি তোলার আগে মেম্বারের অনুমতি লাগবে।","C",5,"চেক-ইনে profile ছবি দেখায়; সম্মতির ফর্ম নেই"],["FR-SAFE-06","M2","Instructor ক্লায়েন্টের পুরো ফোন নম্বর দেখবেন না, শুধু শেষ ৩ সংখ্যা (…৪৫৬)।","D",4,""],["FR-SAFE-07","M3","মালিকের অ্যাকাউন্ট উদ্ধার: একটা দ্বিতীয় ফোন নম্বর বা বিশ্বস্ত একজন মানুষ রাখা যাবে। আমাদের support পরিচয় যাচাই করে অ্যাকাউন্ট ফিরিয়ে দেবে।","L",null,""],["FR-SAFE-08","M1","ফোনে OTP দিয়ে লগইন আর invite, ইমেইল লাগবে না। এতে FR-ACC-09-এর এই অংশটা MVP-তে চলে আসে।","X",null,"ফোন OTP-র বদলে email দিয়ে লগইন"],["FR-OFF-01","M3","অফলাইন কাউন্টার: নেট না থাকলেও চেক-ইন আর নগদ রেকর্ড করা যাবে। নেট ফিরলে নিজে থেকে পাঠিয়ে দেবে। উপরে হলুদ ব্যানার দেখাবে (BR-23)।","X",null,"শুধু নগদ, অফলাইন মোড নেই"],["FR-OFF-02","M1","ফোন বা কম্পিউটারের home screen-এ app বসানো যাবে (PWA)। কম দামি Android-এও ভালো চলবে (NFR-14)।","L",null,""],["FR-OFF-03","BL","কম ডেটা মোড: ছবি আর ভিডিও বন্ধ থাকবে।","L",null,""],["FR-OFF-04","M3","প্রিন্ট: আজকের তালিকা আর বকেয়ার তালিকা A4 কাগজে। মেম্বারের QR কার্ড।","L",null,""],["FR-GROW-01","M1","কিস্তি বা আংশিক টাকা: কত বাকি আছে আর কবে দেবেন বলে কথা দিয়েছেন সেই তারিখ রাখা। সেই দিন মনে করিয়ে দেবে (BR-24)।","D",5,""],["FR-GROW-02","M2","ক্লায়েন্টের নিজের লিংক, পাসওয়ার্ড লাগবে না (SMS-এ আসা এককালীন লিংক)। এখানে মেয়াদ, বকেয়া আর ভিজিট দেখা যাবে, bKash-এ টাকাও দেওয়া যাবে।","X",null,"SMS আর bKash লাগে, তাই বাদ"],["FR-GROW-03","M3","“হারিয়ে যাচ্ছেন” তালিকা: যিনি ১৪ দিন আসেননি তাঁর নাম আসবে, এক ট্যাপে তৈরি করা SMS পাঠানো যাবে।","L",null,""],["FR-GROW-04","M2","এক ট্যাপে নবায়ন: মেয়াদ শেষের SMS-এ টাকা দেওয়ার লিংক থাকবে।","X",null,"SMS আর bKash লাগে, তাই বাদ"],["FR-GROW-05","M1","SMS খরচের মিটার: এ মাসে কতগুলো SMS বাকি দেখাবে। ৮০% খরচ হয়ে গেলে সতর্ক করবে।","X",null,"SMS নেই"],["FR-GROW-06","BL","মেম্বার নতুন মেম্বার আনলে দুজনেই কয়েকটা ফ্রি দিন পাবেন (রেফারেল)।","L",null,""],["FR-BD-01","M3","রমজান মোড: একটা তারিখ থেকে আরেকটা তারিখ পর্যন্ত সব ক্লাস আর খোলার সময় এক ক্লিকে সরানো যাবে। শেষ তারিখের পরে নিজে আগের সময়ে ফিরবে (BR-25)।","L",null,""],["FR-BD-02","BL","ঈদ বা পূজার ছুটি, আর Owner চাইলে শুভেচ্ছা SMS।","L",null,""],["FR-BD-03","M1","পুরোনো Excel থেকে মেম্বার আনা: আমাদের Excel নমুনা ফাইল ভরে দিলেই হবে। ভুল থাকা সারি লাল রঙে দেখাবে, ঠিক করে আবার তোলা যাবে।","D",4,""],["FR-BD-04","BL","খাতার পাতার ছবি তুলে মেম্বার আনা (লেখা চিনে নেওয়া, OCR)।","L",null,""],["FR-BD-05","M3","সহজ খরচের খাতা: ভাড়া, বিদ্যুৎ, বেতন লেখা যাবে, আর মাসের আসল লাভ দেখাবে।","L",null,""],["FR-BD-06","BL","PT ট্রেইনারের কমিশন হিসাব।","L",null,""],["FR-SAFE-09","M3","গোপনীয়তা: মেম্বারের অনুরোধে তাঁর ডেটা দেখানো বা মুছে ফেলা (টাকার রেকর্ড আইন অনুযায়ী রেখে), ৩০ দিনের মধ্যে।","L",null,""],["FR-PRO-02","M3","অভিজ্ঞদের জন্য একসাথে অনেকের কাজ: তালিকা থেকে বাছাই করে একসাথে SMS, মেয়াদ বাড়ানো, ট্যাগ দেওয়া।","L",null,""],["FR-PRO-03","M3","ফিল্টার সেভ করে রাখা (যেমন “এ মাসে মেয়াদ শেষ, মহিলা, সকালের ব্যাচ”), এক ক্লিকে আবার খোলা।","L",null,""],["FR-CHK-07","M3","আগে থেকে থাকা fingerprint মেশিনের (যেমন ZKTeco) হাজিরার ফাইল আমদানি করে ভিজিট হিসেবে যোগ করা।","L",null,""],["FR-GROW-07","M3","জিজ্ঞাসার খাতা: যাঁরা দাম জানতে এসেছিলেন বা ফোন করেছিলেন তাঁদের নাম-ফোন, কবে আবার যোগাযোগ, আর কতজন পরে ভর্তি হলেন।","L",null,""],["FR-PRO-01","M1","অভিজ্ঞদের জন্য keyboard shortcut: “/” খোঁজা, “C” চেক-ইন, “P” টাকা নিলাম, “N” নতুন মেম্বার; “?” চাপলে তালিকা।","L",null,""],["FR-EASY-11","M2","“সহজ” আর “বিস্তারিত” দেখা: সহজে শুধু দরকারি ঘর আর বোতাম; বিস্তারিতে সব ফিল্টার, কলাম আর একসাথে অনেকের কাজ।","L",null,""],["FR-PRO-04","BL","অভিজ্ঞ বা IT দলের জন্য খোলা API আর webhook (নিজের website বা হিসাবের software-এর সাথে জোড়া)।","L",null,""],["FR-PAY-08","M1","পেছনের তারিখে রেকর্ড: নেট বা কারেন্ট না থাকায় খাতায় লেখা টাকা আর চেক-ইন পরে app-এ তোলা। শুধু গত ৩ দিন পর্যন্ত, আলাদা চিহ্নসহ।","L",null,""],["FR-CHK-08","BL","ZKTeco মেশিন থেকে সরাসরি (ADMS push) হাজিরা আসা, মেয়াদ শেষে দরজা বন্ধ — installer ছাড়াই সেটআপ।","L",null,""]];
+const KN = { D: ["demo-তে", "p-yes"], C: ["demo-তে, বদলে", "p-part"], O: ["ঐচ্ছিক", "p-blk"], X: ["বাদ (ভাই)", "p-no"], L: ["পরে", "p-no"] };
+function renderPrd() {
+  const n = (f) => PRD.filter(f).length;
+  const d = n((x) => x[3] === "D"), c = n((x) => x[3] === "C");
+  $("#prdsum").innerHTML = [
+    [bn(d + c), "demo-তে যাবে", bn(d) + "টা যেমন আছে, " + bn(c) + "টা একটু বদলে", "p-yes"],
+    [bn(n((x) => x[3] === "O")), "ঐচ্ছিক", "সময় থাকলে (রিসেপশন থেকে বুকিং)", "p-blk"],
+    [bn(n((x) => x[3] === "X")), "ভাই বাদ দিয়েছেন", "SMS, bKash, অফলাইন, WhatsApp", "p-no"],
+    [bn(n((x) => x[3] === "L")), "পরে", "আসল software-এ, demo-র পরে", "p-part"],
+  ].map(([a, b, c2, cl]) => '<div class="sum pill ' + cl + '"><b>' + a + "</b><span>" + b + '</span><span class="small" style="font-weight:400">' + c2 + "</span></div>").join("");
+  const ms = ["M1", "M2", "M3", "BL"], msn = { M1: "M1 · কাউন্টার চালু", M2: "M2 · ক্লাস ও ক্লায়েন্ট", M3: "M3 · বৃদ্ধি ও ভরসা", BL: "Backlog" };
+  $("#msmap").innerHTML = "<thead><tr><th>PRD-এর মাইলস্টোন</th><th>মোট</th><th>demo-তে</th><th>বাদ (ভাই)</th><th>পরে</th></tr></thead><tbody>" + ms.map((m) => { const q = PRD.filter((x) => x[1] === m); const c3 = (k) => bn(q.filter((x) => k.includes(x[3])).length); return "<tr><td>" + msn[m] + "</td><td>" + bn(q.length) + "</td><td><b>" + c3("DCO") + "</b></td><td>" + c3("X") + "</td><td>" + c3("L") + "</td></tr>"; }).join("") + "</tbody>";
+  const tabs = [1, 2, 3, 4, 5, 6].map((p) => ["p" + p, "ফেজ " + bn(p) + " (" + bn(PRD.filter((x) => x[4] === p).length) + ")"]).concat([["X", "বাদ (" + bn(n((x) => x[3] === "X")) + ")"], ["L", "পরে (" + bn(n((x) => x[3] === "L")) + ")"]]);
+  $("#prdtabs").innerHTML = tabs.map(([k, l]) => '<button data-prd="' + k + '">' + l + "</button>").join("");
+}
+function pickPrd(k) {
+  document.querySelectorAll("[data-prd]").forEach((b) => b.classList.toggle("sel", b.dataset.prd === k));
+  const list = PRD.filter((x) => (k[0] === "p" ? x[4] === +k.slice(1) : x[3] === k));
+  const head = k[0] === "p" ? "<h3>ফেজ " + bn(k.slice(1)) + " · " + PH[+k.slice(1) - 1].t + ": PRD-এর " + bn(list.length) + "টা requirement</h3>" : k === "X" ? "<h3>ভাইয়ের feedback-এ বাদ</h3>" : "<h3>পরে, আসল software-এ</h3>";
+  const note = k === "p1" ? '<p class="muted small">ফেজ ১-এ requirement কম, কারণ এটা নকশা আর ভিত্তির ফেজ। এখানে বানানো টেবিল, role আর menu-র উপর বাকি সব requirement দাঁড়াবে।</p>' : "";
+  $("#prdlist").innerHTML = head + note + "<div>" + list.map((x) => '<div class="fr"><code>' + x[0] + "</code><div>" + x[2] + (x[5] ? "<small>বদল: " + x[5] + "</small>" : "") + '</div><span class="pill ' + KN[x[3]][1] + '">' + x[1] + "</span></div>").join("") + "</div>";
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-prd]"); if (b) pickPrd(b.dataset.prd); });
+
+/* phase 1 tasks */
+const P1 = [
+  { id: "1.1", lane: "a", who: "me", t: "ডেটাবেসের নকশা (১৫টা টেবিল)", what: "পুরো demo-র সব তথ্য কোন টেবিলে কীভাবে থাকবে: প্রতিটা ঘর (field), কোন টেবিল কোনটার সাথে যুক্ত, আর কোন নিয়ম মানতে হবে (যেমন টাকা কখনো মোছা যাবে না)। খসড়া নিচে “ডেটাবেস” অংশে আছে।", why: "ভিত ভুল হলে পরে পুরো বাড়ি ভাঙতে হয়। পরে টেবিল বদলালে পুরনো তথ্য আর পাতা দুটোই আবার ঠিক করতে হয়।", done: "১৫টা টেবিলের চূড়ান্ত নকশা, আপনি দেখে ok দিয়েছেন", needs: [] },
+  { id: "1.2", lane: "a", who: "me", t: "role আর অনুমতির ছক", what: "Admin, Owner, Front desk আর Instructor: কে কোন কাজ করতে পারবেন, কে শুধু দেখবেন। খসড়া নিচে “কে কী করবে” অংশে আছে।", why: "টেবিলের নিরাপত্তার নিয়ম আর menu, দুটোই এই ছক থেকে বানানো হবে।", done: "ছক চূড়ান্ত, আপনি ok দিয়েছেন", needs: [] },
+  { id: "1.3", lane: "a", who: "me", t: "পাতার তালিকা আর menu", what: "demo-তে কোন কোন পাতা থাকবে (প্রায় ১৫টা): প্রতিটা role-এর home, কোন পাতা থেকে কোন পাতায় যাওয়া যায়, আর menu-তে কী থাকবে।", why: "কী কী বানাতে হবে, তার পুরো তালিকা আগে থেকে জানা থাকবে। কোনো পাতা বাদ পড়বে না।", done: "পাতার তালিকা আর প্রতিটা role-এর menu", needs: ["1.2"] },
+  { id: "1.4", lane: "a", who: "me", t: "server-এর কাজের তালিকা", what: "কোন কাজ server-এ (Blocks Logic Function) হবে: পাস বিক্রি, টাকা বাতিল, চেক-ইন, “কে কী করল” খাতায় লেখা। কোন কাজ নিজে নিজে চলবে (Workflow): রোজ সকালে কার মেয়াদ শেষ হচ্ছে দেখা। আর কোন কোন email পাঠানো হবে।", why: "টাকার হিসাব browser-এ রাখলে কেউ চাইলে বদলে ফেলতে পারে। server-এ রাখলে নিরাপদ।", done: "server-এর কাজ আর email-এর তালিকা", needs: ["1.1"] },
+  { id: "1.5", lane: "a", who: "me", ok: true, t: "জিম আলাদা রাখার পরীক্ষা", what: "dev-এ দুটো পরীক্ষার জিম বানিয়ে দেখব, একজনের তথ্য অন্যজন দেখতে পারেন কিনা। দুটো উপায় পরীক্ষা করব: Blocks Organizations, আর প্রতিটা সারিতে studioId বসিয়ে নিয়ম দিয়ে আটকানো।", why: "এটা ঠিক না করে টেবিল বানালে পরে সব টেবিল আবার বদলাতে হবে।", done: "কোন উপায়ে আলাদা রাখব তা ঠিক, পরীক্ষায় প্রমাণসহ", needs: ["1.1"] },
+  { id: "1.6", lane: "a", who: "me", t: "দেখতে কেমন হবে", what: "রং, অক্ষর, বোতাম, টেবিল আর ফর্মের নিয়ম ঠিক করব। ৪টা মূল পাতার ছবি আঁকব: Owner-এর home, মেম্বার খোঁজা, পাস বিক্রি আর চেক-ইন।", why: "সব পাতা একই রকম সুন্দর আর গোছানো দেখাবে। প্রতিটা পাতায় আলাদা করে ভাবতে হবে না।", done: "ডিজাইনের নিয়ম আর ৪টা পাতার ছবি", needs: ["1.3"] },
+  { id: "1.7", lane: "b", who: "me", ok: true, t: "প্রথমবার কোড save (git)", what: "আগে ঠিক করব কোন ফাইল save হবে না: গোপন চাবির ফাইল (.env), certificate, .DS_Store আর node_modules। তারপর পুরো project প্রথমবার save করব।", why: "এখন পর্যন্ত কিছুই save করা নেই। কিছু ভাঙলে আগের অবস্থায় ফেরা যাবে।", done: "git-এ প্রথম save, কোনো গোপন ফাইল ছাড়া", needs: [] },
+  { id: "1.8", lane: "b", who: "me", t: "dev ঠিক আছে কিনা পরীক্ষা", what: "Blocks-এ লগইন ঠিক আছে কিনা আর ৭টা টেবিল আছে কিনা দেখব। app-এর ৮টা test, type check আর build চালাব।", why: "নতুন কাজের আগে পুরনো কিছু ভাঙা থাকলে এখনই ধরা পড়বে।", done: "সব test পাস করে, build হয়", needs: [] },
+  { id: "1.9", lane: "b", who: "me", t: "ইংরেজি আর নাম", what: "Start পাতার ৪৫ লাইন বাংলা ইংরেজি করব, আর ৪ জায়গায় নাম বদলে “Pulse Studio” করব। সব পাতার লেখা এক তালিকায় আনব।", why: "app ইংরেজিতে হবে। লেখা এক জায়গায় থাকলে পরে বদলানো সহজ।", done: "app-এ কোথাও বাংলা নেই, নাম Pulse Studio", needs: ["1.7"] },
+  { id: "1.10", lane: "b", who: "me", ok: true, t: "Blocks-এ ভাষা English", what: "Blocks-এর ভাষার সেবায় (Localization) English মূল ভাষা করব, আর লেখার তালিকা সেখানে পাঠাব।", why: "সব কিছু Blocks দিয়ে হবে, তাই app লেখাও নেবে Blocks থেকে।", done: "Blocks থেকে লেখা আসে", needs: ["1.9"] },
+  { id: "1.11", lane: "c", who: "me", ok: true, t: "Blocks dev-এ সব টেবিল বানানো", what: "নকশা অনুযায়ী ৮টা নতুন টেবিল বানাব। পুরনো ৭টায় studioId আর নতুন ঘর যোগ করব। তারপর Blocks-কে নতুন করে চালু (reload) করব।", why: "এরপরের সব ফেজ এই টেবিলগুলোতে তথ্য রাখবে।", done: "dev-এ ১৫টা টেবিল, প্রতিটায় studioId", needs: ["1.1", "1.5", "1.7"] },
+  { id: "1.12", lane: "c", who: "me", ok: true, t: "টেবিলের নিরাপত্তার নিয়ম", what: "Blocks Data-তে নিয়ম বসাব: কোন role কোন টেবিল পড়তে পারবে আর কোনটায় লিখতে পারবে। Payment আর AuditLog-এ শুধু server লিখতে পারবে।", why: "app-এর menu লুকিয়ে রাখলেই যথেষ্ট না, তথ্যের দরজাতেও তালা লাগাতে হয়।", done: "ভুল role দিয়ে পড়তে বা লিখতে গেলে Blocks আটকায়", needs: ["1.11", "1.2"] },
+  { id: "1.13", lane: "c", who: "me", ok: true, t: "Blocks IAM-এ ৪টা role", what: "Blocks IAM-এ ৪টা role বানাব: platform-admin, owner, frontdesk আর instructor। সাথে প্রতিটা role-এর অনুমতি।", why: "লগইন করলে Blocks বলে দেবে মানুষটা কোন role-এর।", done: "৪টা role Blocks-এ আছে", needs: ["1.2"] },
+  { id: "1.14", lane: "c", who: "me", t: "app-এর নতুন কাঠামো", what: "নতুন layout বানাব, role অনুযায়ী menu দেখাব, আর ১.৩-এর সব পাতার জন্য খালি জায়গা রাখব (পাতা আছে, কাজ পরের ফেজে)। ১.৬-এর ডিজাইনের নিয়মও বসাব।", why: "পরের ফেজগুলোতে শুধু খালি পাতা ভরতে হবে, কাঠামো আর বদলাতে হবে না।", done: "লগইন করলে role অনুযায়ী নতুন menu দেখা যায়", needs: ["1.3", "1.6", "1.9", "1.13"] },
+  { id: "1.15", lane: "c", who: "me", ok: true, t: "পরীক্ষার জন্য নমুনা তথ্য", what: "dev-এ ছোট একটা নমুনা জিম বানাব: ২টা শাখা, ৩ জন স্টাফ, ২০ জন মেম্বার আর ৩ ধরনের পাস। একটা script দিয়ে, যাতে যেকোনো সময় আবার বানানো যায়।", why: "খালি app-এ কিছু পরীক্ষা করা যায় না।", done: "dev-এ নমুনা জিম আছে", needs: ["1.11"] },
+  { id: "1.16", lane: "you", who: "you", t: "stg environment বানানো", what: "Blocks portal-এ Mindbody project-এ stg environment যোগ করা।", why: "ভাই প্রতিটা ফেজ শেষে stg-তে দেখবেন। এটা শুধু portal থেকে বানানো যায়।", done: "stg-এর ঠিকানা আমাকে জানাবেন", needs: [] },
+  { id: "1.17", lane: "you", who: "you", t: "GitHub repo, আর Blocks-এ GitHub যুক্ত করা", what: "কোড রাখার জন্য একটা GitHub repo বানানো। তারপর Blocks portal-এ সেই GitHub account যুক্ত করা।", why: "Blocks stg-তে app তোলে GitHub থেকে। আমি দেখেছি, এখন কোনো GitHub যুক্ত নেই।", done: "repo-র নাম আমাকে জানাবেন", needs: [] },
+  { id: "1.18", lane: "you", who: "you", t: "নকশা দেখে ok দেওয়া", what: "ডেটাবেস, role-এর ছক আর পাতার তালিকা দেখে বলবেন ঠিক আছে কিনা। দরকার হলে ভাইকেও দেখাবেন।", why: "নকশা ঠিক হলে তবেই Blocks-এ টেবিল বানাব।", done: "আপনার ok", needs: ["1.1", "1.2", "1.3"] },
+  { id: "1.19", lane: "d", who: "me", ok: true, t: "GitHub-এ পাঠানো, stg-তে তোলা", what: "main, dev আর stg branch GitHub-এ পাঠাব। stg-তে লগইনের ব্যবস্থা, টেবিল আর নিয়ম বসাব, তারপর Blocks Release দিয়ে app তুলব।", why: "এরপর প্রতিটা ফেজ শেষে শুধু আবার তুললেই হবে।", done: "stg-এর ঠিকানায় app খোলে, লগইন চলে", needs: ["1.16", "1.17", "1.14", "1.12"] },
+  { id: "1.20", lane: "d", who: "both", t: "ফেজ ১ শেষ, মিলিয়ে দেখা", what: "আপনি dev আর stg-তে লগইন করে নতুন menu দেখবেন। আমি history লিখে রাখব আর এই পাতা আপডেট করব।", why: "নিচের ৬টা শর্ত মিললে তবেই ফেজ ২ শুরু।", done: "৬টা শর্তই মেলে", needs: ["1.19", "1.15", "1.10"] },
+];
+const LANES = [["you", "আপনি বা ভাই", "আমার কাজের পাশাপাশি"], ["a", "ক · নকশা", "দিন ১–৪"], ["b", "খ · ঘর গোছানো", "দিন ১–২"], ["c", "গ · ভিত্তি বানানো", "দিন ৫–৮"], ["d", "ঘ · stg ও শেষ", "দিন ৯–১০"]];
+const EXIT = ["ডেটাবেস, role-এর ছক আর পাতার তালিকায় আপনি ok দিয়েছেন", "Blocks dev-এ ১৫টা টেবিল আছে, প্রতিটায় studioId আর নিরাপত্তার নিয়ম", "জিম আলাদা রাখার উপায় পরীক্ষায় প্রমাণিত", "app ইংরেজিতে, নাম Pulse Studio, role অনুযায়ী নতুন menu", "পুরনো সব test পাস করে, কোড GitHub-এ save করা", "stg-এর ঠিকানায় app খোলে (stg তৈরি হয়ে থাকলে)"];
+
+/* database draft */
+const DBG = [["স্টুডিও ও মানুষ", ["Studio", "Location", "Room", "StaffMember"]], ["মেম্বার ও পাস", ["Member", "PassType", "MemberPass"]], ["টাকা ও হাজিরা", ["Payment", "CashDay", "CheckIn"]], ["ক্লাস", ["ClassType", "ScheduleRule", "ClassSession"]], ["খাতা", ["AuditLog", "NoticeLog"]]];
+const DB = {
+  Studio: { bn: "একটা জিম বা স্টুডিও", st: "chg", ph: 3, rel: ["Location", "StaffMember", "Member", "PassType"], rule: "সবার মাথা। বাকি সব টেবিলে studioId দিয়ে এর সাথে যুক্ত।",
+    f: [["name", "জিমের নাম"], ["businessType", "gym / studio / both", 1], ["logoFileId", "লোগো (Blocks Storage)", 1], ["phone, address", "যোগাযোগ", 1], ["currencyCode", "BDT"], ["timeZone", "Asia/Dhaka"], ["graceDays", "মেয়াদের পর ছাড়, শুরুতে ৩, Owner বদলাতে পারবেন", 1], ["isActive", "চালু কিনা (admin বন্ধ করতে পারবেন)", 1]] },
+  Location: { bn: "শাখা", st: "chg", ph: 3, rel: ["Studio", "Room", "Member", "CheckIn", "CashDay"], rule: "একটা জিমের এক বা একাধিক শাখা থাকতে পারে।",
+    f: [["studioId", "কোন জিমের", 1], ["name", "শাখার নাম"], ["address", "ঠিকানা"], ["isArchived", "বন্ধ করা শাখা"]] },
+  Room: { bn: "রুম", st: "chg", ph: 3, rel: ["Location", "ScheduleRule", "ClassSession"], rule: "একই রুমে একই সময়ে দুটো ক্লাস হতে পারে না।",
+    f: [["studioId", "কোন জিমের", 1], ["locationId", "কোন শাখার"], ["name", "রুমের নাম"], ["capacity", "কতজন ধরে"], ["isArchived", "বন্ধ করা রুম"]] },
+  StaffMember: { bn: "স্টাফ", st: "chg", ph: 2, rel: ["Studio", "MemberPass", "Payment", "CashDay", "CheckIn", "ScheduleRule", "ClassSession", "AuditLog"], rule: "Blocks-এর লগইন user-এর সাথে userId দিয়ে যুক্ত। স্টাফ চলে গেলে মোছা হয় না, শুধু বন্ধ (disabled) করা হয়, যাতে পুরনো হিসাবে নাম থেকে যায়।",
+    f: [["studioId", "কোন জিমের", 1], ["userId", "Blocks IAM-এর user", 1], ["fullName", "নাম"], ["email", "লগইন আর invite-এর জন্য"], ["phone", "ফোন"], ["role", "owner / frontdesk / instructor"], ["canTeach", "ক্লাস নিতে পারেন কিনা"], ["status", "active / disabled", 1]] },
+  Member: { bn: "মেম্বার", st: "new", ph: 4, rel: ["Location", "MemberPass", "Payment", "CheckIn", "NoticeLog"], rule: "ফোনের শেষ ৪ সংখ্যায় খোঁজা যায়। email থাকলে রসিদ আর মনে করানোর বার্তা যায়। ছবি শুধু profile-এর।",
+    f: [["studioId", "কোন জিমের"], ["memberNo", "মেম্বার নম্বর, যেমন M-0042"], ["fullName", "নাম"], ["phone", "ফোন (+880)"], ["phoneLast4", "শেষ ৪ সংখ্যা, দ্রুত খোঁজার জন্য"], ["email", "রসিদ আর বার্তার জন্য (ঐচ্ছিক)"], ["gender", "ঐচ্ছিক"], ["photoFileId", "profile ছবি (Blocks Storage)"], ["homeLocationId", "মূল শাখা"], ["joinedOn", "ভর্তির তারিখ"], ["notes", "নোট"], ["status", "active / archived"]] },
+  PassType: { bn: "পাসের ধরন (দোকানের তালিকা)", st: "new", ph: 4, rel: ["Studio", "MemberPass"], rule: "Owner বানান। দাম বদলালে আগে বিক্রি হওয়া পাসের দাম বদলায় না।",
+    f: [["studioId", "কোন জিমের"], ["name", "যেমন “Monthly Gym”"], ["kind", "time (দিন ধরে) / visits (কতবার)"], ["durationDays", "কতদিন চলবে"], ["visits", "কতবার আসা যাবে (visits হলে)"], ["price", "দাম (৳)"], ["admissionFee", "ভর্তি ফি (৳)"], ["isIntroOffer", "নতুনদের জন্য, একজন একবারই কিনতে পারবেন"], ["coversClasses", "ক্লাসেও আসা যাবে কিনা"], ["allowFreeze, maxFreezeDays", "থামিয়ে রাখা যায় কিনা, সর্বোচ্চ কতদিন"], ["isActive", "বিক্রি চালু কিনা"]] },
+  MemberPass: { bn: "মেম্বারের কেনা পাস", st: "new", ph: 5, rel: ["Member", "PassType", "Payment", "CheckIn", "StaffMember", "NoticeLog"], rule: "বিক্রির সময় দাম আর মেয়াদ কপি করে রাখা হয়। বাকি টাকা থাকলে due-তে দেখায়।",
+    f: [["studioId", "কোন জিমের"], ["memberId", "কার"], ["passTypeId", "কোন ধরনের"], ["startDate, endDate", "শুরু আর শেষ"], ["visitsLeft", "আর কতবার আসা যাবে"], ["price", "বিক্রির সময়ের দাম"], ["paid, due", "কত দেওয়া হয়েছে, কত বাকি"], ["status", "active / frozen / expired / cancelled"], ["frozenFrom, frozenTo", "কবে থেকে কবে পর্যন্ত থামানো"], ["soldByStaffId", "কে বিক্রি করলেন"]] },
+  Payment: { bn: "টাকা নেওয়া", st: "new", ph: 5, rel: ["Member", "MemberPass", "CashDay", "StaffMember", "NoticeLog", "AuditLog"], rule: "কখনো মোছা যায় না। ভুল হলে কারণ লিখে বাতিল (void) করা হয়, আর সেটাও খাতায় থাকে। শুধু server লেখে।",
+    f: [["studioId", "কোন জিমের"], ["memberId", "কে দিলেন"], ["memberPassId", "কোন পাসের জন্য"], ["amount", "কত টাকা (৳)"], ["method", "এখন শুধু cash"], ["receiptNo", "রসিদ নম্বর, যেমন R-2026-0001"], ["receivedByStaffId", "কে নিলেন"], ["receivedAt", "কখন"], ["cashDayId", "কোন দিনের ক্যাশে"], ["status", "paid / voided"], ["voidReason, voidedByStaffId, voidedAt", "বাতিল হলে: কেন, কে, কখন"]] },
+  CashDay: { bn: "দিনের ক্যাশ মেলানো", st: "new", ph: 5, rel: ["Location", "StaffMember", "Payment"], rule: "দিনের শেষে স্টাফ যত টাকা গুনলেন, আর app-এর হিসাবে যত থাকার কথা, এই দুটোর তুলনা। গরমিল হলে কারণ লিখতে হয়।",
+    f: [["studioId", "কোন জিমের"], ["locationId", "কোন শাখা"], ["staffId", "কার ক্যাশ"], ["date", "তারিখ"], ["expected", "app-এর হিসাবে যত থাকার কথা"], ["counted", "গুনে যত পাওয়া গেল"], ["difference, note", "গরমিল আর তার কারণ"], ["closedAt", "কখন বন্ধ করা হলো"]] },
+  CheckIn: { bn: "চেক-ইন (হাজিরা)", st: "new", ph: 5, rel: ["Member", "MemberPass", "Location", "StaffMember"], rule: "মেয়াদ শেষ হলে লাল সতর্কতা। grace দিনের মধ্যে হলে ঢুকতে দেয়, কিন্তু দাগ রাখে।",
+    f: [["studioId", "কোন জিমের"], ["memberId", "কে এলেন"], ["memberPassId", "কোন পাসে"], ["locationId", "কোন শাখায়"], ["at", "কখন"], ["byStaffId", "কে চেক-ইন করালেন"], ["result", "ok / grace / blocked"]] },
+  ClassType: { bn: "ক্লাসের ধরন", st: "chg", ph: 4, rel: ["ScheduleRule", "ClassSession"], rule: "যেমন Yoga, Zumba। রং দিয়ে রুটিনে চেনা যায়।",
+    f: [["studioId", "কোন জিমের", 1], ["name", "নাম"], ["description", "বিবরণ"], ["durationMinutes", "কত মিনিট"], ["defaultCapacity", "সাধারণত কতজন"], ["color", "রং"], ["isArchived", "বন্ধ করা ধরন"]] },
+  ScheduleRule: { bn: "সাপ্তাহিক রুটিন", st: "chg", ph: 4, rel: ["ClassType", "Room", "StaffMember", "ClassSession"], rule: "“প্রতি শনি আর সোম সকাল ৭টায় Yoga”। এই নিয়ম থেকে তারিখসহ ক্লাস তৈরি হয়।",
+    f: [["studioId", "কোন জিমের", 1], ["classTypeId", "কোন ক্লাস"], ["roomId", "কোন রুম"], ["instructorId", "কে নেবেন"], ["daysOfWeek", "কোন কোন দিন"], ["startTime", "কখন"], ["startDate, weeks", "কবে থেকে, কত সপ্তাহ"], ["capacity", "কতজন"]] },
+  ClassSession: { bn: "তারিখসহ একটা ক্লাস", st: "chg", ph: 4, rel: ["ScheduleRule", "ClassType", "Room", "StaffMember"], rule: "একই রুম বা একই instructor-এর সময় মিলে গেলে save হয় না। এই পরীক্ষা server-এ হবে।",
+    f: [["studioId", "কোন জিমের", 1], ["ruleId", "কোন রুটিন থেকে"], ["classTypeId, roomId, instructorId", "কী, কোথায়, কে"], ["startAt, endAt", "কখন শুরু, কখন শেষ"], ["capacity", "কতজন"], ["status", "scheduled / cancelled"]] },
+  AuditLog: { bn: "“কে কী করল” খাতা", st: "new", ph: 5, rel: ["StaffMember", "Payment"], rule: "শুধু server লেখে। কেউ বদলাতে বা মুছতে পারে না, Owner নিজেও না। টাকা, পাস আর স্টাফের সব কাজ এখানে লেখা থাকে।",
+    f: [["studioId", "কোন জিমের"], ["actorStaffId", "কে করলেন"], ["action", "যেমন payment.void, staff.disable"], ["entity, entityId", "কোন টেবিলের কোন সারি"], ["before, after", "আগে কী ছিল, পরে কী হলো"], ["at", "কখন"]] },
+  NoticeLog: { bn: "বার্তার খাতা", st: "new", ph: 5, rel: ["Member", "Payment", "MemberPass"], rule: "রোজ সকালের কাজ (Workflow) যাতে একই বার্তা দুবার না পাঠায়, তার হিসাব।",
+    f: [["studioId", "কোন জিমের"], ["memberId", "কাকে"], ["kind", "receipt / expiry_soon / expired"], ["channel", "email / inapp"], ["refId", "কোন টাকা বা পাসের জন্য"], ["sentAt", "কখন"], ["status", "sent / failed"]] },
+};
+const STL = { have: ["আছে", "p-yes"], chg: ["আছে, বদলাবে", "p-part"], new: ["নতুন", "p-blk"] };
+function renderDb() {
+  $("#dbgrid").innerHTML = DBG.map(([g, ts]) => `<div class="dbg"><h4>${g}</h4>${ts.map((k) => `<button class="tbl" data-db="${k}"><span class="st pill ${STL[DB[k].st][1]}">${STL[DB[k].st][0]}</span><b>${k}</b><small>${DB[k].bn}</small></button>`).join("")}</div>`).join("");
+}
+function pickDb(k) {
+  const d = DB[k];
+  const rel = new Set([...d.rel, ...Object.keys(DB).filter((x) => DB[x].rel.includes(k))]);
+  $("#dbgrid").classList.add("focus");
+  document.querySelectorAll(".tbl").forEach((b) => { const x = b.dataset.db; b.className = "tbl" + (x === k ? " sel" : rel.has(x) ? " rel" : ""); });
+  $("#dbinfo").innerHTML = `
+    <div class="dhead" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center"><h3><span style="font-family:ui-monospace,Menlo,monospace">${k}</span> · ${d.bn}</h3><div class="facts"><span class="pill ${STL[d.st][1]}">${STL[d.st][0]}</span><span class="pill p-yes">প্রথম লাগবে ফেজ ${bn(d.ph)}-এ</span></div></div>
+    <p><b>নিয়ম:</b> ${d.rule}</p>
+    <div style="overflow-x:auto"><table class="fields"><tbody>${d.f.map(([n, b, nw]) => `<tr class="${nw || d.st === "new" ? "newf" : ""}"><td>${n}</td><td>${b}</td></tr>`).join("")}</tbody></table></div>
+    <p class="muted small">${d.st === "new" ? "পুরো টেবিলটাই নতুন।" : "বেগুনি রঙের ঘরগুলো নতুন যোগ হবে।"} যুক্ত টেবিল: ${[...rel].join(", ")}</p>`;
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-db]"); if (b) pickDb(b.dataset.db); });
+
+/* role matrix draft */
+const ROLES = ["Admin (আমরা)", "Owner", "Front desk", "Instructor"];
+const RM = [
+  ["নতুন জিম খোলা, সব জিমের তালিকা দেখা", "y", "n", "n", "n"],
+  ["জিমের সেটিং (নাম, শাখা, রুম, grace দিন)", "n", "y", "v", "n"],
+  ["স্টাফ invite করা আর বন্ধ করা", "Owner খোলেন", "y", "n", "n"],
+  ["মেম্বার খোলা, বদলানো, Excel থেকে আনা", "n", "y", "y", "v"],
+  ["পাসের ধরন আর দাম ঠিক করা", "n", "y", "v", "n"],
+  ["পাস বিক্রি, নগদ টাকা নেওয়া", "n", "y", "y", "n"],
+  ["টাকা বাতিল করা (কারণসহ)", "n", "y", "n", "n"],
+  ["দিনের ক্যাশ মেলানো", "n", "সবার", "নিজের", "n"],
+  ["চেক-ইন করানো", "n", "y", "y", "n"],
+  ["রুটিন আর ক্লাস বানানো", "n", "y", "v", "নিজের ক্লাস দেখেন"],
+  ["“কে কী করল” খাতা দেখা", "n", "v", "n", "n"],
+];
+function renderRoles() {
+  const cell = (v) => v === "y" ? '<span class="pill p-yes">✓</span>' : v === "v" ? '<span class="pill p-part">দেখেন</span>' : v === "n" ? '<span class="pill p-no">✕</span>' : `<span class="pill p-part">${v}</span>`;
+  $("#rm").innerHTML = `<thead><tr><th>কাজ</th>${ROLES.map((r) => `<th>${r}</th>`).join("")}</tr></thead><tbody>${RM.map(([a, ...v]) => `<tr><td>${a}</td>${v.map((x) => `<td class="c">${cell(x)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+}
+const WHO = { me: "আমি", you: "আপনি", both: "দুজনে" };
+const tLabel = (id) => bn(id);
+function renderBoard() {
+  $("#board").innerHTML = LANES.map(([k, h, s]) => `<div class="lane ${k === "you" ? "you" : ""}"><h4>${h}<small>${s}</small></h4>${P1.filter((x) => x.lane === k).map((x) => `<button class="task" data-t="${x.id}"><span class="tid">${tLabel(x.id)} <span class="who ${x.who}">${WHO[x.who]}</span>${x.ok ? '<span class="who ok">আপনার ok</span>' : ""}</span><b>${x.t}</b></button>`).join("")}</div>`).join("");
+  $("#exit").innerHTML = EXIT.map((x) => `<li><span>${x}</span></li>`).join("");
+  $("#oks").innerHTML = P1.filter((x) => x.ok).map((x) => `<div class="oi"><span>${tLabel(x.id)} · ${x.t}</span><span class="pill p-blk">ok</span></div>`).join("");
+}
+function pickTask(id) {
+  const x = P1.find((t) => t.id === id);
+  const feeds = P1.filter((t) => t.needs.includes(id)).map((t) => t.id);
+  $("#board").classList.add("focus");
+  document.querySelectorAll(".task").forEach((b) => { const k = b.dataset.t; b.className = "task" + (k === id ? " sel" : x.needs.includes(k) ? " need" : feeds.includes(k) ? " feed" : ""); });
+  $("#tdetail").innerHTML = `
+    <div class="dhead"><h3>কাজ ${tLabel(x.id)} · ${x.t}</h3><div class="facts"><span class="pill ${x.who === "you" ? "p-now" : "p-yes"}">করবেন: ${WHO[x.who]}</span>${x.ok ? '<span class="pill p-blk">আগে আপনার ok নেব</span>' : ""}</div></div>
+    <div class="relhint" style="grid-column:1/-1">
+      <span class="pill p-part">আগে লাগবে: ${x.needs.length ? x.needs.map(tLabel).join(", ") : "কিছু না"}</span>
+      <span class="pill p-yes">এরপর শুরু হবে: ${feeds.length ? feeds.map(tLabel).join(", ") : "ফেজ ২"}</span>
+    </div>
+    <div class="box"><h4>কী করব</h4><p>${x.what}</p></div>
+    <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+      <div class="box why"><h4>কেন</h4><p>${x.why}</p></div>
+      <div class="box done"><h4>শেষ হলে</h4><p>${x.done}</p></div>
+    </div>`;
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (b) pickTask(b.dataset.t); });
+
+renderStrip(); renderBuilding(); renderMatrix(); renderBoard(); renderDb(); renderRoles(); renderPrd();
+pickPhase(0); pickFloor(5); pickTask("1.1"); pickDb("Payment"); pickPrd("p5");
+</script>

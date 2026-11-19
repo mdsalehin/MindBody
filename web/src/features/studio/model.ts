@@ -1,0 +1,64 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { recordStore } from "../../lib/blocks/records";
+import type { WithId } from "../../lib/blocks/records";
+
+// Field names match blocks/data/schemas/*.json exactly.
+
+export type Studio = { name: string; currencyCode: string; timeZone: string; primaryColor: string; logoUrl: string; freeCancelHours: number };
+export type Location = { name: string; address: string; isArchived: boolean };
+export type Room = { locationId: string; name: string; capacity: number; isArchived: boolean };
+export type StaffRole = "Owner" | "FrontDesk" | "Instructor";
+export type StaffMember = { fullName: string; email: string; phone: string; role: StaffRole; canTeach: boolean; isArchived: boolean };
+export type ClassType = { name: string; description: string; durationMinutes: number; defaultCapacity: number; color: string; isArchived: boolean };
+export type ScheduleRule = {
+  classTypeId: string; roomId: string; instructorId: string;
+  /** 0 = Sunday ... 6 = Saturday (JavaScript Date.getDay()). */
+  daysOfWeek: number[];
+  /** Local start time, "HH:MM". */
+  startTime: string;
+  startDate: string;
+  weeks: number;
+  capacity: number;
+};
+export type SessionStatus = "Scheduled" | "Cancelled";
+export type ClassSession = {
+  ruleId: string; classTypeId: string; roomId: string; instructorId: string;
+  startAt: string; endAt: string; capacity: number; status: SessionStatus;
+};
+
+export const stores = {
+  studio: recordStore<Studio>("Studio", "Studios", ["name", "currencyCode", "timeZone", "primaryColor", "logoUrl", "freeCancelHours"]),
+  location: recordStore<Location>("Location", "Locations", ["name", "address", "isArchived"]),
+  room: recordStore<Room>("Room", "Rooms", ["locationId", "name", "capacity", "isArchived"]),
+  staff: recordStore<StaffMember>("StaffMember", "StaffMembers", ["fullName", "email", "phone", "role", "canTeach", "isArchived"]),
+  classType: recordStore<ClassType>("ClassType", "ClassTypes", ["name", "description", "durationMinutes", "defaultCapacity", "color", "isArchived"]),
+  rule: recordStore<ScheduleRule>("ScheduleRule", "ScheduleRules", ["classTypeId", "roomId", "instructorId", "daysOfWeek", "startTime", "startDate", "weeks", "capacity"]),
+  session: recordStore<ClassSession>("ClassSession", "ClassSessions", ["ruleId", "classTypeId", "roomId", "instructorId", "startAt", "endAt", "capacity", "status"])
+};
+
+type StoreName = keyof typeof stores;
+type RecordOf<K extends StoreName> = Parameters<(typeof stores)[K]["create"]>[0];
+
+/** Loads every record of one table; cached by React Query. */
+export function useRecords<K extends StoreName>(name: K) {
+  return useQuery({
+    queryKey: ["records", name],
+    queryFn: () => stores[name].listAll() as Promise<(RecordOf<K> & WithId)[]>
+  });
+}
+
+/** Create / update / delete for one table; refreshes its list afterwards. */
+export function useRecordMutations<K extends StoreName>(name: K) {
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["records", name] });
+  const store = stores[name] as unknown as ReturnType<typeof recordStore<RecordOf<K>>>;
+  return {
+    create: useMutation({ mutationFn: (input: RecordOf<K>) => store.create(input), onSuccess: refresh }),
+    update: useMutation({ mutationFn: ({ itemId, input }: { itemId: string; input: Partial<RecordOf<K>> }) => store.update(itemId, input), onSuccess: refresh }),
+    remove: useMutation({ mutationFn: (itemId: string) => store.remove(itemId), onSuccess: refresh })
+  };
+}
+
+export function byId<T extends WithId>(rows: T[] | undefined): Map<string, T> {
+  return new Map((rows ?? []).map((row) => [row.itemId, row]));
+}

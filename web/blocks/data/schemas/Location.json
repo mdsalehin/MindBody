@@ -1,0 +1,7 @@
+{
+  "schemaName": "Location",
+  "collectionName": "Locations",
+  "schemaType": 1,
+  "description": "A studio branch (address).",
+  "fields": [ { "name": "name", "type": "String", "isArray": false }, { "name": "address", "type": "String", "isArray": false }, { "name": "isArchived", "type": "Boolean", "isArray": false } ]
+}
