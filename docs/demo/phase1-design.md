@@ -13,7 +13,23 @@ The demo is a working **English web app** on SELISE Blocks. It runs only in Bloc
 - **Messages:** go to the in-app notification bell (Blocks Notifier) and email (Blocks Mail).
 - **Cut:** SMS, OTP, bKash, offline mode, WhatsApp, the phone app, and member photos other than the profile photo.
 
-## 2. Studio isolation (task 1.5, to be proven in dev)
+## Decisions after the spike (2026-11-19)
+
+- **Multi-organization is postponed** (user's decision). For now:
+  - every table keeps `studioId`;
+  - the app filters by the signed-in staff member's studio;
+  - writes that matter go through Logic Functions that check the caller's studio.
+
+  Row-level policies are still used for role rules (e.g. Payment and AuditLog writable only by server functions). When multi-org is switched on later, add `OrganizationId == Auth.OrganizationId` policies. No table needs to change.
+- **Two languages** (user's decision): **English is the default, Bangla is the second language**, chosen with the switcher in the top bar.
+  - Blocks Localization already has `en-US` (default) and `bn-BD` for this tenant; `de-DE` also exists but is hidden in the app.
+  - All UI strings go through `t()`, in module `common`. Local English and Bangla dictionaries are the fallback; the Blocks dictionaries (`blocks/localization/common.en-US.json`, `common.bn-BD.json`) override them.
+- Spike clean-up done:
+  - `IsoTest` schema and both policies deleted;
+  - test users deactivated (the CLI cannot delete users);
+  - `rules.json` restored, data reloaded.
+
+## 2. Studio isolation (spike record)
 
 Every table gets a `studioId`. Two ways to enforce it are tested in dev before any table is created.
 
@@ -21,6 +37,33 @@ Every table gets a `studioId`. Two ways to enforce it are tested in dev before a
 |---|---|---|---|
 | A. Blocks Organizations | One organization per studio. Blocks stamps `OrganizationId` on every row. The user switches org with `auth.switchOrganization`. | Native to Blocks. Studio staff can never see another org. | `isMultiOrgEnabled` is **false** in this project. Turning it on is a project-level change that needs approval. Unknown whether Data Gateway filters by the active org automatically. |
 | B. `studioId` + row-level policy | Custom access (`accessLevel 3`) with an RLS policy matching `studioId` to the user's studio. Money tables are written only by Logic Functions. | No project-level switch. Explicit in `rules.json`. | The policy `ruleGroup` syntax is undocumented. Must prove it can compare a row field with a user attribute. |
+
+**Spike results so far (2026-11-19, dev, throwaway schema `IsoTest` and users `iso-a/iso-b.pulse@example.com`):**
+
+1. **With the default "User" access, any signed-in user reads every row.** User B saw user A's row, and every row had `OrganizationId = "default"`. Isolation must therefore be added.
+2. **Row-level policies work and can compare a row field with the signed-in user.** The policy `CreatedBy == Auth.UserId` made each user see only their own row.
+3. **Policy shape**, learned from API errors and confirmed by `data rules policy get`:
+   ```json
+   { "logicalOperator": 0,
+     "rules": [ { "leftSource": 1, "leftOperand": "<row field>", "operator": 0,
+                  "rightSource": 0, "rightOperand": "<Auth value>" } ],
+     "nestedGroups": [] }
+   ```
+   - `operator` 0 = equals.
+   - `leftSource` 1 = row field; `rightSource` 0 = Auth.
+   - Auth values: `UserId`, `Email`, `Roles`, `Permissions`, `OrganizationId`, `TenantId`.
+   - Using `rightSource` 2 with a literal value matched nothing.
+4. **Consequence:** a user has no custom attribute such as `studioId`. Studio isolation can compare a row with the user only through `OrganizationId` (option A), or through `Roles`/`Permissions` (a per-studio role; needs an "in/contains" operator, not yet found).
+
+**Recommendation:** option A.
+
+- One Blocks organization per studio.
+- Policy `OrganizationId == Auth.OrganizationId` on every table, for read, write, edit and delete.
+- `studioId` is kept as a readable copy.
+
+This needs `isMultiOrgEnabled` switched on in **dev**, which is a project-level IAM change that needs the user's explicit go-ahead. It is then tested with the same two users in two organizations.
+
+Users created with `--password` are **inactive** until `iam users activate`. Phase 2 must account for this: invited staff activate through the email link.
 
 **Fallback if neither can be proven:** keep `studioId`, filter in the app, and route every write through Logic Functions that check the caller's studio. This is acceptable for a demo but not for real software. If used, it will be stated in the demo notes.
 

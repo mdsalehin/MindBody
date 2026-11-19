@@ -11,18 +11,34 @@ import { byId, stores, useRecordMutations, useRecords } from "../studio/model";
 import type { ClassSession } from "../studio/model";
 import type { WithId } from "../../lib/blocks/records";
 import { MAX_WEEKS, planClasses, startOfWeek, toDateInput } from "./scheduling";
+import { useT } from "../../lib/i18n/LocalizationProvider";
+import type { TranslationKey } from "../../lib/i18n/dictionary";
+import { dateLocale } from "../../lib/i18n/format";
 
-const WEEKDAYS = [
-  { day: 1, label: "Mon" }, { day: 2, label: "Tue" }, { day: 3, label: "Wed" }, { day: 4, label: "Thu" },
-  { day: 5, label: "Fri" }, { day: 6, label: "Sat" }, { day: 0, label: "Sun" }
+const WEEKDAYS: { day: number; label: TranslationKey }[] = [
+  { day: 1, label: "schedule.day.mon" }, { day: 2, label: "schedule.day.tue" }, { day: 3, label: "schedule.day.wed" }, { day: 4, label: "schedule.day.thu" },
+  { day: 5, label: "schedule.day.fri" }, { day: 6, label: "schedule.day.sat" }, { day: 0, label: "schedule.day.sun" }
 ];
 
-const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
-const dayFormat = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" });
+const STATUS_LABEL: Record<ClassSession["status"], TranslationKey> = { Scheduled: "schedule.status.scheduled", Cancelled: "schedule.status.cancelled" };
+
+// Date and time formats follow the chosen language (Bangla keeps Latin digits).
+function useFormats() {
+  const { language } = useT();
+  return useMemo(() => {
+    const locale = dateLocale(language);
+    return {
+      timeFormat: new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }),
+      dayFormat: new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short" })
+    };
+  }, [language]);
+}
 
 type Session = ClassSession & WithId;
 
 export function SchedulePage() {
+  const { t } = useT();
+  const { dayFormat, timeFormat } = useFormats();
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<Session | null>(null);
@@ -48,14 +64,14 @@ export function SchedulePage() {
   return (
     <section className="wide">
       <PageHeader
-        title="Weekly schedule"
+        title={t("schedule.title")}
         subtitle={`${dayFormat.format(weekStart)} – ${dayFormat.format(weekEnd)}`}
         actions={
           <>
-            <button className="icon-button" aria-label="Previous week" onClick={() => move(-1)}><ChevronLeft size={18} /></button>
-            <button className="icon-button" onClick={() => setWeekStart(startOfWeek(new Date()))}>This week</button>
-            <button className="icon-button" aria-label="Next week" onClick={() => move(1)}><ChevronRight size={18} /></button>
-            <button className="primary-button" onClick={() => setAdding(true)}><Plus size={16} /> Add class</button>
+            <button className="icon-button" aria-label={t("schedule.prevWeek")} onClick={() => move(-1)}><ChevronLeft size={18} /></button>
+            <button className="icon-button" onClick={() => setWeekStart(startOfWeek(new Date()))}>{t("schedule.thisWeek")}</button>
+            <button className="icon-button" aria-label={t("schedule.nextWeek")} onClick={() => move(1)}><ChevronRight size={18} /></button>
+            <button className="primary-button" onClick={() => setAdding(true)}><Plus size={16} /> {t("schedule.addClass")}</button>
           </>
         }
       />
@@ -67,16 +83,16 @@ export function SchedulePage() {
             return (
               <div className="week-day" key={day.toISOString()}>
                 <h3>{dayFormat.format(day)}</h3>
-                {list.length === 0 ? <p className="muted week-empty">No classes</p> : null}
+                {list.length === 0 ? <p className="muted week-empty">{t("schedule.noClasses")}</p> : null}
                 {list.map((s) => {
                   const type = types.get(s.classTypeId);
                   const cancelled = s.status === "Cancelled";
                   return (
                     <button key={s.itemId} className={`session-card${cancelled ? " cancelled" : ""}`} style={{ borderLeftColor: type?.color ?? "#888" }} onClick={() => setOpen(s)}>
                       <span className="session-time">{timeFormat.format(new Date(s.startAt))}</span>
-                      <strong>{type?.name ?? "Class"}</strong>
+                      <strong>{type?.name ?? t("schedule.class")}</strong>
                       <small>{staff.get(s.instructorId)?.fullName ?? "—"} · {rooms.get(s.roomId)?.name ?? "—"}</small>
-                      {cancelled ? <small className="cancel-tag">Cancelled</small> : null}
+                      {cancelled ? <small className="cancel-tag">{t("schedule.status.cancelled")}</small> : null}
                     </button>
                   );
                 })}
@@ -92,6 +108,8 @@ export function SchedulePage() {
 }
 
 function AddClassDialog({ existing, defaultDate, onClose }: { existing: Session[]; defaultDate: string; onClose: () => void }) {
+  const { t } = useT();
+  const { dayFormat, timeFormat } = useFormats();
   const queryClient = useQueryClient();
   const types = (useRecords("classType").data ?? []).filter((t) => !t.isArchived);
   const rooms = (useRecords("room").data ?? []).filter((r) => !r.isArchived);
@@ -131,7 +149,7 @@ function AddClassDialog({ existing, defaultDate, onClose }: { existing: Session[
     setSaveError("");
     try {
       const ruleId = await stores.rule.create({ classTypeId, roomId, instructorId, daysOfWeek, startTime, startDate: new Date(startDate).toISOString(), weeks, capacity: spots });
-      if (!ruleId) throw new Error("Blocks did not return an id for the new schedule rule.");
+      if (!ruleId) throw new Error(t("schedule.error.noRuleId"));
       for (const occurrence of check.occurrences) {
         await stores.session.create({
           ruleId, classTypeId, roomId, instructorId, capacity: spots, status: "Scheduled",
@@ -150,50 +168,55 @@ function AddClassDialog({ existing, defaultDate, onClose }: { existing: Session[
 
   const missingSetup = types.length === 0 || rooms.length === 0 || teachers.length === 0;
   return (
-    <Modal title="Add a repeating class" onClose={onClose}>
+    <Modal title={t("schedule.add.title")} onClose={onClose}>
       {missingSetup ? (
-        <Alert tone="info">You need at least one class type, one room and one staff member who can teach. Set these up first under Studio setup, Staff and Class types.</Alert>
+        <Alert tone="info">{t("schedule.add.missingSetup")}</Alert>
       ) : null}
       <form className="form-grid" onSubmit={save}>
-        <SelectField label="Class type" required value={classTypeId} onChange={(e) => setClassTypeId(e.target.value)} placeholder="Choose…" options={types.map((t) => ({ value: t.itemId, label: `${t.name} (${t.durationMinutes} min)` }))} />
-        <SelectField label="Instructor" required value={instructorId} onChange={(e) => setInstructorId(e.target.value)} placeholder="Choose…" options={teachers.map((s) => ({ value: s.itemId, label: s.fullName }))} />
-        <SelectField label="Room" required value={roomId} onChange={(e) => setRoomId(e.target.value)} placeholder="Choose…" options={rooms.map((r) => ({ value: r.itemId, label: `${r.name} (max ${r.capacity})` }))} />
-        <FormField label="Spots" type="number" min={1} value={capacity === "" ? spots || "" : capacity} onChange={(e) => setCapacity(e.target.value === "" ? "" : Number(e.target.value))} />
+        <SelectField label={t("schedule.field.classType")} required value={classTypeId} onChange={(e) => setClassTypeId(e.target.value)} placeholder={t("ui.choose")} options={types.map((type) => ({ value: type.itemId, label: t("schedule.option.classType", { name: type.name, minutes: type.durationMinutes }) }))} />
+        <SelectField label={t("schedule.field.instructor")} required value={instructorId} onChange={(e) => setInstructorId(e.target.value)} placeholder={t("ui.choose")} options={teachers.map((s) => ({ value: s.itemId, label: s.fullName }))} />
+        <SelectField label={t("schedule.field.room")} required value={roomId} onChange={(e) => setRoomId(e.target.value)} placeholder={t("ui.choose")} options={rooms.map((r) => ({ value: r.itemId, label: t("schedule.option.room", { name: r.name, capacity: r.capacity }) }))} />
+        <FormField label={t("schedule.field.spots")} type="number" min={1} value={capacity === "" ? spots || "" : capacity} onChange={(e) => setCapacity(e.target.value === "" ? "" : Number(e.target.value))} />
         <fieldset className="day-picker full">
-          <legend>Days</legend>
+          <legend>{t("schedule.field.days")}</legend>
           {WEEKDAYS.map((w) => (
             <label key={w.day} className={daysOfWeek.includes(w.day) ? "on" : ""}>
               <input type="checkbox" checked={daysOfWeek.includes(w.day)} onChange={() => toggleDay(w.day)} />
-              {w.label}
+              {t(w.label)}
             </label>
           ))}
         </fieldset>
-        <FormField label="Start time" type="time" required value={startTime} onChange={(e) => setStartTime(e.target.value)} />
-        <FormField label="First date" type="date" required value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-        <FormField label={`Repeat for (weeks, max ${MAX_WEEKS})`} type="number" min={1} max={MAX_WEEKS} required value={weeks} onChange={(e) => setWeeks(Number(e.target.value))} />
+        <FormField label={t("schedule.field.startTime")} type="time" required value={startTime} onChange={(e) => setStartTime(e.target.value)} />
+        <FormField label={t("schedule.field.firstDate")} type="date" required value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+        <FormField label={t("schedule.field.weeks", { max: MAX_WEEKS })} type="number" min={1} max={MAX_WEEKS} required value={weeks} onChange={(e) => setWeeks(Number(e.target.value))} />
 
         <div className="full">
-          {check?.error ? <Alert tone="error">{check.error}</Alert> : null}
-          {overCapacity ? <Alert tone="error">{room?.name} holds at most {room?.capacity} people.</Alert> : null}
+          {/* planClasses reports English messages; show a translated one instead. */}
+          {check?.error ? <Alert tone="error">{weeks < 1 || weeks > MAX_WEEKS ? t("schedule.error.weeks", { max: MAX_WEEKS }) : t("schedule.error.rule")}</Alert> : null}
+          {overCapacity ? <Alert tone="error">{t("schedule.error.overCapacity", { room: room?.name ?? "", capacity: room?.capacity ?? 0 })}</Alert> : null}
           {check && check.clashes.length > 0 ? (
             <Alert tone="error">
-              <strong>Time clash — not saved.</strong>
+              <strong>{t("schedule.clash.title")}</strong>
               <ul className="clash-list">
                 {check.clashes.slice(0, 5).map((c, i) => (
-                  <li key={i}>{dayFormat.format(c.when)} {timeFormat.format(c.when)}: {c.reason === "room" ? "this room is already in use" : "this instructor is already teaching"}</li>
+                  <li key={i}>{dayFormat.format(c.when)} {timeFormat.format(c.when)}: {c.reason === "room" ? t("schedule.clash.room") : t("schedule.clash.instructor")}</li>
                 ))}
               </ul>
-              {check.clashes.length > 5 ? <span>…and {check.clashes.length - 5} more.</span> : null}
+              {check.clashes.length > 5 ? <span>{t("schedule.clash.more", { count: check.clashes.length - 5 })}</span> : null}
             </Alert>
           ) : null}
           {check && !check.error && check.clashes.length === 0 && check.occurrences.length > 0 ? (
-            <Alert tone="info">This creates {check.occurrences.length} classes, from {dayFormat.format(check.occurrences.at(0)!.startAt)} to {dayFormat.format(check.occurrences.at(-1)!.startAt)}. No clashes.</Alert>
+            <Alert tone="info">{t(check.occurrences.length === 1 ? "schedule.preview.one" : "schedule.preview.many", {
+              count: check.occurrences.length,
+              from: dayFormat.format(check.occurrences.at(0)!.startAt),
+              to: dayFormat.format(check.occurrences.at(-1)!.startAt)
+            })}</Alert>
           ) : null}
-          {saveError ? <Alert tone="error">Saving stopped part-way: {saveError}. The calendar shows what was saved.</Alert> : null}
+          {saveError ? <Alert tone="error">{t("schedule.error.saveStopped", { error: saveError })}</Alert> : null}
         </div>
         <div className="form-actions">
-          <button type="button" className="icon-button" onClick={onClose}>Cancel</button>
-          <button className="primary-button" disabled={!canSave}><CalendarDays size={16} /> {saving ? "Saving…" : "Save classes"}</button>
+          <button type="button" className="icon-button" onClick={onClose}>{t("ui.cancel")}</button>
+          <button className="primary-button" disabled={!canSave}><CalendarDays size={16} /> {saving ? t("ui.saving") : t("schedule.saveClasses")}</button>
         </div>
       </form>
     </Modal>
@@ -201,6 +224,8 @@ function AddClassDialog({ existing, defaultDate, onClose }: { existing: Session[
 }
 
 function SessionDialog({ session, onClose }: { session: Session; onClose: () => void }) {
+  const { t } = useT();
+  const { dayFormat, timeFormat } = useFormats();
   const { update } = useRecordMutations("session");
   const type = byId(useRecords("classType").data).get(session.classTypeId);
   const room = byId(useRecords("room").data).get(session.roomId);
@@ -213,21 +238,21 @@ function SessionDialog({ session, onClose }: { session: Session; onClose: () => 
   }
 
   return (
-    <Modal title={type?.name ?? "Class"} onClose={onClose}>
+    <Modal title={type?.name ?? t("schedule.class")} onClose={onClose}>
       <dl className="detail-list">
-        <dt>When</dt><dd>{dayFormat.format(new Date(session.startAt))}, {timeFormat.format(new Date(session.startAt))}–{timeFormat.format(new Date(session.endAt))}</dd>
-        <dt>Instructor</dt><dd>{teacher?.fullName ?? "—"}</dd>
-        <dt>Room</dt><dd>{room?.name ?? "—"}</dd>
-        <dt>Spots</dt><dd>{session.capacity}</dd>
-        <dt>Status</dt><dd><span className={`pill ${cancelled ? "pill-warn" : "pill-good"}`}>{session.status}</span></dd>
+        <dt>{t("schedule.detail.when")}</dt><dd>{dayFormat.format(new Date(session.startAt))}, {timeFormat.format(new Date(session.startAt))}–{timeFormat.format(new Date(session.endAt))}</dd>
+        <dt>{t("schedule.field.instructor")}</dt><dd>{teacher?.fullName ?? "—"}</dd>
+        <dt>{t("schedule.field.room")}</dt><dd>{room?.name ?? "—"}</dd>
+        <dt>{t("schedule.field.spots")}</dt><dd>{session.capacity}</dd>
+        <dt>{t("schedule.detail.status")}</dt><dd><span className={`pill ${cancelled ? "pill-warn" : "pill-good"}`}>{t(STATUS_LABEL[session.status])}</span></dd>
       </dl>
-      <p>Only this one class changes. The rest of the repeating schedule stays as it is.</p>
+      <p>{t("schedule.detail.onlyThis")}</p>
       {update.error ? <Alert tone="error">{String((update.error as Error).message)}</Alert> : null}
       <div className="modal-actions">
-        <button className="icon-button" onClick={onClose}>Close</button>
+        <button className="icon-button" onClick={onClose}>{t("ui.close")}</button>
         {cancelled
-          ? <button className="primary-button" disabled={update.isPending} onClick={() => setStatus("Scheduled")}>Restore class</button>
-          : <button className="primary-button danger" disabled={update.isPending} onClick={() => setStatus("Cancelled")}>Cancel this class</button>}
+          ? <button className="primary-button" disabled={update.isPending} onClick={() => setStatus("Scheduled")}>{t("schedule.restore")}</button>
+          : <button className="primary-button danger" disabled={update.isPending} onClick={() => setStatus("Cancelled")}>{t("schedule.cancelClass")}</button>}
       </div>
     </Modal>
   );

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sell pass</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Hind+Siliguri:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0c785f}a:hover{color:#095c49}
+</style>
+</helmet>
+<div style="min-height: 860px; width: 100%; box-sizing: border-box; background: #f6f7f9; color: #18181b; font-family: Inter, 'Hind Siliguri', system-ui, sans-serif; display: flex; flex-wrap: wrap;">
+  <nav aria-label="Main" style="flex: 1 1 220px; max-width: 240px; min-width: 200px; background: #ffffff; border-right: 1px solid #e3e7ec; box-sizing: border-box; padding: 20px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 14px;">
+    <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; padding: 4px 10px 18px;"><span style="width: 26px; height: 26px; border-radius: 7px; background: #0c785f; display: grid; place-items: center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"></path></svg></span>Pulse Studio</div>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3f4651;">Today</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3f4651;">Check-in</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; background: #e3f3ee; color: #0a5c49; font-weight: 600;">Sell pass</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3f4651;">Members</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3f4651;">Cash</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3f4651;">Schedule</a>
+    <span style="margin-top: auto; font-size: 12px; color: #6b7480; padding: 12px;">Signed in as Sakib · Front desk</span>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px; display: flex; flex-direction: column; gap: 18px;">
+    <div style="display: flex; flex-direction: column; gap: 4px;">
+      <h1 style="margin: 0; font-size: 28px; font-weight: 700;">Sell a pass</h1>
+      <span style="font-size: 14px; color: #5b6472;">Step 2 of 3 · choose the pass and the amount</span>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start;">
+      <div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px;">
+        <div style="background: #ffffff; border: 1px solid #e3e7ec; border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 12px;"><span style="width: 44px; height: 44px; border-radius: 50%; background: #c0c9d1; display: grid; place-items: center; font-weight: 600;">RU</span><div style="display: flex; flex-direction: column;"><b style="font-size: 16px;">Rahim Uddin</b><span style="font-size: 13px; color: #5b6472;">M-0042 · …567 · rahim@example.com</span></div></div>
+          <a href="#" style="font-size: 14px; font-weight: 600;">Change member</a>
+        </div>
+
+        <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
+          <legend style="font-size: 16px; font-weight: 600; margin-bottom: 10px;">Pass</legend>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;">
+            <label style="border: 2px solid #0c785f; background: #e3f3ee; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 4px;"><span style="display: flex; justify-content: space-between; gap: 8px;"><b>Monthly Gym</b><input type="radio" name="pass" checked style="accent-color: #0c785f; width: 18px; height: 18px;"></span><span style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums;">৳ 1,500</span><span style="font-size: 12px; color: #3f4651;">30 days · gym any time</span></label>
+            <label style="border: 1px solid #e3e7ec; background: #ffffff; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 4px;"><span style="display: flex; justify-content: space-between; gap: 8px;"><b>12-visit pack</b><input type="radio" name="pass" style="width: 18px; height: 18px;"></span><span style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums;">৳ 2,400</span><span style="font-size: 12px; color: #5b6472;">12 visits · 60 days</span></label>
+            <label style="border: 1px dashed #cfd6de; background: #f6f7f9; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 4px; color: #6b7480;"><span style="display: flex; justify-content: space-between; gap: 8px;"><b>Intro week</b><input type="radio" name="pass" disabled style="width: 18px; height: 18px;"></span><span style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums;">৳ 500</span><span style="font-size: 12px;">New members only. Rahim used it in 2025.</span></label>
+          </div>
+        </fieldset>
+
+        <div style="background: #ffffff; border: 1px solid #e3e7ec; border-radius: 12px; padding: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;">
+          <div style="display: flex; flex-direction: column; gap: 6px;"><label for="s-start" style="font-size: 13px; font-weight: 500; color: #3f4651;">Starts</label><input id="s-start" value="23 Nov 2026" style="height: 44px; border-radius: 8px; border: 1px solid #cfd6de; padding: 0 12px; font: inherit; font-size: 15px;"><span style="font-size: 12px; color: #5b6472;">Day after the current pass ends · ends 22 Dec 2026</span></div>
+          <div style="display: flex; flex-direction: column; gap: 6px;"><label for="s-paid" style="font-size: 13px; font-weight: 500; color: #3f4651;">Cash received (৳)</label><input id="s-paid" value="1,500" style="height: 44px; border-radius: 8px; border: 1px solid #cfd6de; padding: 0 12px; font: inherit; font-size: 15px; font-variant-numeric: tabular-nums;"><span style="font-size: 12px; color: #5b6472;">Less than the price? The rest becomes a due with a promised date.</span></div>
+        </div>
+      </div>
+
+      <aside style="flex: 1 1 300px; min-width: 0; background: #ffffff; border: 1px solid #e3e7ec; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px;">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600;">Summary</h2>
+        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-variant-numeric: tabular-nums;">
+          <div style="display: flex; justify-content: space-between;"><span>Monthly Gym</span><span>৳ 1,500</span></div>
+          <div style="display: flex; justify-content: space-between; color: #5b6472;"><span>Admission fee</span><span>paid in 2025</span></div>
+          <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 16px; border-top: 1px solid #e3e7ec; padding-top: 8px;"><span>Total</span><span>৳ 1,500</span></div>
+          <div style="display: flex; justify-content: space-between;"><span>Cash now</span><span>৳ 1,500</span></div>
+          <div style="display: flex; justify-content: space-between; color: #17703f; font-weight: 600;"><span>Due after this</span><span>৳ 0</span></div>
+        </div>
+        <div style="background: #fdf3dc; color: #4a2c05; border-radius: 10px; padding: 14px; font-size: 15px; line-height: 1.5;"><b>Check before saving:</b> ৳1,500 cash from <b>Rahim Uddin (…567)</b> for Monthly Gym, 23 Nov to 22 Dec 2026. Correct?</div>
+        <button style="height: 50px; border-radius: 10px; border: 0; background: #0c785f; color: #ffffff; font: inherit; font-size: 16px; font-weight: 600;">Yes, take ৳1,500 cash</button>
+        <button style="height: 44px; border-radius: 10px; border: 1px solid #cfd6de; background: #ffffff; color: #18181b; font: inherit; font-size: 14px;">Go back</button>
+        <span style="font-size: 12px; color: #5b6472;">Receipt R-2026-0153 goes to rahim@example.com and to the bell. The payment can be voided later by the owner, never deleted.</span>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

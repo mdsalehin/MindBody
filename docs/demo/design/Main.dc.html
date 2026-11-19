@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pulse Studio UI rules</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Hind+Siliguri:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0c785f}a:hover{color:#095c49}
+</style>
+</helmet>
+<div style="width: 1280px; height: 940px; box-sizing: border-box; padding: 48px 56px; background: #ffffff; color: #18181b; font-family: Inter, 'Hind Siliguri', system-ui, sans-serif; display: flex; flex-direction: column; gap: 28px;">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;">
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: #0c785f;">PULSE STUDIO · UI RULES</span>
+      <h1 style="margin: 0; font-size: 30px; font-weight: 700;">One look for every screen</h1>
+    </div>
+    <span style="font-size: 14px; color: #5b6472;">English default · বাংলা second language · same layout in both</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px;">
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600;">Colour</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;">
+        <div style="border-radius: 10px; padding: 12px; background: #0c785f; color: #ffffff; display: flex; flex-direction: column; gap: 2px;"><b style="font-size: 14px;">Teal</b><span style="font-size: 12px;">Primary action, active menu</span></div>
+        <div style="border-radius: 10px; padding: 12px; background: #e3f3ee; color: #0a5c49; display: flex; flex-direction: column; gap: 2px;"><b style="font-size: 14px;">Teal soft</b><span style="font-size: 12px;">Selected row, highlights</span></div>
+        <div style="border-radius: 10px; padding: 12px; background: #18181b; color: #ffffff; display: flex; flex-direction: column; gap: 2px;"><b style="font-size: 14px;">Ink</b><span style="font-size: 12px;">Text, headings</span></div>
+        <div style="border-radius: 10px; padding: 12px; background: #f6f7f9; color: #18181b; border: 1px solid #e3e7ec; display: flex; flex-direction: column; gap: 2px;"><b style="font-size: 14px;">Surface</b><span style="font-size: 12px; color: #5b6472;">Page ground</span></div>
+        <div style="border-radius: 10px; padding: 12px; background: #fdecea; color: #a1231a; display: flex; flex-direction: column; gap: 2px;"><b style="font-size: 14px;">Red</b><span style="font-size: 12px;">Only for problems: expired, void</span></div>
+        <div style="border-radius: 10px; padding: 12px; background: #fdf3dc; color: #8a4b08; display: flex; flex-direction: column; gap: 2px;"><b style="font-size: 14px;">Amber</b><span style="font-size: 12px;">Soon: expiring, grace, due</span></div>
+        <div style="border-radius: 10px; padding: 12px; background: #e2f4e8; color: #17703f; display: flex; flex-direction: column; gap: 2px;"><b style="font-size: 14px;">Green</b><span style="font-size: 12px;">OK: active, paid, checked in</span></div>
+        <div style="border-radius: 10px; padding: 12px; background: #ffffff; color: #5b6472; border: 1px solid #e3e7ec; display: flex; flex-direction: column; gap: 2px;"><b style="font-size: 14px; color: #18181b;">Line</b><span style="font-size: 12px;">Borders, dividers</span></div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600;">Type</h2>
+      <div style="display: flex; flex-direction: column; gap: 10px; border: 1px solid #e3e7ec; border-radius: 12px; padding: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px;"><span style="font-size: 28px; font-weight: 700;">Today</span><span style="font-size: 12px; color: #5b6472;">Page title 28 / 700</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px;"><span style="font-size: 20px; font-weight: 600;">Expiring this week</span><span style="font-size: 12px; color: #5b6472;">Section 20 / 600</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px;"><span style="font-size: 15px;">Rahim Uddin · Monthly Gym</span><span style="font-size: 12px; color: #5b6472;">Body 15 / 400</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px;"><span style="font-size: 13px; font-weight: 500; color: #5b6472;">Phone</span><span style="font-size: 12px; color: #5b6472;">Label 13 / 500</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px;"><span style="font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums;">৳ 18,500</span><span style="font-size: 12px; color: #5b6472;">Money: tabular, right-aligned</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px;"><span style="font-family: 'Hind Siliguri', Inter, sans-serif; font-size: 15px;">আজকের নগদ · মেম্বার খুঁজুন</span><span style="font-size: 12px; color: #5b6472;">Bangla: Hind Siliguri</span></div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600;">Controls</h2>
+      <div style="display: flex; flex-direction: column; gap: 12px; border: 1px solid #e3e7ec; border-radius: 12px; padding: 16px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button style="height: 44px; padding: 0 18px; border-radius: 8px; border: 0; background: #0c785f; color: #ffffff; font: inherit; font-weight: 600; font-size: 14px;">Take cash</button>
+          <button style="height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #cfd6de; background: #ffffff; color: #18181b; font: inherit; font-weight: 500; font-size: 14px;">Cancel</button>
+          <button style="height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #f1b8b2; background: #ffffff; color: #a1231a; font: inherit; font-weight: 600; font-size: 14px;">Void payment</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="d-phone" style="font-size: 13px; font-weight: 500; color: #5b6472;">Find member</label>
+          <input id="d-phone" value="" placeholder="Name or last 4 digits, e.g. 4567" style="height: 44px; border-radius: 8px; border: 1px solid #cfd6de; padding: 0 12px; font: inherit; font-size: 15px; color: #18181b;">
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+          <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #e2f4e8; color: #17703f;">Active</span>
+          <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #fdf3dc; color: #8a4b08;">Expires in 3 days</span>
+          <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #fdf3dc; color: #8a4b08;">Grace · day 2 of 3</span>
+          <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #fdecea; color: #a1231a;">Expired</span>
+          <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #f1f3f6; color: #5b6472;">Voided</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px;">
+    <h2 style="margin: 0; font-size: 16px; font-weight: 600;">Ten rules</h2>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; font-size: 14px; line-height: 1.5;">
+      <div style="display: flex; gap: 10px;"><b style="color: #0c785f; min-width: 20px;">1</b><span>One teal button per screen: the thing most people come to do.</span></div>
+      <div style="display: flex; gap: 10px;"><b style="color: #0c785f; min-width: 20px;">2</b><span>Before money moves, say it in a sentence: “৳1,500 cash from Rahim (…567). Correct?”</span></div>
+      <div style="display: flex; gap: 10px;"><b style="color: #0c785f; min-width: 20px;">3</b><span>Money is never deleted. It is voided with a reason and stays in the list, greyed.</span></div>
+      <div style="display: flex; gap: 10px;"><b style="color: #0c785f; min-width: 20px;">4</b><span>Red means a problem the desk must act on now. Amber means soon. Never use red for decoration.</span></div>
+      <div style="display: flex; gap: 10px;"><b style="color: #0c785f; min-width: 20px;">5</b><span>Search is the front door: name or last 4 phone digits, results while typing.</span></div>
+      <div style="display: flex; gap: 10px;"><b style="color: #0c785f; min-width: 20px;">6</b><span>Every text goes through translation. Bangla text may be 30% longer, so labels wrap, never clip.</span></div>
+      <div style="display: flex; gap: 10px;"><b style="color: #0c785f; min-width: 20px;">7</b><span>Numbers: ৳ with comma groups, tabular, right-aligned. Dates: 19 Nov 2026. Time: Asia/Dhaka.</span></div>
+      <div style="display: flex; gap: 10px;"><b style="color: #0c785f; min-width: 20px;">8</b><span>Instructors see a member’s name and phone as …567 only.</span></div>
+      <div style="display: flex; gap: 10px;"><b style="color: #0c785f; min-width: 20px;">9</b><span>Buttons and rows are at least 44 px tall. The counter is often a touchscreen.</span></div>
+      <div style="display: flex; gap: 10px;"><b style="color: #0c785f; min-width: 20px;">10</b><span>The menu shows only what your role can do. Nothing greyed out, nothing that ends in “not allowed”.</span></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":940}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

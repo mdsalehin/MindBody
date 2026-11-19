@@ -7,15 +7,15 @@ import {
   DropdownMenuTrigger
 } from "../../shared/ui/dropdown-menu";
 
-// Hidden until the tenant actually has more than one language configured --
-// a switcher with a single option is dead chrome.
+// Offers English and বাংলা only (the provider filters out other tenant
+// languages such as German).
 export function LanguageSwitcher() {
-  const { language, languages, setLanguage } = useT();
+  const { language, languages, setLanguage, t } = useT();
   if (languages.length < 2) return null;
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="icon-button" aria-label="Change language">
+      <DropdownMenuTrigger className="icon-button" aria-label={t("layout.changeLanguage")}>
         <Languages size={18} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[160px]">

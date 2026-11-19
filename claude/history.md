@@ -1,5 +1,33 @@
 # Mindbody — history (newest first)
 
+## 2026-11-19 — Two languages, multi-org postponed, UI design (tasks 1.5, 1.6, 1.10)
+- **Multi-organization postponed** (user's decision). Spike clean-up:
+  - `IsoTest` schema and its 2 policies deleted;
+  - test users deactivated (the CLI can't delete users);
+  - `rules.json` restored, data reloaded. dev is back to 7 schemas.
+- **Two languages, English default + Bangla** (user's decision). 239 UI keys:
+  - New files:
+    - `src/lib/i18n/dictionary.bn.ts`: full record, so a missing key fails `tsc`.
+    - `format.ts`: `{name}` placeholders, plus the date locale (`bn-BD-u-nu-latn`).
+    - `dictionary.test.ts`.
+  - Provider:
+    - lookup order cloud → local bn → en → fallback;
+    - the switcher shows only English/বাংলা, using the tenant codes en-US/bn-BD (de-DE exists in the tenant but is hidden);
+    - sets `<html lang>`.
+  - Shared keys renamed `common.*` → `ui.*`, because the validator rejects a module prefix inside the `common` module.
+  - Blocks files `blocks/localization/common.en-US.json` and `common.bn-BD.json` validate (239 keys each). The stale `common.en.json` was deleted.
+  - **Pushed after ok:** module `common` created; en-US 239 keys, bn-BD 239 keys. A pull confirms both match the local files exactly (no old seed keys in the cloud).
+  - Lint, 12/12 tests and build pass (checked myself after a helper agent did the extraction).
+- **1.6 UI design draft:** https://claude.ai/artifact/QyojxQdSv7GAkx7VyzfsFH (Design canvas). Copies of the boards are in `docs/demo/design/`.
+  - Boards:
+    - UI rules (colour, type, controls, 10 rules);
+    - Login (English/বাংলা toggle, own page with email + password + forgot);
+    - Owner Today;
+    - Members search;
+    - Front desk Sell pass (confirm sentence);
+    - Front desk Check-in (red expired card).
+  - The user approved adding the login design. Login gets built in phase 2 using the SDK `auth.login` (the spike proved password login works).
+
 ## 2026-11-19 — Demo phase 1 started: dev check, English, design draft
 - **1.8 dev check:** done.
   - Blocks reachable with 7 schemas. `blocks doctor` is only "not ok" because the cached access token expired; the refresh token is valid.
@@ -15,7 +43,19 @@
   - `isMultiOrgEnabled` is false; `iam organizations list` returns `multi_org_disabled`.
   - Data policies have `ruleGroup`/`priority`/`isAllowPolicy`, but the `ruleGroup` syntax is undocumented in the skill.
   - Isolation will be proven with a throwaway schema in dev, after approval.
-- Not committed yet.
+- Committed as `c319f56` and pushed to GitHub after the user's "ok all ok", which approved the design, the spike and the commit.
+- **1.5 isolation spike (dev), in progress:**
+  - Throwaway schema `IsoTest` created via `data sync`.
+  - Test users `iso-a.pulse@example.com` (6e4f688f…) and `iso-b.pulse@example.com` (306be895…) created with a password; they had to be activated with `iam users activate`. The password is in the scratchpad only.
+  - Default User access: every user reads all rows; OrganizationId is "default".
+  - RLS policy `CreatedBy == Auth.UserId` worked: each user sees only their own row.
+  - Policy rule shape: leftSource/leftOperand/operator/rightSource/rightOperand. Auth values: UserId, Email, Roles, Permissions, OrganizationId, TenantId. Details in `docs/demo/phase1-design.md` §2.
+  - Recommendation: one organization per studio, with policy `OrganizationId == Auth.OrganizationId`. Needs `isMultiOrgEnabled` on in dev; waiting for explicit approval.
+  - Original `web/blocks/data/rules.json` saved in the scratchpad.
+  - **Clean-up still owed:**
+    - `IsoTest` schema, its policies and `IsoTest.json`;
+    - the 2 test users;
+    - restore `rules.json`.
 
 ## 2026-11-19 — Code on GitHub (task 1.7 done)
 - Repo: https://github.com/mdsalehin/MindBody (public when pushed; the user was advised to make it private because docs/ holds the PRD and pricing).

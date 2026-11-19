@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pulse Studio sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Hind+Siliguri:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0c785f}a:hover{color:#095c49}
+</style>
+</helmet>
+<div style="min-height: 820px; width: 100%; box-sizing: border-box; background: #f6f7f9; color: #18181b; font-family: Inter, 'Hind Siliguri', system-ui, sans-serif; display: flex; flex-wrap: wrap;">
+  <div style="flex: 1 1 420px; min-width: 0; background: #0c785f; color: #ffffff; box-sizing: border-box; padding: 56px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px;">
+    <div style="display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700;">
+      <span style="width: 34px; height: 34px; border-radius: 9px; background: #ffffff; display: grid; place-items: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0c785f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"></path></svg></span>
+      Pulse Studio
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 16px; max-width: 440px;">
+      <h1 style="margin: 0; font-size: 34px; line-height: 1.2; font-weight: 700;">{{c.pitch}}</h1>
+      <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #d4ede6;">{{c.pitchSub}}</p>
+    </div>
+    <span style="font-size: 13px; color: #b9e0d5;">{{c.footer}}</span>
+  </div>
+
+  <div style="flex: 1 1 480px; min-width: 0; box-sizing: border-box; padding: 40px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;">
+    <div style="align-self: flex-end; display: flex; gap: 4px; padding: 4px; background: #ffffff; border: 1px solid #e3e7ec; border-radius: 999px;" role="group" aria-label="Language">
+      <button onClick="{{toEn}}" style="{{enStyle}}">English</button>
+      <button onClick="{{toBn}}" style="{{bnStyle}}">বাংলা</button>
+    </div>
+    <form style="width: 100%; max-width: 400px; background: #ffffff; border: 1px solid #e3e7ec; border-radius: 16px; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 18px;">
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <h2 style="margin: 0; font-size: 24px; font-weight: 700;">{{c.title}}</h2>
+        <p style="margin: 0; font-size: 14px; color: #5b6472;">{{c.subtitle}}</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <label for="l-email" style="font-size: 13px; font-weight: 500; color: #3f4651;">{{c.email}}</label>
+        <input id="l-email" type="email" value="sakib@flowfitness.com" style="height: 46px; border-radius: 8px; border: 1px solid #cfd6de; padding: 0 12px; font: inherit; font-size: 15px; color: #18181b;">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px;">
+          <label for="l-pass" style="font-size: 13px; font-weight: 500; color: #3f4651;">{{c.password}}</label>
+          <a href="#forgot" style="font-size: 13px; font-weight: 500;">{{c.forgot}}</a>
+        </div>
+        <input id="l-pass" type="password" value="password123" style="height: 46px; border-radius: 8px; border: 1px solid #cfd6de; padding: 0 12px; font: inherit; font-size: 15px; color: #18181b;">
+      </div>
+      <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #3f4651;"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #0c785f;">{{c.remember}}</label>
+      <button type="button" style="height: 48px; border-radius: 8px; border: 0; background: #0c785f; color: #ffffff; font: inherit; font-size: 15px; font-weight: 600;">{{c.signIn}}</button>
+      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5b6472; background: #f6f7f9; border-radius: 8px; padding: 10px 12px;">{{c.invite}}</p>
+    </form>
+    <span style="font-size: 12px; color: #6b7480;">{{c.secure}}</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"language":{"editor":"enum","options":["en","bn"],"default":"en"},"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+renderVals() {
+const lang = (this.state && this.state.lang) || this.props.language || 'en';
+const copy = {
+en: {
+pitch: 'Run your gym from one screen.',
+pitchSub: 'Members, passes, cash and check-ins in one place. Every taka is recorded and nothing can be deleted.',
+footer: 'Demo · SELISE Blocks',
+title: 'Sign in',
+subtitle: 'Use the email your studio invited you with.',
+email: 'Email',
+password: 'Password',
+forgot: 'Forgot password?',
+remember: 'Keep me signed in on this computer',
+signIn: 'Sign in',
+invite: 'New staff? Open the invite email from your studio owner and set your password first.',
+secure: 'Your password goes straight to Blocks. Pulse Studio never stores it.'
+},
+bn: {
+pitch: 'এক পর্দা থেকে পুরো জিম চালান।',
+pitchSub: 'মেম্বার, পাস, নগদ টাকা আর চেক-ইন এক জায়গায়। প্রতিটা টাকার হিসাব থাকে, কিছুই মোছা যায় না।',
+footer: 'Demo · SELISE Blocks',
+title: 'লগইন করুন',
+subtitle: 'স্টুডিও যে email-এ invite পাঠিয়েছে, সেটা দিন।',
+email: 'Email',
+password: 'Password',
+forgot: 'Password ভুলে গেছেন?',
+remember: 'এই কম্পিউটারে লগইন রেখে দিন',
+signIn: 'লগইন',
+invite: 'নতুন স্টাফ? আগে মালিকের পাঠানো invite email খুলে নিজের password ঠিক করুন।',
+secure: 'আপনার password সরাসরি Blocks-এ যায়। Pulse Studio এটা রাখে না।'
+}
+};
+const on = 'height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: #18181b; color: #ffffff; font: inherit; font-size: 13px; font-weight: 600;';
+const off = 'height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: transparent; color: #3f4651; font: inherit; font-size: 13px; font-weight: 500;';
+return {
+c: copy[lang] || copy.en,
+enStyle: lang === 'en' ? on : off,
+bnStyle: lang === 'bn' ? on : off,
+toEn: () => this.setState({ lang: 'en' }),
+toBn: () => this.setState({ lang: 'bn' })
+};
+}
+}
+</script>
+</body>
+</html>

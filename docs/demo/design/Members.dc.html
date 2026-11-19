@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Members</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Hind+Siliguri:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0c785f}a:hover{color:#095c49}
+</style>
+</helmet>
+<div style="min-height: 860px; width: 100%; box-sizing: border-box; background: #f6f7f9; color: #18181b; font-family: Inter, 'Hind Siliguri', system-ui, sans-serif; display: flex; flex-wrap: wrap;">
+  <nav aria-label="Main" style="flex: 1 1 220px; max-width: 240px; min-width: 200px; background: #ffffff; border-right: 1px solid #e3e7ec; box-sizing: border-box; padding: 20px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 14px;">
+    <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; padding: 4px 10px 18px;"><span style="width: 26px; height: 26px; border-radius: 7px; background: #0c785f; display: grid; place-items: center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"></path></svg></span>Pulse Studio</div>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3f4651;">Today</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3f4651;">Check-in</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3f4651;">Sell pass</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; background: #e3f3ee; color: #0a5c49; font-weight: 600;">Members</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3f4651;">Payments</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3f4651;">Cash</a>
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #6b7480; padding: 14px 12px 4px;">STUDIO</span>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3f4651;">Schedule</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3f4651;">Passes</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3f4651;">Staff</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3f4651;">Studio setup</a>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px; display: flex; flex-direction: column; gap: 18px;">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <h1 style="margin: 0; font-size: 28px; font-weight: 700;">Members</h1>
+        <span style="font-size: 14px; color: #5b6472;">212 members · 168 with an active pass</span>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #cfd6de; background: #ffffff; color: #18181b; font: inherit; font-size: 14px; font-weight: 500;">Import from Excel</button>
+        <button style="height: 44px; padding: 0 18px; border-radius: 8px; border: 0; background: #0c785f; color: #ffffff; font: inherit; font-size: 14px; font-weight: 600;">Add member</button>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;">
+      <div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 6px;">
+        <label for="m-search" style="font-size: 13px; font-weight: 500; color: #3f4651;">Search</label>
+        <input id="m-search" value="4567" style="height: 48px; border-radius: 10px; border: 2px solid #0c785f; padding: 0 14px; font: inherit; font-size: 16px; color: #18181b;">
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <span style="height: 36px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; background: #18181b; color: #ffffff; font-size: 13px; font-weight: 600;">All</span>
+        <span style="height: 36px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; background: #ffffff; border: 1px solid #e3e7ec; font-size: 13px;">Expiring 7 days</span>
+        <span style="height: 36px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; background: #ffffff; border: 1px solid #e3e7ec; font-size: 13px;">Expired</span>
+        <span style="height: 36px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; background: #ffffff; border: 1px solid #e3e7ec; font-size: 13px;">Has dues</span>
+      </div>
+    </div>
+
+    <div style="background: #ffffff; border: 1px solid #e3e7ec; border-radius: 12px; overflow-x: auto;">
+      <table style="width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px;">
+        <thead>
+          <tr style="text-align: left; color: #5b6472; font-size: 12px; letter-spacing: 0.04em;">
+            <th style="padding: 12px 16px; font-weight: 600; border-bottom: 1px solid #e3e7ec;">MEMBER</th>
+            <th style="padding: 12px 16px; font-weight: 600; border-bottom: 1px solid #e3e7ec;">PHONE</th>
+            <th style="padding: 12px 16px; font-weight: 600; border-bottom: 1px solid #e3e7ec;">PASS</th>
+            <th style="padding: 12px 16px; font-weight: 600; border-bottom: 1px solid #e3e7ec;">ENDS</th>
+            <th style="padding: 12px 16px; font-weight: 600; border-bottom: 1px solid #e3e7ec; text-align: right;">DUE</th>
+            <th style="padding: 12px 16px; font-weight: 600; border-bottom: 1px solid #e3e7ec;">STATUS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background: #e3f3ee;">
+            <td style="padding: 12px 16px; border-bottom: 1px solid #eef1f4;"><div style="display: flex; align-items: center; gap: 10px;"><span style="width: 36px; height: 36px; border-radius: 50%; background: #c0c9d1; display: grid; place-items: center; font-size: 13px; font-weight: 600;">RU</span><div style="display: flex; flex-direction: column;"><b>Rahim Uddin</b><span style="font-size: 12px; color: #5b6472;">M-0042</span></div></div></td>
+            <td style="padding: 12px 16px; border-bottom: 1px solid #eef1f4; font-variant-numeric: tabular-nums;">+880 1712-34<b>4567</b></td>
+            <td style="padding: 12px 16px; border-bottom: 1px solid #eef1f4;">Monthly Gym</td>
+            <td style="padding: 12px 16px; border-bottom: 1px solid #eef1f4;">22 Nov 2026</td>
+            <td style="padding: 12px 16px; border-bottom: 1px solid #eef1f4; text-align: right; font-variant-numeric: tabular-nums;">—</td>
+            <td style="padding: 12px 16px; border-bottom: 1px solid #eef1f4;"><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #fdf3dc; color: #8a4b08;">Expires in 3 days</span></td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 16px; border-bottom: 1px solid #eef1f4;"><div style="display: flex; align-items: center; gap: 10px;"><span style="width: 36px; height: 36px; border-radius: 50%; background: #c0c9d1; display: grid; place-items: center; font-size: 13px; font-weight: 600;">FB</span><div style="display: flex; flex-direction: column;"><b>Farhana Begum</b><span style="font-size: 12px; color: #5b6472;">M-0108</span></div></div></td>
+            <td style="padding: 12px 16px; border-bottom: 1px solid #eef1f4; font-variant-numeric: tabular-nums;">+880 1819-90<b>4567</b></td>
+            <td style="padding: 12px 16px; border-bottom: 1px solid #eef1f4;">12-visit pack</td>
+            <td style="padding: 12px 16px; border-bottom: 1px solid #eef1f4;">7 visits left</td>
+            <td style="padding: 12px 16px; border-bottom: 1px solid #eef1f4; text-align: right; font-variant-numeric: tabular-nums; color: #a1231a; font-weight: 600;">৳ 1,000</td>
+            <td style="padding: 12px 16px; border-bottom: 1px solid #eef1f4;"><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #e2f4e8; color: #17703f;">Active</span></td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 16px;"><div style="display: flex; align-items: center; gap: 10px;"><span style="width: 36px; height: 36px; border-radius: 50%; background: #c0c9d1; display: grid; place-items: center; font-size: 13px; font-weight: 600;">TA</span><div style="display: flex; flex-direction: column;"><b>Tanvir Ahmed</b><span style="font-size: 12px; color: #5b6472;">M-0157</span></div></div></td>
+            <td style="padding: 12px 16px; font-variant-numeric: tabular-nums;">+880 1556-01<b>4567</b></td>
+            <td style="padding: 12px 16px;">Monthly Gym</td>
+            <td style="padding: 12px 16px;">12 Nov 2026</td>
+            <td style="padding: 12px 16px; text-align: right; font-variant-numeric: tabular-nums;">—</td>
+            <td style="padding: 12px 16px;"><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #fdecea; color: #a1231a;">Expired</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <span style="font-size: 13px; color: #5b6472;">3 members match “4567”. Results update while you type; a whole name or any 4 phone digits works.</span>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

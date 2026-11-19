@@ -10,10 +10,12 @@ import { Alert } from "../../shared/ui/Alert";
 import { useRecordMutations, useRecords } from "./model";
 import type { ClassType } from "./model";
 import type { WithId } from "../../lib/blocks/records";
+import { useT } from "../../lib/i18n/LocalizationProvider";
 
 const NEW_TYPE: ClassType = { name: "", description: "", durationMinutes: 60, defaultCapacity: 15, color: "#0d7a62", isArchived: false };
 
 export function ClassTypesPage() {
+  const { t } = useT();
   const types = useRecords("classType");
   const { update } = useRecordMutations("classType");
   const [editing, setEditing] = useState<(ClassType & Partial<WithId>) | null>(null);
@@ -22,26 +24,26 @@ export function ClassTypesPage() {
   return (
     <section>
       <PageHeader
-        title="Class types"
-        subtitle="The kinds of class you offer. You pick one of these when you add a class to the schedule."
-        actions={<button className="primary-button" onClick={() => setEditing(NEW_TYPE)}><Plus size={16} /> Add class type</button>}
+        title={t("nav.classTypes")}
+        subtitle={t("classTypes.subtitle")}
+        actions={<button className="primary-button" onClick={() => setEditing(NEW_TYPE)}><Plus size={16} /> {t("classTypes.add")}</button>}
       />
       {types.error ? <Alert tone="error">{String((types.error as Error).message)}</Alert> : null}
       {rows.length === 0 && !types.isLoading ? (
-        <EmptyState icon={<Dumbbell size={28} />} title="No class types yet" description="For example: Vinyasa Yoga, 60 minutes, 15 people." />
+        <EmptyState icon={<Dumbbell size={28} />} title={t("classTypes.empty.title")} description={t("classTypes.empty.text")} />
       ) : (
         <DataTable
           rows={rows}
           columns={[
-            { key: "name", header: "Class", render: (t) => <span className="name-with-dot"><i style={{ background: t.color }} /> <strong>{t.name}</strong></span> },
-            { key: "len", header: "Length", render: (t) => `${t.durationMinutes} min` },
-            { key: "cap", header: "Default spots", render: (t) => t.defaultCapacity },
-            { key: "desc", header: "Description", render: (t) => <span className="muted">{t.description}</span> },
+            { key: "name", header: t("classTypes.col.class"), render: (type) => <span className="name-with-dot"><i style={{ background: type.color }} /> <strong>{type.name}</strong></span> },
+            { key: "len", header: t("classTypes.col.length"), render: (type) => t("classTypes.minutes", { count: type.durationMinutes }) },
+            { key: "cap", header: t("classTypes.col.defaultSpots"), render: (type) => type.defaultCapacity },
+            { key: "desc", header: t("classTypes.col.description"), render: (type) => <span className="muted">{type.description}</span> },
             {
-              key: "actions", header: "", render: (t) => (
+              key: "actions", header: "", render: (type) => (
                 <div className="row-actions">
-                  <button className="icon-button" aria-label={`Edit ${t.name}`} onClick={() => setEditing(t)}><Pencil size={16} /></button>
-                  <button className="icon-button" aria-label={`Archive ${t.name}`} onClick={() => update.mutate({ itemId: t.itemId, input: { isArchived: true } })}><Trash2 size={16} /></button>
+                  <button className="icon-button" aria-label={t("ui.edit", { name: type.name })} onClick={() => setEditing(type)}><Pencil size={16} /></button>
+                  <button className="icon-button" aria-label={t("ui.archive", { name: type.name })} onClick={() => update.mutate({ itemId: type.itemId, input: { isArchived: true } })}><Trash2 size={16} /></button>
                 </div>
               )
             }
@@ -54,6 +56,7 @@ export function ClassTypesPage() {
 }
 
 function ClassTypeDialog({ initial, onClose }: { initial: ClassType & Partial<WithId>; onClose: () => void }) {
+  const { t } = useT();
   const { create, update } = useRecordMutations("classType");
   const [form, setForm] = useState<ClassType>({ ...NEW_TYPE, ...initial });
 
@@ -70,23 +73,23 @@ function ClassTypeDialog({ initial, onClose }: { initial: ClassType & Partial<Wi
 
   const error = create.error ?? update.error;
   return (
-    <Modal title={initial.itemId ? "Edit class type" : "Add class type"} onClose={onClose}>
+    <Modal title={initial.itemId ? t("classTypes.edit") : t("classTypes.add")} onClose={onClose}>
       <form className="form-grid" onSubmit={save}>
-        <FormField label="Name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Vinyasa Yoga" />
+        <FormField label={t("classTypes.field.name")} required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Vinyasa Yoga" />
         <label className="form-field">
-          <span>Colour on the calendar</span>
+          <span>{t("classTypes.field.colour")}</span>
           <input type="color" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} />
         </label>
-        <FormField label="Length (minutes)" type="number" min={5} max={480} required value={form.durationMinutes} onChange={(e) => setForm({ ...form, durationMinutes: Number(e.target.value) })} />
-        <FormField label="Default spots" type="number" min={1} max={500} required value={form.defaultCapacity} onChange={(e) => setForm({ ...form, defaultCapacity: Number(e.target.value) })} />
+        <FormField label={t("classTypes.field.length")} type="number" min={5} max={480} required value={form.durationMinutes} onChange={(e) => setForm({ ...form, durationMinutes: Number(e.target.value) })} />
+        <FormField label={t("classTypes.col.defaultSpots")} type="number" min={1} max={500} required value={form.defaultCapacity} onChange={(e) => setForm({ ...form, defaultCapacity: Number(e.target.value) })} />
         <label className="form-field full">
-          <span>Description</span>
-          <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="All levels, flowing sequence" />
+          <span>{t("classTypes.col.description")}</span>
+          <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder={t("classTypes.field.descriptionPlaceholder")} />
         </label>
         {error ? <Alert tone="error">{String((error as Error).message)}</Alert> : null}
         <div className="form-actions">
-          <button type="button" className="icon-button" onClick={onClose}>Cancel</button>
-          <button className="primary-button" disabled={create.isPending || update.isPending}>Save</button>
+          <button type="button" className="icon-button" onClick={onClose}>{t("ui.cancel")}</button>
+          <button className="primary-button" disabled={create.isPending || update.isPending}>{t("ui.save")}</button>
         </div>
       </form>
     </Modal>

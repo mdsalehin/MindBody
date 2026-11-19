@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Check-in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Hind+Siliguri:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0c785f}a:hover{color:#095c49}
+</style>
+</helmet>
+<div style="min-height: 860px; width: 100%; box-sizing: border-box; background: #f6f7f9; color: #18181b; font-family: Inter, 'Hind Siliguri', system-ui, sans-serif; display: flex; flex-wrap: wrap;">
+  <nav aria-label="Main" style="flex: 1 1 220px; max-width: 240px; min-width: 200px; background: #ffffff; border-right: 1px solid #e3e7ec; box-sizing: border-box; padding: 20px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 14px;">
+    <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; padding: 4px 10px 18px;"><span style="width: 26px; height: 26px; border-radius: 7px; background: #0c785f; display: grid; place-items: center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"></path></svg></span>Pulse Studio</div>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3f4651;">Today</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; background: #e3f3ee; color: #0a5c49; font-weight: 600;">Check-in</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3f4651;">Sell pass</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3f4651;">Members</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3f4651;">Cash</a>
+    <a href="#" style="padding: 10px 12px; border-radius: 8px; color: #3f4651;">Schedule</a>
+    <span style="margin-top: auto; font-size: 12px; color: #6b7480; padding: 12px;">Signed in as Sakib · Front desk</span>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px; display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start;">
+    <div style="flex: 999 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 16px;">
+      <h1 style="margin: 0; font-size: 28px; font-weight: 700;">Check-in</h1>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <label for="c-search" style="font-size: 13px; font-weight: 500; color: #3f4651;">Name or last 4 phone digits</label>
+        <input id="c-search" value="3420" style="height: 56px; border-radius: 12px; border: 2px solid #0c785f; padding: 0 16px; font: inherit; font-size: 20px; font-variant-numeric: tabular-nums;">
+      </div>
+
+      <div style="background: #ffffff; border: 2px solid #e07a70; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;">
+        <div style="background: #fdecea; color: #7f1d14; padding: 14px 18px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a1231a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Warning"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+          Pass expired 7 days ago · grace of 3 days is over
+        </div>
+        <div style="padding: 18px; display: flex; flex-wrap: wrap; gap: 18px; align-items: center;">
+          <span style="width: 96px; height: 96px; border-radius: 14px; background: #c0c9d1; display: grid; place-items: center; font-size: 28px; font-weight: 700; color: #262626;">KH</span>
+          <div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px;">
+            <b style="font-size: 22px;">Karim Hossain</b>
+            <span style="font-size: 14px; color: #5b6472;">M-0019 · +880 1911-00<b>3420</b></span>
+            <span style="font-size: 14px;">Monthly Gym · ended 12 Nov 2026 · no dues</span>
+            <span style="font-size: 13px; color: #5b6472;">Check the photo matches the person at the desk.</span>
+          </div>
+        </div>
+        <div style="padding: 0 18px 18px; display: flex; flex-wrap: wrap; gap: 10px;">
+          <button style="height: 50px; padding: 0 22px; border-radius: 10px; border: 0; background: #0c785f; color: #ffffff; font: inherit; font-size: 16px; font-weight: 600;">Renew now · ৳1,500</button>
+          <button style="height: 50px; padding: 0 18px; border-radius: 10px; border: 1px solid #cfd6de; background: #ffffff; color: #18181b; font: inherit; font-size: 15px;">Not now</button>
+        </div>
+      </div>
+      <span style="font-size: 13px; color: #5b6472;">Refused visits are kept in the list, so the owner can see who came without a valid pass.</span>
+    </div>
+
+    <aside style="flex: 1 1 280px; min-width: 0; background: #ffffff; border: 1px solid #e3e7ec; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline;"><h2 style="margin: 0; font-size: 16px; font-weight: 600;">Today</h2><span style="font-size: 13px; color: #5b6472;">46 check-ins</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid #eef1f4; font-size: 14px;"><span><span style="color: #6b7480; font-variant-numeric: tabular-nums;">10:48</span> Rahim Uddin</span><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #e2f4e8; color: #17703f;">In</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid #eef1f4; font-size: 14px;"><span><span style="color: #6b7480; font-variant-numeric: tabular-nums;">10:31</span> Nusrat Jahan</span><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #fdf3dc; color: #8a4b08;">Grace · day 2</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid #eef1f4; font-size: 14px;"><span><span style="color: #6b7480; font-variant-numeric: tabular-nums;">09:58</span> Karim Hossain</span><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #fdecea; color: #a1231a;">Refused</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; font-size: 14px;"><span><span style="color: #6b7480; font-variant-numeric: tabular-nums;">09:40</span> Farhana Begum</span><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #e2f4e8; color: #17703f;">In · 6 visits left</span></div>
+    </aside>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
