@@ -1,0 +1,156 @@
+// Plays the Pulse Studio demo in a visible Chrome window, with Bangla captions.
+//
+//   npm run demo                  every chapter, at a slow pace
+//   npm run demo -- --fast        quicker pace
+//   npm run demo -- --only staff  one chapter (see chapters.mjs for the names)
+//   npm run demo -- --list        list the chapters
+//
+// Needs web/.env (Blocks settings) and web/.env.demo with DEMO_PASSWORD=<the test users' password>.
+// Starts the dev server if it is not running, and stops it again at the end.
+// Each run of the "staff" chapter invites one real demo instructor (a yopmail address).
+import fs from "node:fs";
+import https from "node:https";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { chapters } from "./chapters.mjs";
+
+const WEB = fileURLToPath(new URL("../../", import.meta.url));
+const readEnv = (file) => fs.existsSync(WEB + file)
+  ? Object.fromEntries(fs.readFileSync(WEB + file, "utf8").split("\n").filter((l) => /^[A-Z_]+=/.test(l)).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).trim()]))
+  : {};
+const env = { ...readEnv(".env"), ...readEnv(".env.demo") };
+const args = process.argv.slice(2);
+
+if (args.includes("--list")) {
+  for (const c of chapters) console.log(`${c.name.padEnd(12)} ${c.title}`);
+  process.exit(0);
+}
+if (!env.DEMO_PASSWORD) {
+  console.error("web/.env.demo is missing DEMO_PASSWORD (the test users' password).");
+  process.exit(1);
+}
+
+const host = env.VITE_BLOCKS_DEV_HOST || "dfeepq.slsblx.com";
+const port = env.VITE_BLOCKS_DEV_PORT && env.VITE_BLOCKS_DEV_PORT !== "443" ? `:${env.VITE_BLOCKS_DEV_PORT}` : "";
+const BASE = `https://${host}${port}`;
+const SLOW = args.includes("--fast") ? 1 : Number(env.DEMO_SLOW || 1.8);
+const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : undefined;
+const picked = only ? chapters.filter((c) => c.name === only) : chapters;
+if (only && picked.length === 0) { console.error(`No chapter "${only}". Try --list.`); process.exit(1); }
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// The local dev certificate is self-signed, so only this check skips certificate verification.
+const isUp = () => new Promise((resolve) => {
+  const request = https.get(`${BASE}/login`, { rejectUnauthorized: false, timeout: 3000 }, (response) => { response.resume(); resolve(response.statusCode === 200); });
+  request.on("error", () => resolve(false));
+  request.on("timeout", () => { request.destroy(); resolve(false); });
+});
+
+// ---- dev server ----
+let server;
+if (!(await isUp())) {
+  console.log("Starting the app...");
+  server = spawn("npx", ["vite"], { cwd: WEB, stdio: "ignore", detached: true });
+  for (let i = 0; i < 60 && !(await isUp()); i++) await sleep(1000);
+  if (!(await isUp())) { console.error(`The app did not start at ${BASE}.`); process.exit(1); }
+}
+
+// ---- Chrome ----
+const CHROME = env.DEMO_CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const profile = fs.mkdtempSync((process.env.TMPDIR || "/tmp/") + "pulse-demo-");
+const debugPort = 9300 + Math.floor(Math.random() * 500);
+const chrome = spawn(CHROME, [
+  "--no-first-run", "--no-default-browser-check", "--disable-search-engine-choice-screen", "--disable-gpu",
+  "--ignore-certificate-errors", `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`,
+  "--window-size=1440,920", "--window-position=30,30", "about:blank"
+], { stdio: "ignore" });
+
+function finish(code) {
+  try { chrome.kill(); } catch {}
+  if (server) { try { process.kill(-server.pid); } catch {} }
+  fs.rmSync(profile, { recursive: true, force: true });
+  process.exit(code);
+}
+process.on("SIGINT", () => finish(130));
+
+let page; for (let i = 0; i < 120 && !page; i++) { await sleep(250); try { page = (await (await fetch(`http://127.0.0.1:${debugPort}/json`)).json()).find((t) => t.type === "page"); } catch {} }
+if (!page) { console.error("Chrome did not open."); finish(1); }
+const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
+let id = 0; const pending = new Map(); const pageErrors = [];
+ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { pending.get(d.id)(d.result); pending.delete(d.id); }
+  if (d.method === "Runtime.exceptionThrown") pageErrors.push((d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text).slice(0, 160)); };
+const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+await send("Runtime.enable"); await send("Page.enable");
+
+// ---- helpers the chapters use ----
+const ev = async (expression) => (await send("Runtime.evaluate", { expression, awaitPromise: true })).result?.value;
+const waitFor = async (expr, ms = 20000) => { for (let t = 0; t < ms; t += 250) { if (await ev(expr)) return true; await sleep(250); } return false; };
+const pause = (ms) => sleep(ms * SLOW);
+let current = { n: "", text: "", sub: "" };
+const drawCaption = () => ev(`(() => {
+  let bar = document.getElementById("demo-caption");
+  if (!bar) {
+    bar = document.createElement("div"); bar.id = "demo-caption";
+    bar.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:2147483647;max-width:860px;width:calc(100% - 48px);background:#0d7a62;color:#fff;border-radius:16px;padding:16px 22px;font:600 21px/1.45 'Hind Siliguri',system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.35);display:flex;gap:16px;align-items:flex-start;pointer-events:none";
+    document.documentElement.appendChild(bar);
+  }
+  bar.innerHTML = '<span style="flex:none;background:#fff;color:#0d7a62;border-radius:999px;min-width:42px;height:42px;padding:0 8px;display:grid;place-items:center;font-size:18px">' + ${JSON.stringify(current.n)} + '</span><span>' + ${JSON.stringify(current.text)} + (${JSON.stringify(current.sub)} ? '<br><span style="font-weight:400;font-size:17px;opacity:.92">' + ${JSON.stringify(current.sub)} + '</span>' : '') + '</span>';
+  return 1;
+})()`);
+let stepNo = 0;
+const t = {
+  BASE, PASSWORD: env.DEMO_PASSWORD, ev, waitFor, pause, sleep,
+  /** Shows a caption; `same` keeps the step number. */
+  async caption(text, sub = "", same = false) { if (!same) stepNo += 1; current = { n: String(stepNo), text, sub }; console.log(`  [${stepNo}] ${text}`); await drawCaption(); },
+  async go(path, readyExpr) { await send("Page.navigate", { url: `${BASE}${path}` }); await waitFor(readyExpr ?? "document.readyState === 'complete'"); await sleep(800); await drawCaption(); },
+  redraw: drawCaption,
+  byText: (selector, text) => `[...document.querySelectorAll(${JSON.stringify(selector)})].find(e => e.textContent.trim().includes(${JSON.stringify(text)}))`,
+  field: (label) => `[...document.querySelectorAll('label.form-field')].find(l => l.querySelector('span')?.textContent.trim() === ${JSON.stringify(label)})`,
+  glow: (expr) => ev(`(() => { const el = ${expr}; if (!el) return 0; el.scrollIntoView({ block: "center", behavior: "smooth" }); const old = el.style.boxShadow; el.style.transition = "box-shadow .2s"; el.style.boxShadow = "0 0 0 4px #f4a46a, 0 0 24px 8px rgba(244,164,106,.85)"; setTimeout(() => (el.style.boxShadow = old), 1600); return 1; })()`),
+  /** Lights an element up, then clicks it with the mouse. */
+  async press(expr) {
+    if (!(await t.glow(expr))) { console.log("    (could not find what to click)"); return false; }
+    await pause(1000);
+    const p = JSON.parse(await ev(`(() => { const r = (${expr}).getBoundingClientRect(); return JSON.stringify({ x: r.x + r.width / 2, y: r.y + r.height / 2 }); })()`));
+    for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x: p.x, y: p.y, button: "left", clickCount: 1 });
+    return true;
+  },
+  /** Types like a person, one letter at a time. */
+  async type(expr, text, secret = false) {
+    await t.glow(expr); await ev(`(() => { const el = ${expr}; el.focus(); el.select?.(); return 1; })()`); await pause(350);
+    for (const ch of text) { await send("Input.insertText", { text: ch }); await sleep((secret ? 30 : 75) * SLOW); }
+    await pause(500);
+  },
+  pick: (label, value) => ev(`(() => { const el = ${t.field(label)}.querySelector('select'); const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set; set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`),
+  async signIn(email) {
+    await t.go("/login", `!!document.querySelector("input[type=email]")`);
+    await t.type(`document.querySelector('input[type=email]')`, email);
+    await t.type(`document.querySelector('#login-password')`, env.DEMO_PASSWORD, true);
+    await t.press(`document.querySelector('button[type=submit]')`);
+    if (!(await waitFor(`location.pathname !== "/login"`))) {
+      const message = await ev(`document.querySelector('.alert')?.innerText ?? ''`);
+      throw new Error(`sign-in failed for ${email}${message ? `: ${message}` : ""}`);
+    }
+    await sleep(2500); await drawCaption();
+  },
+  async signOut() {
+    await t.press(`document.querySelector('.user-menu-trigger')`); await pause(1000);
+    await t.press(t.byText("[role=menuitem]", "Log out")); await waitFor(`location.pathname === "/login"`); await sleep(1500); await drawCaption();
+  },
+  async menu(label, path) { await t.press(t.byText("aside a, aside button", label)); await waitFor(`location.pathname === ${JSON.stringify(path)}`); await sleep(2200); await drawCaption(); }
+};
+
+// ---- play ----
+console.log(`Pulse Studio demo · ${picked.length} chapter(s) · ${BASE}`);
+let failed = false;
+for (const chapter of picked) {
+  console.log(`\n${chapter.title}`);
+  try { await chapter.run(t); }
+  catch (error) { failed = true; console.log(`  stopped: ${error.message}`); await t.caption("এখানে আটকে গেছে", error.message, true); await pause(5000); break; }
+}
+if (!failed) {
+  current = { n: "✓", text: "Demo শেষ", sub: picked.map((c) => c.title).join(" · ") }; await drawCaption(); await pause(8000);
+}
+console.log(`\n${failed ? "Demo stopped early." : "Demo finished."}${pageErrors.length ? " Page errors: " + pageErrors.join(" || ") : ""}`);
+ws.close();
+finish(failed ? 1 : 0);

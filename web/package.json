@@ -16,7 +16,8 @@
     "dev": "vite",
     "lint": "tsc --noEmit",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "demo": "node scripts/demo/run.mjs"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

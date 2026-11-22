@@ -18,6 +18,18 @@ npm run dev
 ```
 Open **https://dfeepq.slsblx.com** (no port; the dev server listens on 443) — not `http://`, not `localhost`. Blocks' own pages (activation, password reset) send people back to this address.
 
+## Watch the demo (Terminal)
+```
+cd /Users/salahin/Mindbody/web
+npm run demo                  # everything, slow, in a visible Chrome window with Bangla captions
+npm run demo -- --fast        # quicker
+npm run demo -- --only staff  # one chapter; --list shows them
+```
+- It starts the dev server if needed and stops it afterwards.
+- Needs `web/.env.demo` with `DEMO_PASSWORD` (the test users' password). That file is git-ignored.
+- **Rule:** every new feature gets a chapter in `web/scripts/demo/chapters.mjs` in the same change, so the demo always shows everything built so far.
+- The "staff" chapter invites one real demo instructor (a yopmail address) on every run.
+
 ## Check Blocks state (Terminal)
 ```
 blocks doctor

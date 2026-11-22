@@ -1,5 +1,15 @@
 # Mindbody — history (newest first)
 
+## 2026-11-22 — `npm run demo`: the demo as one command
+- The user asked for one command that plays the whole demo by itself, slowly, and picks up new features as they are built.
+- `web/scripts/demo/run.mjs`:
+  - starts the dev server if needed and stops it at the end;
+  - opens a visible Chrome window with Bangla captions, slow typing and a glow before each click;
+  - default pace `DEMO_SLOW` 1.8; options `--fast`, `--only <chapter>`, `--list`.
+- `web/scripts/demo/chapters.mjs` holds one chapter per feature: login, forgot, owner, staff, language, frontdesk, instructor. **Rule (in `claude/project.md`):** every new feature adds its chapter.
+- The password lives in `web/.env.demo` (`DEMO_PASSWORD`). It is git-ignored: `.env.demo` was added to the root `.gitignore`, since `.env*` was not covered.
+- **Fix:** the first full run stopped at the owner sign-in. Blocks locks an account for 5 minutes after 5 wrong passwords (`auth config`), and today's tests had entered wrong passwords on test-owner. The wrong-password scene now uses a made-up email, so real accounts never get locked.
+
 ## 2026-11-22 — Guided demo run in a visible Chrome window
 - The user asked to see everything built so far, step by step, in a visible window.
 - The scratchpad `tour.mjs` opens a large Chrome window with a Bangla caption bar, slow typing and a glow on each button before it is clicked. It runs 20 steps:
