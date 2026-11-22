@@ -258,7 +258,7 @@
   "staff.disableTitle": "{name}-কে বন্ধ করবেন?",
   "staff.enableTitle": "{name}-কে চালু করবেন?",
   "staff.disableText": "সব জায়গা থেকে লগআউট হয়ে যাবেন, আবার চালু না করা পর্যন্ত লগইন করতে পারবেন না। আগের কাজের হিসাব থেকে যাবে।",
-  "staff.enableText": "আগের password দিয়েই আবার লগইন করতে পারবেন।",
+  "staff.enableText": "আগের password দিয়েই আবার লগইন করতে পারবেন। কখনো password ঠিক না করে থাকলে, তার জন্য একটা email-ও যাবে।",
   "staff.error.badName": "পুরো নাম লিখুন।",
   "staff.error.badEmail": "ঠিক email ঠিকানা দিন।",
   "staff.error.alreadyStaff": "এই email-এর কেউ আগে থেকেই আপনার স্টাফ তালিকায় আছেন।",

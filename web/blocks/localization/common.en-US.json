@@ -258,7 +258,7 @@
   "staff.disableTitle": "Switch off {name}?",
   "staff.enableTitle": "Switch on {name}?",
   "staff.disableText": "They are signed out everywhere and can't sign in until you switch them on again. Their past work stays.",
-  "staff.enableText": "They can sign in again with their old password.",
+  "staff.enableText": "They can sign in again with their old password. They also get an email to set a new one, in case they never set one.",
   "staff.error.badName": "Enter the person's full name.",
   "staff.error.badEmail": "Enter a valid email address.",
   "staff.error.alreadyStaff": "Someone with this email is already on your staff list.",

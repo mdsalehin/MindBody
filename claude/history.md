@@ -1,5 +1,21 @@
 # Mindbody — history (newest first)
 
+## 2026-11-22 — Task 2.4 staff invite works end to end
+- The user added the owner role to the secret's access list themselves (`blocks secrets access … --roles owner`).
+- **Three more problems found and fixed:**
+  1. Re-uploading the code with the exported `function.json` wiped the function's variables and trigger (read-merge-write applies that file). The upload folder now holds only `index.js` and `package.json`. All settings are set with separate flags; zsh does not split a `$ARGS` string.
+  2. IAM answers the client_credentials grant in camelCase (`accessToken`), not `access_token`.
+  3. IAM `activate` also marks a never-activated invite as active and verified (no password, dead activation link). "Switch on" now also sends a reset email (`auth.recover`).
+- staff-access is at **version 6**.
+- **Checked in a visible Chrome window** (scratchpad `visible-invite.mjs`), as test-owner:
+  - invited "Rafi Desk Demo" `pulse-desk-demo@yopmail.com` as front desk → "Invite sent";
+  - the row appears; switched off → "Switched off"; switched on → "Active".
+- **Checked in Blocks:**
+  - IAM user created with clouduser + frontdesk.
+  - StaffMember row in demo-flow-fitness.
+  - AuditLog has staff.invited, staff.disabled and staff.enabled with before/after.
+- A reset email went to Rafi (the earlier activation link was spent by the switch-on). Still to see: the user opens it in yopmail, sets a password and signs in as front desk.
+
 ## 2026-11-22 — Task 2.4 staff invite: code done, waiting on the machine key
 - **Design:** Logic Function `staff-access` (id `60abf3b2-d259-42a3-a7c1-3608cc5502a5`, POST, Token auth, role owner, sync). Code is in `web/functions/staff-access/index.js`, a single file because Blocks uploads only index.js. Its checks are tested in `index.test.js`.
   - `invite` checks the request, refuses an email already on the studio's staff list, creates the IAM user (roles clouduser + frontdesk/instructor; no password, so IAM sends the activation mail), writes the StaffMember row with the owner's own token, and writes AuditLog.

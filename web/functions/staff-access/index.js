@@ -73,8 +73,14 @@ async function machineToken(ctx) {
     clientId: ctx.env.SVC_CLIENT_ID,
     clientSecret: ctx.env.SVC_CLIENT_SECRET
   });
-  if (!response?.access_token) throw new Error(`machine token refused: ${response?.error ?? "no token"}`);
-  return response.access_token;
+  // IAM answers this grant in camelCase (accessToken); accept the OAuth spelling too.
+  const token = response?.access_token ?? response?.accessToken;
+  if (!token) {
+    // Field names and IAM's error text only: never the secret or a token.
+    ctx.log.error("machine token refused", { fields: Object.keys(response ?? {}), error: response?.error, description: response?.error_description });
+    throw new Error(`machine token refused: ${response?.error ?? "no token"}`);
+  }
+  return token;
 }
 
 export default async function handler(input, ctx) {
@@ -134,6 +140,11 @@ export default async function handler(input, ctx) {
       ctx.log.warn("iam status refused", { errors: result?.errors });
       return answer(409, { error: "iam_refused" });
     }
+
+    // IAM's activate also marks a never-activated invite as active, which kills its
+    // activation link while the person still has no password. A reset email covers that
+    // case; someone who already has a password can ignore it.
+    if (active) await client(ctx).auth.recover({ email: target.email }).catch((error) => ctx.log.warn("reset email failed", { message: String(error) }));
 
     const status = active ? "active" : "disabled";
     await staff.update(staffId, { status });
