@@ -1,5 +1,15 @@
 # Mindbody — history (newest first)
 
+## 2026-11-22 — Explainer: where roles come from, and the business flow
+- The user asked where roles come from when signing in, who gave the existing users their roles, whether this was in the business, and what the business flow is.
+- Answered in `docs/prd/PulseStudio-RolesFlow-bn.html` (published at https://claude.ai/artifact/YDUVgPELkraq3DvN3Yd9vf):
+  - A role never comes by itself: a person needs an IAM role and a StaffMember row.
+  - Every current role was given by hand with the CLI, until the invite page (2.4) exists.
+  - The four roles come from the PRD.
+  - The real role flow: admin creates studio and owner → owner invites staff.
+  - A gym's full day, with a phase for each step.
+- The user wants to watch browser checks: from now on Chrome runs visibly, not headless.
+
 ## 2026-11-22 — Fix: the app address without :5173 didn't open
 - The user opened https://dfeepq.slsblx.com/ (no port) after signing in and got "can't connect".
 - **Cause:** the hosts file points dfeepq.slsblx.com to this computer, and the dev server only listened on 5173; nothing answered on 443. Blocks' own activation and reset pages send people back to the bare domain, so every invited person would land there.

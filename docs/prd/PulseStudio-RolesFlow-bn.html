@@ -1,0 +1,249 @@
+<title>Pulse Studio রোল ও ব্যবসার পথ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one reading column; role colours carry meaning everywhere (purple admin, green owner, orange desk, blue instructor). */
+:root{
+  --bg:#f5f6f2; --surface:#ffffff; --ink:#1a2320; --muted:#59665f; --line:#dde3de; --soft:#eef2ee;
+  --admin:#6d3fd1; --admin-soft:#efe9fd;
+  --owner:#0d7a62; --owner-soft:#dcf1e9;
+  --desk:#c2560f; --desk-soft:#fdeee2;
+  --coach:#1f6fd1; --coach-soft:#e3eefc;
+  --member:#5b6472; --member-soft:#eceef1;
+  --yes:#167a3e; --yes-soft:#dcf3e4; --part:#8a6a00; --part-soft:#fbf1cf; --no:#a4302a; --no-soft:#fbe4e2;
+  --display:"Baloo Da 2","Hind Siliguri",system-ui,sans-serif; --body:"Hind Siliguri",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1513; --surface:#171f1c; --ink:#e6eeea; --muted:#9fb0a8; --line:#2a3631; --soft:#1d2723;
+  --admin:#b49bff; --admin-soft:#2a2247; --owner:#4cc8a6; --owner-soft:#15382f;
+  --desk:#f4a46a; --desk-soft:#3a2516; --coach:#7fb1ff; --coach-soft:#18294a; --member:#b3bcc8; --member-soft:#262d35;
+  --yes:#6fd99a; --yes-soft:#163a24; --part:#e9c75c; --part-soft:#352c0c; --no:#f39a90; --no-soft:#3d1a17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1513; --surface:#171f1c; --ink:#e6eeea; --muted:#9fb0a8; --line:#2a3631; --soft:#1d2723;
+  --admin:#b49bff; --admin-soft:#2a2247; --owner:#4cc8a6; --owner-soft:#15382f;
+  --desk:#f4a46a; --desk-soft:#3a2516; --coach:#7fb1ff; --coach-soft:#18294a; --member:#b3bcc8; --member-soft:#262d35;
+  --yes:#6fd99a; --yes-soft:#163a24; --part:#e9c75c; --part-soft:#352c0c; --no:#f39a90; --no-soft:#3d1a17; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.7;margin:0}
+.wrap{max-width:900px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--display);line-height:1.25;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,40px)}
+h2{font-size:26px}
+h3{font-size:19px}
+p{margin:0;max-width:68ch}
+.muted{color:var(--muted)}
+section{display:flex;flex-direction:column;gap:16px}
+.q{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.answer{font-size:20px;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+
+/* Hero */
+.hero{display:flex;flex-direction:column;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:14px;font-weight:600;padding:4px 12px;border-radius:999px}
+.c-admin{background:var(--admin-soft);color:var(--admin)}
+.c-owner{background:var(--owner-soft);color:var(--owner)}
+.c-desk{background:var(--desk-soft);color:var(--desk)}
+.c-coach{background:var(--coach-soft);color:var(--coach)}
+.c-member{background:var(--member-soft);color:var(--member)}
+.c-yes{background:var(--yes-soft);color:var(--yes)}
+.c-part{background:var(--part-soft);color:var(--part)}
+.c-no{background:var(--no-soft);color:var(--no)}
+
+/* Two keys */
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.key{border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);background:var(--surface)}
+.key .big{font-family:var(--display);font-size:22px;font-weight:700}
+.key .where{font-size:14px;color:var(--muted)}
+.plus{display:grid;place-items:center;font-family:var(--display);font-size:28px;color:var(--muted)}
+.rule{background:var(--no-soft);color:var(--ink);border-radius:12px;padding:14px 16px}
+.rule b{color:var(--no)}
+
+/* Table */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:15px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.03em;background:var(--soft)}
+tr:last-child td{border-bottom:0}
+td .who{font-weight:600;overflow-wrap:anywhere}
+td small{display:block;color:var(--muted);font-size:13px}
+
+/* Flow */
+.flow{display:flex;flex-direction:column;gap:0}
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;position:relative;padding-bottom:18px}
+.step:not(:last-child)::before{content:"";position:absolute;left:21px;top:44px;bottom:0;width:2px;background:var(--line)}
+.dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:18px}
+.step .body{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.step .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.step .top h3{font-size:18px}
+.d-admin{background:var(--admin-soft);color:var(--admin)}
+.d-owner{background:var(--owner-soft);color:var(--owner)}
+.d-desk{background:var(--desk-soft);color:var(--desk)}
+.d-coach{background:var(--coach-soft);color:var(--coach)}
+.d-member{background:var(--member-soft);color:var(--member)}
+.step ul{margin:0;padding-left:20px}
+
+/* Check-in result trio */
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.trio div{border-radius:10px;padding:8px 12px;font-size:14px}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.note{background:var(--soft);border-radius:12px;padding:14px 16px}
+footer{font-size:13px;color:var(--muted)}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="q">Pulse Studio · demo</span>
+    <h1>রোল কোথা থেকে আসে, আর ব্যবসাটা কীভাবে চলে</h1>
+    <p class="muted">আপনার চারটা প্রশ্নের উত্তর, এক পাতায়। রংগুলো মনে রাখুন, সব জায়গায় এগুলোই থাকবে:</p>
+    <div class="chips">
+      <span class="chip c-admin">Admin (আমরা)</span>
+      <span class="chip c-owner">Owner (জিমের মালিক)</span>
+      <span class="chip c-desk">Front desk</span>
+      <span class="chip c-coach">Instructor</span>
+      <span class="chip c-member">মেম্বার (লগইন করে না)</span>
+    </div>
+  </header>
+
+  <!-- 1 -->
+  <section>
+    <span class="q">প্রশ্ন ১ · লগইন করলেই কি role চলে আসে?</span>
+    <p class="answer">না। Role আপনা-আপনি আসে না, কাউকে দিতে হয়।</p>
+    <p>প্রত্যেক মানুষের জন্য Blocks-এ <b>দুটো আলাদা জিনিস</b> লাগে। দুটো একসাথে থাকলে তবেই পুরো app খোলে:</p>
+    <div class="keys">
+      <div class="key">
+        <span class="chip c-admin" style="align-self:flex-start">চাবি ১</span>
+        <span class="big">Account + Role</span>
+        <span>কী কী করতে পারবে। যেমন Owner সব পারে, Front desk পাস বিক্রি পারে, কিন্তু স্টাফ যোগ করতে পারে না।</span>
+        <span class="where">থাকে: Blocks IAM (লগইনের ঘর)</span>
+      </div>
+      <div class="key">
+        <span class="chip c-owner" style="align-self:flex-start">চাবি ২</span>
+        <span class="big">Staff তালিকায় নাম</span>
+        <span>কোন জিমের মানুষ। আপনার screenshot-এর Staff পাতাটাই এই তালিকা।</span>
+        <span class="where">থাকে: Blocks Data (StaffMember টেবিল)</span>
+      </div>
+    </div>
+    <div class="rule"><b>নিয়ম:</b> কেউ নতুন account খুলে লগইন করলে কোনো role পায় না। তখন app লেখে "আপনার account-এ এখনো Pulse Studio-র কোনো role নেই"। Role আছে কিন্তু Staff তালিকায় নাম নেই হলে লেখে "কোনো স্টুডিওর সাথে যুক্ত নয়"।</div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <span class="q">প্রশ্ন ২ · এখন যাদের role আছে, সেটা কে দিল?</span>
+    <p class="answer">সবগুলো আমি হাতে দিয়েছি, Blocks-এর কমান্ড দিয়ে।</p>
+    <p>কারণ স্টাফকে invite করার পাতা (কাজ ২.৪) এখনো বানানো হয়নি। ওটা হয়ে গেলে আর হাতে দিতে হবে না, Owner নিজেই দেবেন।</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Account</th><th>Role</th><th>কবে, কেন</th><th>Staff তালিকায়</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="who">test-owner / test-frontdesk / test-instructor</span><small>@example.com, বানানো ঠিকানা</small></td>
+            <td><span class="chip c-owner">owner</span> <span class="chip c-desk">frontdesk</span> <span class="chip c-coach">instructor</span></td>
+            <td>১৯ নভেম্বর, ফেজ ১। নিরাপত্তার নিয়ম পরীক্ষা করার জন্য (১৮০টা পরীক্ষা)।</td>
+            <td>Nadia Akter, Sakib Hasan, Tania Rahman<small>নমুনা নাম, নমুনা জিম বানানোর সময়</small></td>
+          </tr>
+          <tr>
+            <td><span class="who">md.salahin@selisegroup.com</span><small>আপনার অফিসের account, প্রজেক্টের মালিক</small></td>
+            <td><span class="chip c-owner">owner</span> <span class="chip c-admin">platform-admin</span></td>
+            <td>১৯ নভেম্বর, role তৈরির সময়। যাতে আপনি সব দেখতে পারেন।</td>
+            <td>md salahin<small>২২ নভেম্বর যোগ করেছি</small></td>
+          </tr>
+          <tr>
+            <td><span class="who">salahin1999@gmail.com</span></td>
+            <td><span class="chip c-owner">owner</span> <span class="chip c-admin">platform-admin</span></td>
+            <td>২২ নভেম্বর। আপনি এটা দিয়ে লগইন করতে চেয়েছিলেন।</td>
+            <td>Salahin</td>
+          </tr>
+          <tr>
+            <td><span class="who">salahin@yopmail.com</span></td>
+            <td><span class="chip c-owner">owner</span></td>
+            <td>২২ নভেম্বর। email পরীক্ষার জন্য। yopmail সবার জন্য খোলা, তাই platform-admin দিইনি।</td>
+            <td>Salahin Test</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note"><b>clouduser কী?</b> এটা Blocks-এর নিজের সাধারণ role, সব account-এ থাকে। আমাদের app এটা দিয়ে কিছু খোলে না, তাই তালিকায় দেখাইনি।</p>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <span class="q">প্রশ্ন ৩ · এটা কি আমার ব্যবসায় ছিল?</span>
+    <p class="answer">চারটা role আপনার PRD থেকেই এসেছে। শুধু দেওয়ার পদ্ধতিটা এখন অস্থায়ী।</p>
+    <p>আসল ব্যবসায় role এভাবে আসবে, কেউ হাতে কমান্ড চালাবে না:</p>
+    <div class="flow">
+      <div class="step"><span class="dot d-admin">১</span><div class="body">
+        <div class="top"><h3>Admin নতুন জিম খোলেন, Owner-এর email দেন</h3><span class="chip c-part">ফেজ ৩</span></div>
+        <span>Owner-এর account তৈরি হয় <b>owner</b> role সহ, আর তিনি Staff তালিকায় ওঠেন।</span>
+      </div></div>
+      <div class="step"><span class="dot d-owner">২</span><div class="body">
+        <div class="top"><h3>Owner email পান, নিজের password ঠিক করেন</h3><span class="chip c-yes">কাজ করে ✓</span></div>
+        <span>আজ yopmail দিয়ে আপনি ঠিক এটাই করলেন।</span>
+      </div></div>
+      <div class="step"><span class="dot d-owner">৩</span><div class="body">
+        <div class="top"><h3>Owner Staff পাতায় email লিখে role বাছেন</h3><span class="chip c-part">এখন · কাজ ২.৪</span></div>
+        <span>Front desk না Instructor। এক চাপেই দুটো চাবি তৈরি হয়: role আর Staff তালিকায় নাম।</span>
+      </div></div>
+      <div class="step"><span class="dot d-desk">৪</span><div class="body">
+        <div class="top"><h3>স্টাফ email পান, password ঠিক করে লগইন করেন</h3><span class="chip c-part">এখন · কাজ ২.৪</span></div>
+        <span>লগইন করেই নিজের menu আর নিজের জিম দেখেন।</span>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <span class="q">প্রশ্ন ৪ · আমার ব্যবসার পুরো পথটা কী?</span>
+    <p class="answer">একটা জিমের এক দিন, শুরু থেকে শেষ।</p>
+    <div class="legend">
+      <span class="chip c-yes">তৈরি ✓</span><span class="chip c-part">এখন</span><span class="chip c-no">পরে</span>
+    </div>
+    <div class="flow">
+      <div class="step"><span class="dot d-admin">১</span><div class="body">
+        <div class="top"><h3>জিম খোলা</h3><span class="chip c-no">পরে · ফেজ ৩</span></div>
+        <span>আমরা (Admin) নতুন জিম খুলি আর তার Owner বানাই।</span>
+      </div></div>
+      <div class="step"><span class="dot d-owner">২</span><div class="body">
+        <div class="top"><h3>জিম সাজানো</h3><span class="chip c-part">কিছু তৈরি · বাকি ফেজ ৩–৪</span></div>
+        <ul><li>শাখা আর রুম, grace days (৩ দিন, Owner বদলাতে পারেন)</li><li>পাসের ধরন আর দাম, যেমন Monthly Gym ৳১,৫০০</li><li>ক্লাসের ধরন আর সাপ্তাহিক রুটিন</li><li>স্টাফ invite (কাজ ২.৪)</li></ul>
+      </div></div>
+      <div class="step"><span class="dot d-desk">৩</span><div class="body">
+        <div class="top"><h3>মেম্বার যোগ আর পাস বিক্রি</h3><span class="chip c-no">পরে · ফেজ ৪–৫</span></div>
+        <span>Front desk নতুন মেম্বার যোগ করেন (ছবি সহ), পাস বিক্রি করেন, <b>শুধু নগদ</b> টাকা নেন, রসিদ দেন। প্রতিটা টাকার হিসাব থাকে, কিছুই মোছা যায় না।</span>
+      </div></div>
+      <div class="step"><span class="dot d-member">৪</span><div class="body">
+        <div class="top"><h3>মেম্বার জিমে আসেন, Check-in</h3><span class="chip c-no">পরে · ফেজ ৫</span></div>
+        <span>Front desk নাম বা ফোনের শেষ ৪ সংখ্যা লেখেন, app সাথে সাথে বলে দেয়:</span>
+        <div class="trio">
+          <div class="c-yes">পাস চালু ✓ ঢুকতে পারবেন</div>
+          <div class="c-part">grace চলছে ⚠ (৩ দিনের মধ্যে)</div>
+          <div class="c-no">পাস শেষ ✗ এখনই renew</div>
+        </div>
+      </div></div>
+      <div class="step"><span class="dot d-coach">৫</span><div class="body">
+        <div class="top"><h3>ক্লাস</h3><span class="chip c-part">রুটিন আছে · নতুন করে ফেজ ৪</span></div>
+        <span>Instructor নিজের ক্লাসের তালিকা দেখেন।</span>
+      </div></div>
+      <div class="step"><span class="dot d-desk">৬</span><div class="body">
+        <div class="top"><h3>দিনের শেষে নগদ হিসাব বন্ধ</h3><span class="chip c-no">পরে · ফেজ ৫</span></div>
+        <span>Front desk ড্রয়ারের টাকা গুনে মেলান। Owner সব কাউন্টারের হিসাব দেখেন।</span>
+      </div></div>
+      <div class="step"><span class="dot d-owner">৭</span><div class="body">
+        <div class="top"><h3>Owner সব দেখেন</h3><span class="chip c-no">পরে · ফেজ ৫</span></div>
+        <span>Today পাতায় দিনের অবস্থা, সব পেমেন্ট, কে কী করল তার তালিকা (Activity)। পাস শেষ হওয়ার আগে মেম্বারকে email বা app-এ জানানো হয়।</span>
+      </div></div>
+    </div>
+    <p class="note"><b>এখন পর্যন্ত তৈরি:</b> লগইন, password ভুলে গেলে email, দুই ভাষা, role অনুযায়ী menu, আর "শুধু নিজের জিম দেখা"। মানে <b>দরজা আর চাবির কাজ</b> শেষ। জিমের দৈনিক কাজ (মেম্বার, পাস, টাকা, check-in) আসবে ফেজ ৪ আর ৫-এ।</p>
+  </section>
+
+  <!-- 5 -->
+  <section>
+    <span class="q">বোনাস · আমি পরীক্ষা করলে আপনি কি দেখতে পারবেন?</span>
+    <p class="answer">হ্যাঁ, পারবেন।</p>
+    <p>এতদিন পরীক্ষা চালিয়েছি <b>অদৃশ্য Chrome</b>-এ (headless)। কাজ হয়, কিন্তু কোনো জানালা খোলে না, তাই আপনি দেখতে পাননি, শুধু screenshot পেয়েছেন। এরপর থেকে পরীক্ষা চালাব <b>খোলা Chrome জানালায়</b>: আপনার পর্দায় একটা Chrome খুলবে, আর আপনি নিজের চোখে দেখবেন কীভাবে সে email লেখে, বোতাম চাপে, পাতা বদলায়।</p>
+  </section>
+
+  <footer>Pulse Studio demo · SELISE Blocks dev · ২২ নভেম্বর ২০২৬</footer>
+</div>
