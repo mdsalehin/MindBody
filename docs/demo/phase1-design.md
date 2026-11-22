@@ -238,6 +238,8 @@ The current "Start here" page becomes the Owner's setup checklist inside Studio 
 
 ## 7. Open points
 
+- **Staff invite key (2.4):** Blocks resolves a Logic Function's `{{secret.…}}` as the calling user. The staff-access function's machine-key secret must therefore be readable by the owner role, which lets any owner read it. Fine for the demo. Real software needs the IAM calls done without exposing the key to owners (for example a platform-run service or a narrower Blocks feature).
+
 - Studio isolation option: decided by the spike (§2).
 - Whether an Owner can call IAM user creation from the browser. Assumed no, so it goes through a Logic Function with its own credentials. To verify in phase 2.
 - Blocks Release builds from the GitHub repo. The app lives in `web/` (Dockerfile there). Check whether Release supports a subfolder or needs the Dockerfile at the root. Phase 1, task 1.19.

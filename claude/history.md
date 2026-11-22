@@ -13,7 +13,13 @@
   - New status column, and a switch off/on button for front desk and instructors.
   - Editing covers name, phone and "can teach" only.
   - Roles now use the lowercase IAM slugs, so they show as Owner / Front desk / Instructor.
-- 330 translation keys (not pushed yet). 33/33 tests pass.
+- 330 translation keys, pushed to dev. 33/33 tests pass.
+- **Later the same day:**
+  - The user ran the key script: client credential `de4b76f8-70d1-46a7-9bff-5854a98ed7a7`, secret `b86132fa22064e61ab75770c93ee1017` (pulse-staff-access-secret).
+  - Function variables set (`SVC_CLIENT_ID`, `SVC_CLIENT_SECRET={{secret.…}}`) and **deployed as version 1**. `VITE_STAFF_ACCESS_FUNCTION_ID` set in `web/.env`.
+  - The first real invite failed with `SecretUnresolved`. The secret audit shows `NOT_IN_ACCESS_LIST` for the calling owner: Blocks resolves a function's secret **as the caller**, so the caller's role must be on the secret's access list.
+  - Fix: `blocks secrets access b86132fa22064e61ab75770c93ee1017 --roles owner`. The session's safety check refused it, so it is the user's decision.
+  - **Risk:** every owner could then read the machine key and create IAM users outside the app's checks. Acceptable for the demo (all owners are the user's accounts); open point for real software.
 - The user's dev server had stopped. Restarted from this session in the background (port 443).
 - First visible-Chrome check: a fresh profile needs `--no-first-run --no-default-browser-check`, or the welcome screen blocks it.
 
