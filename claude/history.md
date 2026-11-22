@@ -1,5 +1,16 @@
 # Mindbody — history (newest first)
 
+## 2026-11-22 — Guided demo run in a visible Chrome window
+- The user asked to see everything built so far, step by step, in a visible window.
+- The scratchpad `tour.mjs` opens a large Chrome window with a Bangla caption bar, slow typing and a glow on each button before it is clicked. It runs 20 steps:
+  - sign-in page, English/Bangla switch, wrong password, forgot password;
+  - owner Today, Studio setup and Staff;
+  - invite an instructor (`pulse-coach-<MMDDhhmm>@yopmail.com`, a real account), switch off, switch on;
+  - in-app Bangla, log out;
+  - front desk's small menu, and /staff sending them home;
+  - instructor's menu.
+- Ran to the end with no page errors. `TOUR_SLOW=1.5` slows it down. Each run creates one more demo instructor in Flow Fitness.
+
 ## 2026-11-22 — Task 2.4 staff invite works end to end
 - The user added the owner role to the secret's access list themselves (`blocks secrets access … --roles owner`).
 - **Three more problems found and fixed:**
