@@ -6,6 +6,7 @@
 - Mail itself is configured: the project uses Blocks' default SMTP (sender "Selise Blocks", blocks@selise.io). `blocks mail mailbox list` shows nothing for IAM's own mails.
 - **Done (the user's standing ok):** created IAM user salahin1999@gmail.com with roles clouduser, owner, platform-admin. It is inactive until the user opens the activation email (Blocks' AccountActivation, link valid 24 h) and sets a password. Linked to Flow Fitness as owner (StaffMember "Salahin").
 - No OTP: the reset and invite mails carry a link only (OTP/SMS is out of the demo).
+- Also created **salahin@yopmail.com** at the user's request, as a test inbox (roles clouduser + owner only, no platform-admin, because yopmail inboxes are public). Linked to Flow Fitness as owner (StaffMember "Salahin Test"). Inactive until activated from its email.
 - **Standing ok from the user (2026-11-22):** "always ok, solve it, don't wait". Cloud steps still get a dry run first; destructive steps still get asked.
 
 ## 2026-11-22 — Task 2.3 "my studio": each person sees only their studio
