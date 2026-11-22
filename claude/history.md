@@ -1,5 +1,22 @@
 # Mindbody — history (newest first)
 
+## 2026-11-22 — Task 2.4 staff invite: code done, waiting on the machine key
+- **Design:** Logic Function `staff-access` (id `60abf3b2-d259-42a3-a7c1-3608cc5502a5`, POST, Token auth, role owner, sync). Code is in `web/functions/staff-access/index.js`, a single file because Blocks uploads only index.js. Its checks are tested in `index.test.js`.
+  - `invite` checks the request, refuses an email already on the studio's staff list, creates the IAM user (roles clouduser + frontdesk/instructor; no password, so IAM sends the activation mail), writes the StaffMember row with the owner's own token, and writes AuditLog.
+  - `status` switches an IAM user off or on, sets StaffMember.status (`active` / `disabled`) and writes AuditLog. An owner can't switch themselves or other owners.
+- **IAM power** comes from a client credential `pulse-staff-access` that has only the IAM create / activate / deactivate / manage-roles permissions. Its secret goes in a Blocks secret (`SVC_CLIENT_SECRET` variable) and never reaches the browser.
+  - The session's safety check refused to let me create that credential, so `web/scripts/setup-staff-access-key.sh` does it. The user runs it; it prints only the client id and secret id.
+  - After that: set `SVC_CLIENT_ID` / `SVC_CLIENT_SECRET={{secret.<id>}}` on the function, deploy, and set `VITE_STAFF_ACCESS_FUNCTION_ID` in `web/.env`.
+- Function saved and built in dev (not deployed). A test run without an owner answers `owner_only`.
+- **Staff page:**
+  - "Invite staff" (name, email, Front desk / Instructor, phone, can teach) replaces "Add staff". It is disabled with a note until the function id is set.
+  - New status column, and a switch off/on button for front desk and instructors.
+  - Editing covers name, phone and "can teach" only.
+  - Roles now use the lowercase IAM slugs, so they show as Owner / Front desk / Instructor.
+- 330 translation keys (not pushed yet). 33/33 tests pass.
+- The user's dev server had stopped. Restarted from this session in the background (port 443).
+- First visible-Chrome check: a fresh profile needs `--no-first-run --no-default-browser-check`, or the welcome screen blocks it.
+
 ## 2026-11-22 — Explainer: where roles come from, and the business flow
 - The user asked where roles come from when signing in, who gave the existing users their roles, whether this was in the business, and what the business flow is.
 - Answered in `docs/prd/PulseStudio-RolesFlow-bn.html` (published at https://claude.ai/artifact/YDUVgPELkraq3DvN3Yd9vf):

@@ -8,8 +8,11 @@ import { useMyStudio } from "../../lib/studio/StudioProvider";
 export type Studio = { name: string; currencyCode: string; timeZone: string; primaryColor: string; logoUrl: string; freeCancelHours: number };
 export type Location = { name: string; address: string; isArchived: boolean };
 export type Room = { locationId: string; name: string; capacity: number; isArchived: boolean };
-export type StaffRole = "Owner" | "FrontDesk" | "Instructor";
-export type StaffMember = { fullName: string; email: string; phone: string; role: StaffRole; canTeach: boolean; isArchived: boolean };
+/** Same slugs as the Blocks IAM roles. */
+export type StaffRole = "owner" | "frontdesk" | "instructor";
+/** "disabled" when the owner switched the person off (their login is off too). */
+export type StaffStatus = "active" | "disabled";
+export type StaffMember = { fullName: string; email: string; phone: string; role: StaffRole; canTeach: boolean; isArchived: boolean; status: StaffStatus; userId: string };
 export type ClassType = { name: string; description: string; durationMinutes: number; defaultCapacity: number; color: string; isArchived: boolean };
 export type ScheduleRule = {
   classTypeId: string; roomId: string; instructorId: string;
@@ -31,7 +34,7 @@ export const stores = {
   studio: recordStore<Studio>("Studio", "Studios", ["name", "currencyCode", "timeZone", "primaryColor", "logoUrl", "freeCancelHours"]),
   location: recordStore<Location>("Location", "Locations", ["name", "address", "isArchived"]),
   room: recordStore<Room>("Room", "Rooms", ["locationId", "name", "capacity", "isArchived"]),
-  staff: recordStore<StaffMember>("StaffMember", "StaffMembers", ["fullName", "email", "phone", "role", "canTeach", "isArchived"]),
+  staff: recordStore<StaffMember>("StaffMember", "StaffMembers", ["fullName", "email", "phone", "role", "canTeach", "isArchived", "status", "userId"]),
   classType: recordStore<ClassType>("ClassType", "ClassTypes", ["name", "description", "durationMinutes", "defaultCapacity", "color", "isArchived"]),
   rule: recordStore<ScheduleRule>("ScheduleRule", "ScheduleRules", ["classTypeId", "roomId", "instructorId", "daysOfWeek", "startTime", "startDate", "weeks", "capacity"]),
   session: recordStore<ClassSession>("ClassSession", "ClassSessions", ["ruleId", "classTypeId", "roomId", "instructorId", "startAt", "endAt", "capacity", "status"])
