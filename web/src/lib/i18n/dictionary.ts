@@ -280,7 +280,7 @@ export const defaultDictionary = {
   "role.frontdesk": "Front desk",
   "role.instructor": "Instructor",
   "today.greeting": "Hello, {name}",
-  "today.roleLine": "{date} · {role}",
+  "today.roleLine": "{studio} · {role} · {date}",
   "today.action.checkIn.title": "Check in a member",
   "today.action.checkIn.hint": "Search by name or last 4 digits",
   "today.action.sell.title": "Sell a pass",
@@ -308,7 +308,12 @@ export const defaultDictionary = {
   "soon.about.activity": "Who did what and when: payments, voids, passes and staff changes.",
   "soon.about.studios": "All studios on Pulse Studio, and opening a new studio with its owner.",
   "norole.title": "Your account has no Pulse Studio role yet",
-  "norole.text": "Ask your studio owner to invite you, then sign in again."
+  "norole.text": "Ask your studio owner to invite you, then sign in again.",
+  "nostudio.title": "Your account isn't linked to a studio yet",
+  "nostudio.text": "Ask your studio owner to add you on the Staff page with this email, then sign in again.",
+  "nostudio.failedTitle": "Couldn't load your studio",
+  "nostudio.failedText": "Check the internet connection and try again.",
+  "nostudio.retry": "Try again"
 } as const;
 
 export type TranslationKey = keyof typeof defaultDictionary;

@@ -282,7 +282,7 @@ export const bnDictionary: Record<TranslationKey, string> = {
   "role.frontdesk": "Front desk",
   "role.instructor": "Instructor",
   "today.greeting": "স্বাগতম, {name}",
-  "today.roleLine": "{date} · {role}",
+  "today.roleLine": "{studio} · {role} · {date}",
   "today.action.checkIn.title": "মেম্বার check-in করুন",
   "today.action.checkIn.hint": "নাম বা ফোনের শেষ ৪ সংখ্যা দিয়ে খুঁজুন",
   "today.action.sell.title": "পাস বিক্রি করুন",
@@ -310,5 +310,10 @@ export const bnDictionary: Record<TranslationKey, string> = {
   "soon.about.activity": "কে কখন কী করল: টাকা, বাতিল, পাস আর স্টাফের বদল।",
   "soon.about.studios": "Pulse Studio-র সব স্টুডিও, আর নতুন স্টুডিও ও তার Owner খোলা।",
   "norole.title": "আপনার account-এ এখনো Pulse Studio-র কোনো role নেই",
-  "norole.text": "স্টুডিওর Owner-কে invite পাঠাতে বলুন, তারপর আবার লগইন করুন।"
+  "norole.text": "স্টুডিওর Owner-কে invite পাঠাতে বলুন, তারপর আবার লগইন করুন।",
+  "nostudio.title": "আপনার account এখনো কোনো স্টুডিওর সাথে যুক্ত নয়",
+  "nostudio.text": "স্টুডিওর Owner-কে বলুন Staff পাতায় এই email দিয়ে আপনাকে যোগ করতে, তারপর আবার লগইন করুন।",
+  "nostudio.failedTitle": "আপনার স্টুডিওর তথ্য আনা যায়নি",
+  "nostudio.failedText": "ইন্টারনেট দেখে আবার চেষ্টা করুন।",
+  "nostudio.retry": "আবার চেষ্টা করুন"
 };

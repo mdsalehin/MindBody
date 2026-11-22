@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { recordStore } from "../../lib/blocks/records";
 import type { WithId } from "../../lib/blocks/records";
+import { useMyStudio } from "../../lib/studio/StudioProvider";
 
 // Field names match blocks/data/schemas/*.json exactly.
 
@@ -37,23 +38,37 @@ export const stores = {
 };
 
 type StoreName = keyof typeof stores;
-type RecordOf<K extends StoreName> = Parameters<(typeof stores)[K]["create"]>[0];
+type RecordOf<K extends StoreName> = Parameters<(typeof stores)[K]["create"]>[1];
 
-/** Loads every record of one table; cached by React Query. */
+/** The signed-in person's studio id; every read and write below is limited to it. */
+export function useStudioId(): string | undefined {
+  return useMyStudio()?.studioId;
+}
+
+/** Loads every record of one table for the signed-in person's studio; cached by React Query. */
 export function useRecords<K extends StoreName>(name: K) {
+  const studioId = useStudioId();
   return useQuery({
-    queryKey: ["records", name],
-    queryFn: () => stores[name].listAll() as Promise<(RecordOf<K> & WithId)[]>
+    queryKey: ["records", studioId, name],
+    queryFn: () => stores[name].listAll(studioId as string) as Promise<(RecordOf<K> & WithId)[]>,
+    enabled: Boolean(studioId)
   });
 }
 
-/** Create / update / delete for one table; refreshes its list afterwards. */
+/** Create / update / delete for one table; new records go into the person's studio. */
 export function useRecordMutations<K extends StoreName>(name: K) {
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["records", name] });
+  const studioId = useStudioId();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["records", studioId, name] });
   const store = stores[name] as unknown as ReturnType<typeof recordStore<RecordOf<K>>>;
   return {
-    create: useMutation({ mutationFn: (input: RecordOf<K>) => store.create(input), onSuccess: refresh }),
+    create: useMutation({
+      mutationFn: (input: RecordOf<K>) => {
+        if (!studioId) throw new Error("No studio for this account.");
+        return store.create(studioId, input);
+      },
+      onSuccess: refresh
+    }),
     update: useMutation({ mutationFn: ({ itemId, input }: { itemId: string; input: Partial<RecordOf<K>> }) => store.update(itemId, input), onSuccess: refresh }),
     remove: useMutation({ mutationFn: (itemId: string) => store.remove(itemId), onSuccess: refresh })
   };

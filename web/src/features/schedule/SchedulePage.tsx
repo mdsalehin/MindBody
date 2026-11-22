@@ -7,7 +7,7 @@ import { FormField } from "../../shared/ui/FormField";
 import { SelectField } from "../../shared/ui/SelectField";
 import { Modal } from "../../shared/ui/Modal";
 import { Alert } from "../../shared/ui/Alert";
-import { byId, stores, useRecordMutations, useRecords } from "../studio/model";
+import { byId, stores, useRecordMutations, useRecords, useStudioId } from "../studio/model";
 import type { ClassSession } from "../studio/model";
 import type { WithId } from "../../lib/blocks/records";
 import { MAX_WEEKS, planClasses, startOfWeek, toDateInput } from "./scheduling";
@@ -111,6 +111,7 @@ function AddClassDialog({ existing, defaultDate, onClose }: { existing: Session[
   const { t } = useT();
   const { dayFormat, timeFormat } = useFormats();
   const queryClient = useQueryClient();
+  const studioId = useStudioId();
   const types = (useRecords("classType").data ?? []).filter((t) => !t.isArchived);
   const rooms = (useRecords("room").data ?? []).filter((r) => !r.isArchived);
   const teachers = (useRecords("staff").data ?? []).filter((s) => !s.isArchived && s.canTeach);
@@ -144,14 +145,14 @@ function AddClassDialog({ existing, defaultDate, onClose }: { existing: Session[
 
   async function save(event: FormEvent) {
     event.preventDefault();
-    if (!check || !canSave || !type) return;
+    if (!check || !canSave || !type || !studioId) return;
     setSaving(true);
     setSaveError("");
     try {
-      const ruleId = await stores.rule.create({ classTypeId, roomId, instructorId, daysOfWeek, startTime, startDate: new Date(startDate).toISOString(), weeks, capacity: spots });
+      const ruleId = await stores.rule.create(studioId, { classTypeId, roomId, instructorId, daysOfWeek, startTime, startDate: new Date(startDate).toISOString(), weeks, capacity: spots });
       if (!ruleId) throw new Error(t("schedule.error.noRuleId"));
       for (const occurrence of check.occurrences) {
-        await stores.session.create({
+        await stores.session.create(studioId, {
           ruleId, classTypeId, roomId, instructorId, capacity: spots, status: "Scheduled",
           startAt: occurrence.startAt.toISOString(), endAt: occurrence.endAt.toISOString()
         });

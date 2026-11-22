@@ -37,7 +37,12 @@ function StudioProfile() {
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    if (existing) setForm({ ...EMPTY_STUDIO, ...existing });
+    // Blocks sends null for a field never saved (the sample studio has no colour or logo);
+    // fall back to the empty value so every input stays controlled.
+    if (existing) {
+      const keys = Object.keys(EMPTY_STUDIO) as (keyof Studio)[];
+      setForm(Object.fromEntries(keys.map((key) => [key, existing[key] ?? EMPTY_STUDIO[key]])) as Studio);
+    }
   }, [existing]);
 
   async function save(event: FormEvent) {

@@ -1,5 +1,25 @@
 # Mindbody — history (newest first)
 
+## 2026-11-22 — Gmail account for the user; reset email never came
+- The user tried to sign in with salahin1999@gmail.com and asked for a reset link; nothing arrived.
+- **Cause:** that address had no account in the project. IAM answers `isSuccess: true` to `recover` for unknown addresses and sends nothing (on purpose, so nobody can probe for accounts). My earlier test only checked that IAM accepts the request, not that mail is delivered (test users are @example.com).
+- Mail itself is configured: the project uses Blocks' default SMTP (sender "Selise Blocks", blocks@selise.io). `blocks mail mailbox list` shows nothing for IAM's own mails.
+- **Done (the user's standing ok):** created IAM user salahin1999@gmail.com with roles clouduser, owner, platform-admin. It is inactive until the user opens the activation email (Blocks' AccountActivation, link valid 24 h) and sets a password. Linked to Flow Fitness as owner (StaffMember "Salahin").
+- No OTP: the reset and invite mails carry a link only (OTP/SMS is out of the demo).
+- **Standing ok from the user (2026-11-22):** "always ok, solve it, don't wait". Cloud steps still get a dry run first; destructive steps still get asked.
+
+## 2026-11-22 — Task 2.3 "my studio": each person sees only their studio
+- Sign-in work (2.1, 2.2) committed and pushed as 08ed3ed. Texts pushed to dev with the user's ok. That commit message lacks the blank line after its first line; left as is (fixing it would need a force push).
+- **How the studio is found:** `StudioProvider` (`src/lib/studio/`) reads the StaffMember row whose `userId` is the signed-in IAM user id (`auth.userInfo().sub`, the same as `iam.me().data.itemId`), then that studio's name. `pickMyStudio` skips disabled, archived, test (`rule-test`) and studio-less rows. Tested.
+- **Reads and writes:** `recordStore.listAll(studioId)` asks Blocks for that studio only (`filter: { studioId }`, server side). `create(studioId, input)` stamps the studio on new rows. `useRecords` / `useRecordMutations` take the studio from the provider. Checked in dev: owner sees 20 of 22 members (the 2 are test rows). Old rows from before `studioId` existed no longer show.
+- **No studio:** a studio role without a staff row gets a "not linked to a studio yet" screen with Log out (or "Try again" if loading failed). A platform admin is never stopped: without a staff row, studio pages are just empty.
+- The user's office account had no staff row (empty studio pages). Now linked to Flow Fitness as owner (StaffMember "md salahin").
+- Sidebar shows the studio name under "Pulse Studio". Today greets by the staff name (e.g. "Hello, Nadia Akter") and its line becomes "Flow Fitness · Owner · date".
+- Fix: Studio setup crashed into React warnings because the sample studio has null colour/logo fields; the form now falls back to empty values.
+- Checked in headless Chrome as owner, front desk and instructor (scratchpad `studioflow.mjs`): Flow Fitness only, no browser errors.
+- Seen for 2.4: StaffMember.role is lowercase in data ("owner") while the Staff page expects "Owner", so it shows the raw value.
+- 308 translation keys (+5), pushed to dev; a pull matches. 27/27 tests, lint and build pass.
+
 ## 2026-11-20 — Phase 2 started: task 2.1 own sign-in page, 2.2 forgot password
 - **Sign-in page** (`/login`), built from the Login design board: brand panel, English/বাংলা switch, email + password with show/hide, "Forgot password?" link, invite note. It calls `auth.login({ username, password, grant_type: "password" })`. The Blocks hosted-login redirect and `/login/callback` page are gone.
 - **What Blocks does (checked):**

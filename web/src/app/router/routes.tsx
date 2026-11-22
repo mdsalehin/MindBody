@@ -15,6 +15,7 @@ import { TodayPage } from "../../features/today/TodayPage";
 import { comingSoon } from "../../features/soon/ComingSoonPage";
 import { RoleGate } from "./RoleGate";
 import { safeReturnTo } from "../../lib/auth/signIn";
+import { StudioProvider } from "../../lib/studio/StudioProvider";
 
 // Every page; which roles may open each one is in app/layout/navItems.ts.
 const protectedRoutes = {
@@ -81,9 +82,11 @@ export function AppRouter() {
   return (
     <RequireAuth currentPath={path} onNavigate={navigate}>
       <RoleGate path={path} onNavigate={navigate}>
-        <AppShell activePath={path} onNavigate={navigate}>
-          <Page />
-        </AppShell>
+        <StudioProvider>
+          <AppShell activePath={path} onNavigate={navigate}>
+            <Page />
+          </AppShell>
+        </StudioProvider>
       </RoleGate>
     </RequireAuth>
   );

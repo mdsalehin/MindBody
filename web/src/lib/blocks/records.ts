@@ -7,7 +7,6 @@ import { blocksClient } from "./client";
 export type WithId = { itemId: string };
 
 const PAGE_SIZE = 100;
-export const TEST_STUDIO = "rule-test";
 
 type ListResponse<T> = {
   data?: Record<string, { items?: T[]; totalCount?: number } | undefined> & { items?: T[]; totalCount?: number };
@@ -33,27 +32,36 @@ function readItemId(response: unknown): string | undefined {
  * schemaName: the Blocks schema (e.g. "Room").
  * querySchema: its generated plural, read from `blocks data schema list` (e.g. "Rooms").
  * fields: the schema fields to fetch.
+ *
+ * Every row carries a studioId. Pages read and write only the signed-in person's studio
+ * (lib/studio/StudioProvider), so rows of other studios, old rows without a studioId and
+ * the data-rules test rows (studioId "rule-test") are never loaded.
  */
 export function recordStore<T extends object>(schemaName: string, querySchema: string, fields: (keyof T & string)[]) {
-  // studioId is always read so rows can be told apart by studio.
   const collection = blocksClient.data.collection<T>(schemaName, { fields: [...fields, "studioId"] as (keyof T & string)[] });
 
-  return {
-    /** Every record, following pages until all are loaded. */
-    async listAll(): Promise<(T & WithId)[]> {
-      const all: (T & WithId)[] = [];
-      for (let pageNo = 1; ; pageNo++) {
-        const page = readPage<T & { ItemId?: string; itemId?: string }>(await collection.list({ pageNo, pageSize: PAGE_SIZE }), querySchema);
-        for (const item of page.items) {
-          const itemId = item.ItemId ?? item.itemId;
-          // Rows written by the data-rules test (docs/demo/phase1-design.md §4b) are never shown.
-          if (itemId && (item as { studioId?: string }).studioId !== TEST_STUDIO) all.push({ ...item, itemId } as T & WithId);
-        }
-        if (page.items.length < PAGE_SIZE || all.length >= page.totalCount) return all;
+  /** Every record matching `filter` (field: value pairs), following pages until all are loaded. */
+  async function listWhere(filter: Record<string, string>): Promise<(T & WithId)[]> {
+    const all: (T & WithId)[] = [];
+    for (let pageNo = 1; ; pageNo++) {
+      const page = readPage<T & { ItemId?: string; itemId?: string }>(await collection.list({ pageNo, pageSize: PAGE_SIZE, filter }), querySchema);
+      for (const item of page.items) {
+        const itemId = item.ItemId ?? item.itemId;
+        if (itemId) all.push({ ...item, itemId } as T & WithId);
       }
+      if (page.items.length < PAGE_SIZE || all.length >= page.totalCount) return all;
+    }
+  }
+
+  return {
+    listWhere,
+    /** Every record of one studio. */
+    listAll(studioId: string): Promise<(T & WithId)[]> {
+      return listWhere({ studioId });
     },
-    async create(input: T): Promise<string | undefined> {
-      return readItemId(await collection.create(input));
+    /** Saves a new record in the given studio. */
+    async create(studioId: string, input: T): Promise<string | undefined> {
+      return readItemId(await collection.create({ ...input, studioId }));
     },
     async update(itemId: string, input: Partial<T>): Promise<void> {
       await collection.update(itemId, input);

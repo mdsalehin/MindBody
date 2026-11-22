@@ -1,5 +1,6 @@
 import type { MouseEvent } from "react";
 import { userDisplayName, useCurrentUser } from "../profile/useCurrentUser";
+import { useMyStudio } from "../../lib/studio/StudioProvider";
 import { hasAnyRole } from "../../lib/auth/roles";
 import { useAppRoles } from "../../lib/auth/useAppRoles";
 import type { AppRole } from "../../lib/auth/roles";
@@ -31,14 +32,16 @@ export function TodayPage() {
   const { t, language } = useT();
   const { roles } = useAppRoles();
   const profile = useCurrentUser().data?.data;
+  // The studio's own name for the person (their staff row) comes first; a platform admin has none.
+  const studio = useMyStudio();
   const date = new Date().toLocaleDateString(dateLocale(language), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const roleNames = roles.map((role) => t(ROLE_LABEL[role])).join(", ");
 
   return (
     <section className="today">
       <header className="today-head">
-        <h1>{t("today.greeting", { name: userDisplayName(profile) })}</h1>
-        <p className="muted-text">{t("today.roleLine", { date, role: roleNames })}</p>
+        <h1>{t("today.greeting", { name: studio?.fullName || userDisplayName(profile) })}</h1>
+        <p className="muted-text">{studio ? t("today.roleLine", { studio: studio.studioName, date, role: roleNames }) : `${date} · ${roleNames}`}</p>
       </header>
       <div className="today-actions">
         {actionsFor(roles).map((action, index) => (

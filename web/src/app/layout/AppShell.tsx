@@ -8,6 +8,7 @@ import { UserMenu } from "./UserMenu";
 import { useT } from "../../lib/i18n/LocalizationProvider";
 import { hasAnyRole } from "../../lib/auth/roles";
 import { useAppRoles } from "../../lib/auth/useAppRoles";
+import { useMyStudio } from "../../lib/studio/StudioProvider";
 import type { TranslationKey } from "../../lib/i18n/dictionary";
 
 const SECTION_LABEL: Partial<Record<string, TranslationKey>> = { studio: "nav.section.studio", admin: "nav.section.admin" };
@@ -37,6 +38,7 @@ export function AppShell({ activePath, children, onNavigate }: { activePath: str
   // nothing on screen can bring navigation back.
   const collapsed = collapsedPref || isMobile;
   const { roles } = useAppRoles();
+  const studioName = useMyStudio()?.studioName;
   const items = navItems.filter((item) => hasAnyRole(roles, item.roles));
   const activeItem = items.find((item) => item.href === activePath);
 
@@ -51,7 +53,10 @@ export function AppShell({ activePath, children, onNavigate }: { activePath: str
           {collapsed ? null : (
             <a className="brand" href="/" onClick={(event) => { event.preventDefault(); onNavigate("/"); }}>
               <span className="brand-mark"><Activity size={16} /></span>
-              <span>{t("app.name")}</span>
+              <span className="brand-text">
+                <span>{t("app.name")}</span>
+                {studioName ? <span className="brand-studio">{studioName}</span> : null}
+              </span>
             </a>
           )}
           {/* Hidden on mobile by CSS (nothing to toggle -- the rail is always
