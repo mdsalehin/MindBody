@@ -29,7 +29,7 @@ Blocks SSO sets a **Secure, domain-scoped** session-related cookie as part of th
 
 1. Find the app's registered Blocks domain in the Blocks OS project settings, or ask whoever created the project. It must match the OIDC redirect URI's host.
 2. Point it at your machine — add to your hosts file (`/etc/hosts`, or `C:\Windows\System32\drivers\etc\hosts` as Administrator): `127.0.0.1  <domain>`.
-3. Confirm `.env` has `VITE_BLOCKS_DEV_HOST=<domain>` (generated from `--app-domain`) and `VITE_BLOCKS_DEV_PORT=5173`.
+3. Confirm `.env` has `VITE_BLOCKS_DEV_HOST=<domain>` (generated from `--app-domain`) and `VITE_BLOCKS_DEV_PORT` (443 here, so the app answers on the bare domain where Blocks redirects; on macOS a port below 1024 makes Vite listen on all interfaces).
 4. Generate a local HTTPS cert for that exact domain: `npm run cert`. Trust it in your OS store to remove the browser warning (command printed by the script), then restart the browser.
 5. `npm run dev` -> open `https://<domain>:<port>` (not `localhost`).
 6. Register that exact origin's `/login/callback` as a redirect URI on the OIDC client — byte-for-byte, including the port.

@@ -1,5 +1,11 @@
 # Mindbody — history (newest first)
 
+## 2026-11-22 — Fix: the app address without :5173 didn't open
+- The user opened https://dfeepq.slsblx.com/ (no port) after signing in and got "can't connect".
+- **Cause:** the hosts file points dfeepq.slsblx.com to this computer, and the dev server only listened on 5173; nothing answered on 443. Blocks' own activation and reset pages send people back to the bare domain, so every invited person would land there.
+- **Fix:** `VITE_BLOCKS_DEV_PORT=443` in `web/.env` (and `.env.example`). `vite.config.ts` listens on all interfaces when the port is below 1024, because macOS allows that for a normal user but not on 127.0.0.1. The user's running dev server restarted on its own and now serves https://dfeepq.slsblx.com/.
+- Checked in headless Chrome: owner signs in on the bare domain; Today and Members load. The :5173 address no longer works.
+
 ## 2026-11-22 — Gmail account for the user; reset email never came
 - The user tried to sign in with salahin1999@gmail.com and asked for a reset link; nothing arrived.
 - **Cause:** that address had no account in the project. IAM answers `isSuccess: true` to `recover` for unknown addresses and sends nothing (on purpose, so nobody can probe for accounts). My earlier test only checked that IAM accepts the request, not that mail is delivered (test users are @example.com).

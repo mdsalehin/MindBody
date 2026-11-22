@@ -25,7 +25,10 @@ export default defineConfig(({ mode }) => {
       // protection) -- without this, a custom domain 404s with "Blocked
       // request. This host is not allowed" even once hosts + cert are set.
       allowedHosts: domain ? [domain] : undefined,
-      host: domain || "0.0.0.0",
+      // macOS lets a normal user open ports below 1024 (e.g. 443, so the app answers on
+      // https://<domain>/ with no port, where Blocks' own pages send people back) only
+      // when listening on every interface, not on the domain's 127.0.0.1.
+      host: port < 1024 ? "0.0.0.0" : domain || "0.0.0.0",
       https,
       port,
       // Keep the port fixed: it's part of the registered OIDC redirect_uri.

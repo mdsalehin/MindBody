@@ -16,7 +16,7 @@
 cd /Users/salahin/Mindbody/web
 npm run dev
 ```
-Open **https://dfeepq.slsblx.com:5173** — not `http://`, not `localhost`.
+Open **https://dfeepq.slsblx.com** (no port; the dev server listens on 443) — not `http://`, not `localhost`. Blocks' own pages (activation, password reset) send people back to this address.
 
 ## Check Blocks state (Terminal)
 ```
