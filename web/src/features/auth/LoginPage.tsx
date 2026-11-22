@@ -1,44 +1,106 @@
-import { Activity, LogIn } from "lucide-react";
-import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { useAuth } from "../../app/providers/AuthProvider";
-import { isLoginConfigured } from "../../lib/blocks/config";
+import type { SignInResult } from "../../lib/auth/signIn";
 import { useT } from "../../lib/i18n/LocalizationProvider";
+import type { TranslationKey } from "../../lib/i18n/dictionary";
 import { Alert } from "../../shared/ui/Alert";
+import { AuthLayout } from "./AuthLayout";
 
-export function LoginPage({ returnTo }: { returnTo?: string }) {
+const FAILURE_TEXT: Record<Exclude<SignInResult, { ok: true }>["failure"], TranslationKey> = {
+  badPassword: "login.badPassword",
+  offline: "login.offline",
+  rejected: "login.failed"
+};
+
+// After a successful sign-in the router's RedirectIfAuthenticated moves on to the
+// page the person first asked for.
+export function LoginPage({ onNavigate }: { onNavigate: (path: string) => void }) {
   const { login } = useAuth();
+  const { t } = useT();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | undefined>();
-  const { t } = useT();
-  const configured = isLoginConfigured();
+  const passwordInput = useRef<HTMLInputElement>(null);
 
-  async function handleLogin() {
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
     setError(undefined);
     setPending(true);
-    try {
-      await login(returnTo);
-    } catch (caught) {
-      setError((caught as Error).message);
-      setPending(false);
-    }
+    const result = await login(email, password);
+    if (result.ok) return;
+
+    setPending(false);
+    setPassword("");
+    setError(t(FAILURE_TEXT[result.failure], { reason: result.message ?? "" }));
+    passwordInput.current?.focus();
   }
 
   return (
-    <div className="auth-screen">
-      <div className="auth-card">
-        <div className="auth-brand"><span className="brand-mark"><Activity size={18} /></span><span>{t("app.name")}</span></div>
-        <h2>{t("auth.welcome")}</h2>
-        <p>{t("auth.subtitle")}</p>
-        {!configured ? (
-          <Alert tone="warn">
-            {t("auth.notConfigured")} <code>{window.location.origin}/login/callback</code>
-          </Alert>
-        ) : null}
+    <AuthLayout>
+      <form className="login-card" onSubmit={handleSubmit}>
+        <div className="login-card-head">
+          <h1>{t("login.title")}</h1>
+          <p>{t("login.subtitle")}</p>
+        </div>
+
         {error ? <Alert tone="error">{error}</Alert> : null}
-        <button className="primary-button auth-submit" disabled={!configured || pending} onClick={handleLogin}>
-          <LogIn size={18} /> {pending ? t("auth.redirecting") : t("auth.continue")}
+
+        <label className="login-field">
+          <span>{t("login.email")}</span>
+          <input
+            type="email"
+            autoComplete="username"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+        </label>
+
+        <div className="login-field">
+          <div className="login-field-row">
+            <label htmlFor="login-password">{t("login.password")}</label>
+            <a
+              href="/forgot-password"
+              onClick={(event) => {
+                event.preventDefault();
+                onNavigate("/forgot-password");
+              }}
+            >
+              {t("login.forgot")}
+            </a>
+          </div>
+          <div className="login-password">
+            <input
+              id="login-password"
+              ref={passwordInput}
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? t("login.hidePassword") : t("login.showPassword")}
+              aria-pressed={showPassword}
+              onClick={() => setShowPassword((shown) => !shown)}
+            >
+              {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+
+
+        <button className="primary-button login-submit" type="submit" disabled={pending}>
+          {pending ? t("login.submitting") : t("login.submit")}
         </button>
-      </div>
-    </div>
+
+        <p className="login-note">{t("login.invite")}</p>
+      </form>
+    </AuthLayout>
   );
 }

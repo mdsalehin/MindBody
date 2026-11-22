@@ -1,12 +1,14 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { fetchSessionClaims, logout as endSession, onSessionExpired, startLogin } from "../../lib/blocks/auth";
+import { fetchSessionClaims, logout as endSession, onSessionExpired, signIn } from "../../lib/blocks/auth";
+import type { SignInResult } from "../../lib/auth/signIn";
 
 type AuthStatus = "authenticated" | "loading" | "unauthenticated";
 
 type AuthContextValue = {
   claims: Record<string, unknown> | undefined;
-  login: (returnTo?: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<SignInResult>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
   status: AuthStatus;
@@ -22,12 +24,15 @@ const STATUS_POLL_MS = 5 * 60_000;
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [claims, setClaims] = useState<Record<string, unknown> | undefined>();
+  const queryClient = useQueryClient();
+  // Drops everything cached for the last person (profile, roles, records) so the
+  // next person on this computer never sees it. Translations stay.
+  const forgetCachedData = useCallback(() => {
+    queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== "i18n" });
+  }, [queryClient]);
 
-  // The session's source of truth is IAM's GET /iam/v4/auth/me
-  // (blocksClient.auth.userInfo()), not a token this app can inspect --
-  // the default hosted login flow sets the session as a Secure, httpOnly
-  // cookie that never reaches this app's JS, so a successful call here is
-  // what "signed in" means, not the presence of a cached access token.
+  // "Signed in" means IAM's GET /iam/v4/auth/me (blocksClient.auth.userInfo())
+  // accepts the current token, not merely that a token is stored.
   const refresh = useCallback(async () => {
     const sessionClaims = await fetchSessionClaims();
     setClaims(sessionClaims);
@@ -49,19 +54,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [refresh]);
 
-  // Fires when a reactive 401 forced a refresh and IAM rejected the refresh
-  // token outright (invalid_grant) -- blocks/auth.ts already ended the
-  // session server-side, this just gets the UI to notice and redirect.
+  // Fires when IAM refused to refresh the session (expired, or signed out
+  // elsewhere) -- blocks/auth.ts already cleared the stored tokens, this
+  // just gets the UI to notice and redirect.
   useEffect(() => onSessionExpired(() => void refresh()), [refresh]);
 
-  const login = useCallback(async (returnTo?: string) => {
-    await startLogin(returnTo);
-  }, []);
+  const login = useCallback(async (email: string, password: string) => {
+    const result = await signIn(email, password);
+    if (result.ok) {
+      forgetCachedData();
+      await refresh();
+    }
+    return result;
+  }, [forgetCachedData, refresh]);
 
   const logout = useCallback(async () => {
     await endSession();
+    forgetCachedData();
     await refresh();
-  }, [refresh]);
+  }, [forgetCachedData, refresh]);
 
   const value = useMemo<AuthContextValue>(() => ({
     claims,

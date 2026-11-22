@@ -26,6 +26,9 @@
   --warning-fg: 33 92% 34%;
   --avatar-surface: #c0c9d1;
   --avatar-text: #262626;
+  --danger-fg: 0 72% 40%;
+  /* The sign-in brand panel keeps the deep green in both themes, so white text stays readable. */
+  --brand-panel: 166 81% 26%;
   --radius: 0.5rem;
 }
 
@@ -36,7 +39,7 @@
     --card: 222.2 84% 4.9%;
     --popover: 222.2 84% 4.9%;
     --primary: 164 52% 48%;
-    --primary-foreground: 0 0% 96%;
+    --primary-foreground: 222 47% 11%;
     --secondary: 217.2 32.6% 17.5%;
     --muted: 217.2 32.6% 17.5%;
     --muted-foreground: 215 20.2% 65.1%;
@@ -51,6 +54,7 @@
     --success-fg: 146 60% 75%;
     --warning-bg: 40 50% 18%;
     --warning-fg: 43 90% 70%;
+    --danger-fg: 0 85% 76%;
   }
 }
 
@@ -161,7 +165,48 @@ pre { background: hsl(var(--foreground)); border-radius: var(--radius); color: h
 
 @keyframes blocks-menu-in { from { opacity: 0; transform: scale(0.96) translateY(-4px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 
-/* Auth screens: login + callback */
+/* Sign-in and forgot-password pages (design board: docs/demo/design/Login.dc.html) */
+.login-screen { background: hsl(var(--secondary)); color: hsl(var(--foreground)); display: flex; flex-wrap: wrap; min-height: 100vh; }
+.login-pitch { background: hsl(var(--brand-panel)); color: #ffffff; display: flex; flex: 1 1 420px; flex-direction: column; gap: 40px; justify-content: space-between; min-width: 0; padding: 56px; }
+.login-brand { align-items: center; display: flex; font-size: 20px; font-weight: 700; gap: 10px; }
+.login-brand-mark { background: #ffffff; border-radius: 9px; color: hsl(var(--brand-panel)); display: grid; height: 34px; place-items: center; width: 34px; }
+.login-pitch-text { display: grid; gap: 16px; max-width: 440px; }
+.login-pitch-text p { color: #d4ede6; font-size: 16px; line-height: 1.6; margin: 0; }
+.login-pitch-text .login-pitch-title { color: #ffffff; font-size: 34px; font-weight: 700; line-height: 1.2; }
+.login-pitch-foot { color: #b9e0d5; font-size: 13px; }
+.login-main { align-items: center; display: flex; flex: 1 1 480px; flex-direction: column; gap: 20px; justify-content: center; min-width: 0; padding: 40px 24px; }
+.login-lang { align-self: flex-end; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 999px; display: flex; gap: 4px; padding: 4px; }
+.login-lang button { background: transparent; border: 0; border-radius: 999px; color: hsl(var(--muted-foreground)); font-size: 13px; font-weight: 500; min-height: 34px; padding: 0 14px; }
+.login-lang button[aria-pressed="true"] { background: hsl(var(--foreground)); color: hsl(var(--background)); font-weight: 600; }
+.login-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 16px; display: flex; flex-direction: column; gap: 18px; max-width: 400px; padding: 32px; width: 100%; }
+.login-card-head { display: grid; gap: 6px; }
+.login-card-head h1 { font-size: 24px; font-weight: 700; margin: 0; }
+.login-card-head p { color: hsl(var(--muted-foreground)); font-size: 14px; line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
+.login-field { display: grid; gap: 6px; }
+.login-field > span, .login-field label { color: hsl(var(--foreground) / 0.8); font-size: 13px; font-weight: 500; }
+.login-field-row { align-items: baseline; display: flex; gap: 8px; justify-content: space-between; }
+.login-field-row a, .login-back { color: hsl(var(--primary)); font-size: 13px; font-weight: 500; }
+.login-field-row a:hover, .login-back:hover { text-decoration: underline; }
+.login-field input { background: hsl(var(--background)); border: 1px solid hsl(var(--border)); border-radius: 8px; color: hsl(var(--foreground)); font: inherit; font-size: 15px; height: 46px; padding: 0 12px; width: 100%; }
+.login-field input:focus-visible { border-color: hsl(var(--primary)); outline: 2px solid hsl(var(--primary) / 0.35); outline-offset: 1px; }
+.login-password { position: relative; }
+.login-password input { padding-right: 48px; }
+.login-password button { align-items: center; background: transparent; border: 0; border-radius: 6px; color: hsl(var(--muted-foreground)); display: flex; height: 40px; justify-content: center; position: absolute; right: 3px; top: 3px; width: 40px; }
+.login-password button:focus-visible, .login-lang button:focus-visible, .login-back:focus-visible, .login-field-row a:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
+.login-submit { font-size: 15px; justify-content: center; min-height: 48px; width: 100%; }
+.login-note { background: hsl(var(--secondary)); border-radius: 8px; color: hsl(var(--muted-foreground)); font-size: 13px; line-height: 1.5; margin: 0; padding: 10px 12px; }
+.login-secure { color: hsl(var(--muted-foreground)); font-size: 12px; text-align: center; }
+.login-back { align-items: center; align-self: flex-start; display: inline-flex; gap: 6px; }
+.login-done-icon { background: hsl(var(--success-bg)); border-radius: 12px; color: hsl(var(--success-fg)); display: grid; height: 48px; place-items: center; width: 48px; }
+@media (max-width: 720px) {
+  .login-pitch { flex-basis: 100%; gap: 16px; padding: 24px 16px; }
+  .login-pitch-text .login-pitch-title { font-size: 24px; }
+  .login-pitch-text p:not(.login-pitch-title), .login-pitch-foot { display: none; }
+  .login-main { justify-content: flex-start; padding: 20px 16px 32px; }
+  .login-card { padding: 24px 20px; }
+}
+
+/* "No role" screen */
 .auth-screen { align-items: center; background: linear-gradient(160deg, hsl(var(--secondary)), hsl(var(--background))); display: flex; justify-content: center; min-height: 100vh; padding: 24px; }
 .auth-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 16px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.1); display: grid; gap: 14px; max-width: 380px; padding: 32px; width: 100%; }
 .auth-brand { align-items: center; display: flex; font-weight: 700; gap: 10px; }
@@ -173,7 +218,7 @@ pre { background: hsl(var(--foreground)); border-radius: var(--radius); color: h
 .alert { border-radius: 8px; font-size: 13px; line-height: 1.5; padding: 12px 14px; }
 .alert code { background: hsl(var(--secondary)); border-radius: 4px; padding: 1px 5px; }
 .alert-warn { background: hsl(var(--warning-bg)); color: hsl(var(--warning-fg)); }
-.alert-error { background: hsl(var(--destructive) / 0.12); color: hsl(var(--destructive)); }
+.alert-error { background: hsl(var(--destructive) / 0.12); color: hsl(var(--danger-fg)); }
 .alert-info { background: hsl(var(--secondary)); color: hsl(var(--foreground)); }
 
 /* Tables, forms, and CRUD helpers */

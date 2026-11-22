@@ -1,5 +1,29 @@
 # Mindbody — history (newest first)
 
+## 2026-11-20 — Phase 2 started: task 2.1 own sign-in page, 2.2 forgot password
+- **Sign-in page** (`/login`), built from the Login design board: brand panel, English/বাংলা switch, email + password with show/hide, "Forgot password?" link, invite note. It calls `auth.login({ username, password, grant_type: "password" })`. The Blocks hosted-login redirect and `/login/callback` page are gone.
+- **What Blocks does (checked):**
+  - From a **browser**, IAM answers `cookie_set: true` with **no tokens**: the session is a Secure, httpOnly cookie. From Node it returns tokens instead. `readSignInResponse` (`src/lib/auth/signIn.ts`) accepts both.
+  - Wrong password → `{ error: "invalid_username_password" }`, not a thrown error.
+  - Tokens from `/auth/login` refresh through `auth.refresh({ refreshToken })`; the OIDC token endpoint rejects them.
+  - `auth.logout()` ends the cookie session: data calls get 401 and `auth.userInfo()` returns nothing.
+  - `auth.recover({ email })` answers `isSuccess: true` for known and unknown emails alike.
+  - The reset and activation emails link to Blocks' own pages (`accountActionBaseUrl` = iam.seliseblocks.com, `/resetpassword`, `/oidc/activate/`). The reset link lasts 10 minutes, the activation link 24 hours. No IAM setting was changed.
+- **Dropped from the design:** the "Keep me signed in" checkbox. IAM's cookie decides how long a session lasts, so the box would do nothing.
+- **Forgot password** (`/forgot-password`): asks for the email, calls `auth.recover`, then shows "Check your email". Setting the new password happens on the Blocks page.
+- After sign-in the app goes to the page first asked for (`safeReturnTo` allows only paths inside the app). Sign-in and sign-out clear cached data, so the next person on the computer never sees the last one's.
+- Smaller: error alerts are announced to screen readers and have readable colours in both themes; dark-mode primary buttons now use dark text.
+- 303 translation keys (−7 old hosted-login keys, +26 new). 23/23 tests, lint and build pass.
+- **Checked in headless Chrome** (scratchpad `loginflow.mjs`): /members signed out → /login; wrong password → message; right password → /members; reload keeps the session; Log out → /login; Bangla; forgot → "Check your email"; no sideways scroll at 390 px.
+- Localization pushed to dev with the user's ok (25 new, 278 updated); a pull matches the 303 local keys. The 6 old hosted-login keys stay in the cloud unused (push never deletes). `blocks pull` wrote a read-only snapshot to `/blocks/`; it is git-ignored.
+
+## 2026-11-19 — Decision: dev only for now; phase 1 closed
+- The user agreed to work only in Blocks **dev** for now.
+- **stg** moves to the end of phase 3, when the brother sees a mid-way demo; after that it is updated at the end of each phase.
+- Phase 1 counted as done: 16/16 dev tasks. Its stg tasks (1.16, 1.17, 1.19, 1.20) moved to after phase 3.
+- Plan page updated: phase 1 ✓, phase 2 "now".
+- The user now runs the dev server in their own Terminal (`cd ~/Mindbody/web && npm run dev`). The session's own server was stopped to free port 5173.
+
 ## 2026-11-19 — Fix: every signed-in user saw the "no role" screen
 - **Cause:** `iam.me()` answers `{ data: { roles, … }, errors }`, but the new `useAppRoles` read `.roles` at the top level. Roles were always empty, so everyone got the "no role" screen. TodayPage had the same mistake for the user's name.
 - **Fix:** `rolesFromMe()` reads `data.roles`, and a test uses the real answer shape. 17/17 tests pass.

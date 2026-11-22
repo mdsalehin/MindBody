@@ -11,3 +11,6 @@ dist/
 .env.*.local
 .cert/
 *.pem
+
+# Read-only snapshot written by `blocks pull`; the source of truth is the Blocks project.
+/blocks/

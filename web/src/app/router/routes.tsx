@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { AppShell } from "../layout/AppShell";
 import { RedirectIfAuthenticated, RequireAuth } from "./guards";
-import { CallbackPage } from "../../features/auth/CallbackPage";
 import { ErrorPage } from "../../features/auth/ErrorPage";
+import { ForgotPasswordPage } from "../../features/auth/ForgotPasswordPage";
 import { LoginPage } from "../../features/auth/LoginPage";
 import { NotFoundPage } from "../../features/auth/NotFoundPage";
 import { ProfilePage } from "../../features/profile/ProfilePage";
@@ -14,6 +14,7 @@ import { ClassTypesPage } from "../../features/studio/ClassTypesPage";
 import { TodayPage } from "../../features/today/TodayPage";
 import { comingSoon } from "../../features/soon/ComingSoonPage";
 import { RoleGate } from "./RoleGate";
+import { safeReturnTo } from "../../lib/auth/signIn";
 
 // Every page; which roles may open each one is in app/layout/navItems.ts.
 const protectedRoutes = {
@@ -55,15 +56,19 @@ export function AppRouter() {
     setSearch(queryString ? `?${queryString}` : "");
   }
 
-  if (path === "/login/callback") {
-    return <CallbackPage onNavigate={navigate} />;
+  if (path === "/login") {
+    const returnTo = safeReturnTo(new URLSearchParams(search).get("returnTo"));
+    return (
+      <RedirectIfAuthenticated onNavigate={navigate} to={returnTo}>
+        <LoginPage onNavigate={navigate} />
+      </RedirectIfAuthenticated>
+    );
   }
 
-  if (path === "/login") {
-    const returnTo = new URLSearchParams(search).get("returnTo") || undefined;
+  if (path === "/forgot-password") {
     return (
       <RedirectIfAuthenticated onNavigate={navigate}>
-        <LoginPage returnTo={returnTo} />
+        <ForgotPasswordPage onNavigate={navigate} />
       </RedirectIfAuthenticated>
     );
   }
