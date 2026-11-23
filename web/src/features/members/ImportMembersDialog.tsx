@@ -51,7 +51,8 @@ export function ImportMembersDialog({ onClose }: { onClose: () => void }) {
         ? parseCsv(await file.text())
         : ((await (await import("read-excel-file/browser")).readSheet(file)) as Cell[][]);
       setPlan(planImport(rows, {
-        existingPhones: new Set(members.map((m) => m.phone)),
+        // Archived (removed) members don't count: importing them again brings them back as new rows.
+        existingPhones: new Set(members.filter((m) => m.status !== "archived").map((m) => m.phone)),
         existingMemberNos: members.map((m) => m.memberNo),
         branches: branches.map((b) => ({ itemId: b.itemId, name: b.name })),
         passes: passTypes.map((p) => ({ itemId: p.itemId, name: p.name })),

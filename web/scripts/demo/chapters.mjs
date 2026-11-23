@@ -166,6 +166,101 @@ export const chapters = [
     }
   },
   {
+    name: "import",
+    title: "নমুনা Excel থেকে ১০ জন মেম্বার আনা",
+    async run(t) {
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      const file = new URL("../../../docs/demo/samples/sample-members-10.xlsx", import.meta.url).pathname;
+      const phones = ["01711000101", "01711000102", "01811000103", "01911000104", "01611000105", "01511000106", "01711000107", "01311000108"].map((p) => `+88${p}`);
+      await t.menu("Members", "/members"); await t.waitFor(`!!document.querySelector('table')`);
+      await t.caption("নমুনা Excel ফাইল: ১০ জন", "৮ জন ঠিক (২ জনের পাস আর শেষের তারিখসহ), ১ জনের ফোন নম্বর ভুল, ১ জন (Rahim) আগে থেকেই মেম্বার।");
+      await t.press(t.byText("button", "Import from Excel")); await t.waitFor(`!!document.querySelector('.import')`); await t.sleep(800); await t.redraw(); await t.pause(3000);
+      await t.setFile(".import input[type=file]", file); await t.waitFor(`!!document.querySelector('.import-summary')`); await t.redraw();
+      await t.caption("app ফাইলটা যাচাই করল", "৮ জন তৈরি, ১ জন আগে থেকেই মেম্বার (বাদ), ১টা সারি লাল কারণসহ।", true);
+      await t.glow(`document.querySelector('.import-summary')`); await t.pause(4000);
+      await t.glow(`document.querySelector('.import-bad')`); await t.pause(4000);
+      const started = Date.now();
+      await t.press(t.byText(".import button", "Import 8 members")); await t.waitFor(`!!document.querySelector('.import-result')`, 60000);
+      const seconds = Math.round((Date.now() - started) / 100) / 10;
+      await t.redraw();
+      await t.caption(`৮ জন save হলো, ${seconds} সেকেন্ডে`, "পাসসহ ২ জনের পাস আর মেয়াদও save হয়েছে।"); console.log(`    import took ${seconds} s`);
+      await t.glow(`document.querySelector('.import-result')`); await t.pause(5000);
+      await t.press(t.byText(".import-result button", "Close")); await t.pause(800);
+      await t.caption("তালিকায় নতুন ৮ জন", ""); await t.pause(4000);
+
+      // Back to how it was, so the file can be imported again next time.
+      const counted = await t.ev(`(async () => {
+        const { stores } = await import("/src/features/studio/model.ts");
+        const phones = ${JSON.stringify(phones)};
+        const added = (await stores.member.listAll("demo-flow-fitness")).filter((m) => phones.includes(m.phone) && m.status !== "archived");
+        const ids = new Set(added.map((m) => m.itemId));
+        let passes = 0;
+        for (const p of await stores.memberPass.listAll("demo-flow-fitness")) if (ids.has(p.memberId) && p.status !== "archived") { await stores.memberPass.update(p.itemId, { status: "archived" }); passes++; }
+        for (const m of added) await stores.member.update(m.itemId, { status: "archived" });
+        return JSON.stringify({ members: added.length, passes });
+      })()`);
+      console.log(`    saved then archived: ${counted}`);
+    }
+  },
+  {
+    name: "classes",
+    title: "রুটিন আর ছুটির দিন",
+    async run(t) {
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      const day = new Date(Date.UTC(2027, 0, 5)).toISOString().slice(0, 10);
+      await t.caption("Studio setup-এ ছুটির দিন", "যেদিন জিম বন্ধ। জিম হলে চাইলে মেম্বারদের পাসে দিনটা যোগ হয়।");
+      await t.menu("Studio setup", "/setup"); await t.waitFor(`!!document.querySelector('input[type=date]')`);
+      await t.ev(`document.querySelector('input[type=date]').scrollIntoView({ block: "center" }), 1`); await t.pause(2500);
+      await t.ev(`(() => { const el = document.querySelector('input[type=date]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(day)}); el.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+      await t.type(`${t.field("Reason")}.querySelector('input')`, "Demo holiday");
+      await t.ev(`(() => { const box = [...document.querySelectorAll('.check-field input')].find(i => i.closest('label').textContent.includes("passes")); if (box && box.checked) box.click(); return 1; })()`);
+      await t.press(`[...document.querySelectorAll('.inline-form')].pop().querySelector('button.primary-button')`);
+      await t.waitFor(`document.body.innerText.includes('Demo holiday')`); await t.redraw(); await t.pause(3500);
+
+      await t.caption("রুটিনে সেই দিন 'Closed' লেখা", "নতুন ক্লাস ওই দিন বাদ দেয়, server-ও ওই দিনে ক্লাস নেয় না।");
+      await t.go("/schedule", `!!document.querySelector('.week-grid')`);
+      for (let i = 0; i < 12 && !(await t.ev(`document.body.innerText.includes('Demo holiday')`)); i++) { await t.press(`document.querySelector('[aria-label="Next week"]')`); await t.sleep(700); }
+      await t.redraw(); await t.glow(`document.querySelector('.holiday-tag')`); await t.pause(5000);
+
+      const cancelledCard = `[...document.querySelectorAll('.session-card.cancelled')][0]`;
+      if (await t.ev(`!!${cancelledCard}`)) {
+        await t.caption("বাতিল ক্লাস ফেরানো যায়, শুধু শুরুর আগে", "server আবার মিলিয়ে দেখে জায়গাটা খালি কিনা।");
+        await t.press(cancelledCard); await t.waitFor(`!!document.querySelector('[role=dialog], .modal')`); await t.redraw(); await t.pause(2500);
+        await t.press(t.byText(".modal-actions button", "Restore")); await t.waitFor(`!document.querySelector('[role=dialog], .modal')`, 30000); await t.sleep(1500); await t.redraw();
+        const restored = await t.waitFor(`!![...document.querySelectorAll('.session-card')].find(c => !c.classList.contains('cancelled'))`, 15000);
+        console.log(`    restored: ${restored}`);
+        await t.pause(3000);
+        // Cancel it again so the check sessions stay cancelled.
+        await t.press(`[...document.querySelectorAll('.session-card')].find(c => !c.classList.contains('cancelled'))`); await t.waitFor(`!!document.querySelector('[role=dialog], .modal')`);
+        await t.press(t.byText(".modal-actions button", "Cancel this class")); await t.waitFor(`!document.querySelector('[role=dialog], .modal')`, 30000); await t.pause(1500);
+      }
+      await t.signOut(); await t.pause(1000);
+
+      await t.caption("Instructor (Tania) একই রুটিন দেখলে", "শুধু নিজের ক্লাস, 'Add class' বোতাম নেই, বাতিল বা ফেরানোর বোতাম নেই।");
+      await t.signIn(INSTRUCTOR);
+      await t.go("/schedule", `!!document.querySelector('.week-grid')`);
+      for (let i = 0; i < 12 && !(await t.ev(`document.body.innerText.includes('Demo holiday')`)); i++) { await t.press(`document.querySelector('[aria-label="Next week"]')`); await t.sleep(700); }
+      const addVisible = await t.ev(`!![...document.querySelectorAll('button')].find(b => b.textContent.includes('Add class'))`);
+      console.log(`    instructor sees Add class: ${addVisible}`);
+      if (await t.ev(`!!document.querySelector('.session-card')`)) {
+        await t.press(`document.querySelector('.session-card')`); await t.waitFor(`!!document.querySelector('[role=dialog], .modal')`); await t.redraw();
+        console.log(`    instructor has change buttons: ${await t.ev(`!!document.querySelector('.modal-actions .primary-button')`)}`);
+        await t.pause(3500);
+        await t.press(t.byText(".modal-actions button", "Close"));
+      }
+      await t.pause(2000);
+      await t.signOut();
+
+      // Remove the demo holiday again.
+      await t.signIn(OWNER);
+      await t.ev(`(async () => {
+        const { stores } = await import("/src/features/studio/model.ts");
+        for (const h of await stores.holiday.listAll("demo-flow-fitness")) if (h.reason === "Demo holiday" && !h.isArchived) await stores.holiday.update(h.itemId, { isArchived: true });
+        return 1;
+      })()`);
+    }
+  },
+  {
     name: "help",
     title: "প্রতিটা পাতায় \"?\" সাহায্য",
     async run(t) {

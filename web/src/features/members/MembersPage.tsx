@@ -106,7 +106,7 @@ function MemberDialog({ initial, members, onOpen, onClose }: { initial?: Row; me
     const phone = normalizePhone(form.phone);
     if (form.fullName.trim().length < 2) { setProblem(t("members.error.name")); return; }
     if (!phone) { setProblem(t("members.error.phone")); return; }
-    const other = findByPhone(members.filter((m) => m.itemId !== initial?.itemId), phone);
+    const other = findByPhone(members.filter((m) => m.itemId !== initial?.itemId && m.status !== "archived"), phone);
     if (other) { setDuplicate(other); return; }
     const input = {
       fullName: form.fullName.trim(), phone, phoneLast4: phone.slice(-4), email: form.email.trim(),

@@ -122,7 +122,10 @@ const t = {
   glow: (expr) => ev(`(() => { const el = ${expr}; if (!el) return 0; el.scrollIntoView({ block: "center", behavior: "smooth" }); const old = el.style.boxShadow; el.style.transition = "box-shadow .2s"; el.style.boxShadow = "0 0 0 4px #f4a46a, 0 0 24px 8px rgba(244,164,106,.85)"; setTimeout(() => (el.style.boxShadow = old), 1600); return 1; })()`),
   /** Lights an element up, then clicks it with the mouse. */
   async press(expr) {
-    if (!(await t.glow(expr))) { console.log("    (could not find what to click)"); return false; }
+    if (!(await t.glow(expr))) {
+      console.log(`    (could not find what to click on ${await ev("location.pathname")}: ${(await ev("document.body.innerText.slice(0, 120).replace(/\\n+/g, ' / ')")) ?? ""})`);
+      return false;
+    }
     await pause(1000);
     const p = JSON.parse(await ev(`(() => { const r = (${expr}).getBoundingClientRect(); return JSON.stringify({ x: r.x + r.width / 2, y: r.y + r.height / 2 }); })()`));
     for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x: p.x, y: p.y, button: "left", clickCount: 1 });

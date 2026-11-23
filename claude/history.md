@@ -1,5 +1,17 @@
 # Mindbody — history (newest first)
 
+## 2026-11-23 — Phase 4 checks the user asked for
+- **10-member Excel import** (the user chose 10 rather than 500). Sample file `docs/demo/samples/sample-members-10.xlsx`, built by hand as a minimal xlsx zip: 8 good rows (2 with a pass and end date), 1 bad phone, 1 already a member (Rahim).
+  - New demo chapter `import`. Result: 8 saved in **2.8 s** (M-0025…M-0032); passes "12-visit pack" to 2027-01-15 with 12 visits and "Monthly Gym" to 2026-12-04; Rahim skipped; the bad row shown in red. The chapter then archives what it added.
+  - Fix: archived members no longer count as "already a member" (import and the add form), so they can be added again.
+- **Schedule and holidays in the browser**, new chapter `classes`:
+  - add a holiday on 2027-01-05 → the schedule shows "Closed: Demo holiday";
+  - restore a cancelled future class: the server answered ok and the class came back, then was cancelled again;
+  - Tania (instructor) sees no "Add class" and no change buttons.
+  The holiday is archived afterwards. The chapter's first "restored" check ran before the refetch; it now waits.
+- Demo runner: when it can't find what to click, it logs the page path and text. One import run had started while the app was still loading.
+- **Explained to the user:** FR-SAFE-06 server-side phone hiding (today the full number reaches the instructor's browser and only the screen masks it). Waiting for their decision; not needed for the demo.
+
 ## 2026-11-23 — 4.6 demo chapters; phase 4 closed
 - Demo runner: `t.setFile(selector, path)` puts a file into a file input (CDP `DOM.setFileInputFiles`).
 - **New chapters**, both played once in a visible window:
