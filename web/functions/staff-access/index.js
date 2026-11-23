@@ -89,7 +89,9 @@ export default async function handler(input, ctx) {
 
   const asOwner = client(ctx, await ctx.blocks.getAccessToken());
   const staff = asOwner.data.collection("StaffMember", { fields: STAFF_FIELDS });
-  const audit = asOwner.data.collection("AuditLog", { fields: ["studioId"] });
+  // The activity log is written only with the machine key (role pulse-service); nobody can edit it.
+  const asService = client(ctx, await machineToken(ctx));
+  const audit = asService.data.collection("AuditLog", { fields: ["studioId"] });
 
   // The caller's own staff row says which studio they run.
   const mine = items(await staff.list({ pageNo: 1, pageSize: 10, filter: { userId: ctx.context.userId } }), "StaffMembers")
@@ -110,7 +112,6 @@ export default async function handler(input, ctx) {
     if (sameEmail.length) return answer(409, { error: "already_staff" });
 
     // Creating the account without a password makes IAM send its activation email.
-    const asService = client(ctx, await machineToken(ctx));
     const created = await asService.iam.users.create({ email: invite.email, ...splitName(invite.fullName), roles: ["clouduser", invite.role] });
     if (!created?.isSuccess || !created.itemId) {
       ctx.log.warn("iam create refused", { errors: created?.errors });
@@ -132,7 +133,6 @@ export default async function handler(input, ctx) {
     const refused = checkStatusChange(mine, target);
     if (refused) return answer(refused === "not_found" ? 404 : 400, { error: refused });
 
-    const asService = client(ctx, await machineToken(ctx));
     const result = active
       ? await asService.iam.users.activate({ userId: target.userId, reason: "Switched on by the studio owner" })
       : await asService.iam.users.deactivate({ userId: target.userId });

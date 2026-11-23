@@ -1,5 +1,29 @@
 # Mindbody — history (newest first)
 
+## 2026-11-23 — Phase 5 started: 5.0 money tables written only by the server
+- The user chose to leave FR-SAFE-06 server-side phone hiding as an open item for real software (option 2), then started phase 5.
+- Phase 5 plan, from the PRD:
+  - 5.0 server-only writes;
+  - 5.1 sell pass (cash, part-pay, receipt numbers, "Correct?" confirm, admission fee once, intro once);
+  - 5.2 payments, void, dues, instalments;
+  - 5.3 check-in;
+  - 5.4 cash day;
+  - 5.5 activity log page;
+  - 5.6 notices and emails;
+  - 5.7 demo chapters.
+- **5.0:**
+  - New IAM role `pulse-service`, given to the machine key `pulse-staff-access` (client credential update; IAM permissions unchanged).
+  - A throwaway `service-probe` function showed the machine token carries `roles: "pulse-service"`; it was deleted afterwards.
+  - Data rules: `build-data-rules.mjs` now takes `[read, write, edit]`, and `[]` means nobody edits.
+    - Payment, CashDay, CheckIn, NoticeLog: read owner and front desk; write and edit **pulse-service only**.
+    - MemberPass: write pulse-service and owner (Excel import, holiday extension).
+    - AuditLog: read owner, write pulse-service, **no edit**. The old `AuditLog-edit` policy had to be deleted by hand (`data rules policy delete`), since deploy doesn't remove policies.
+  - 64 security entries, 47 policies.
+  - staff-access (v7) and studio-admin (v2) now write AuditLog with the machine key.
+- **Checked:**
+  - the machine key writes NoticeLog; the owner writing a Payment gets 403; the owner editing the log gets 403; the owner can still read the log and write MemberPass;
+  - switching Rafi off and on still works and logs `staff.disabled` / `staff.enabled`.
+
 ## 2026-11-23 — Phase 4 checks the user asked for
 - **10-member Excel import** (the user chose 10 rather than 500). Sample file `docs/demo/samples/sample-members-10.xlsx`, built by hand as a minimal xlsx zip: 8 good rows (2 with a pass and end date), 1 bad phone, 1 already a member (Rahim).
   - New demo chapter `import`. Result: 8 saved in **2.8 s** (M-0025…M-0032); passes "12-visit pack" to 2027-01-15 with 12 visits and "Monthly Gym" to 2026-12-04; Rahim skipped; the bad row shown in red. The chapter then archives what it added.

@@ -7,6 +7,9 @@ import { writeFileSync } from "node:fs";
 const STAFF = ["platform-admin", "owner", "frontdesk", "instructor"];
 const OWNER = ["owner", "platform-admin"];
 const DESK = ["owner", "frontdesk"];
+// Held only by the server functions' machine key (client credential pulse-staff-access).
+// Money tables are written only through the functions, which check the rules and keep the log.
+const SERVICE = ["pulse-service"];
 
 // table: [read, write+edit]. "Server only" tables are owner-writable until the
 // phase 5 Logic Functions exist; then their write role replaces OWNER here.
@@ -21,13 +24,16 @@ const TABLES = {
   ClassSession: [STAFF, OWNER],
   Holiday: [STAFF, OWNER],
   Member: [["owner", "frontdesk", "instructor"], DESK],
-  MemberPass: [DESK, ["owner"]],
-  Payment: [DESK, ["owner"]],
-  CashDay: [DESK, ["owner"]],
-  CheckIn: [DESK, ["owner"]],
-  NoticeLog: [DESK, ["owner"]],
-  // The platform admin writes AuditLog when opening a studio (studio-admin function); only owners read it.
-  AuditLog: [["owner"], ["owner", "platform-admin"]],
+  // [read, write, edit]; edit defaults to write, and [] means nobody may edit.
+  // MemberPass: the owner also writes (Excel import, adding a holiday to running passes).
+  MemberPass: [DESK, [...SERVICE, "owner"]],
+  Payment: [DESK, SERVICE],
+  CashDay: [DESK, SERVICE],
+  CheckIn: [DESK, SERVICE],
+  NoticeLog: [DESK, SERVICE],
+  // FR-SAFE-01: only the server functions write the log (studio-admin, staff-access and the money
+  // functions, with the machine key); only owners read it; nobody, not even the owner, can edit it.
+  AuditLog: [["owner"], SERVICE, []],
 };
 
 // Blocks policy rule codes, found by testing in dev (2026-11-19):
@@ -42,10 +48,11 @@ const hasAnyRole = (roles) => ({
 const OPS = { read: 0, write: 1, edit: 2, delete: 3 };
 const security = [];
 const policies = [];
-for (const [schemaName, [read, write]] of Object.entries(TABLES)) {
+for (const [schemaName, [read, write, edit = write]] of Object.entries(TABLES)) {
   for (const operation of Object.values(OPS)) security.push({ schemaName, operation, policyType: 0, accessLevel: 3, fieldNames: [] });
-  const allow = { read, write, edit: write };
+  const allow = { read, write, edit };
   for (const [op, roles] of Object.entries(allow)) {
+    if (roles.length === 0) continue; // no allow policy: Custom access denies
     policies.push({
       schemaName,
       policyName: `${schemaName}-${op}`,

@@ -89,7 +89,7 @@ export default async function handler(input, ctx) {
   const asAdmin = client(ctx, await ctx.blocks.getAccessToken());
   const studios = asAdmin.data.collection("Studio", { fields: ["studioId", "name"] });
   const staff = asAdmin.data.collection("StaffMember", { fields: ["studioId"] });
-  const audit = asAdmin.data.collection("AuditLog", { fields: ["studioId"] });
+  // The activity log is written only with the machine key (role pulse-service).
 
   const sameName = (await studios.list({ pageNo: 1, pageSize: 5, filter: { name: invite.studioName } }))?.data?.getStudios?.items ?? [];
   if (sameName.length) return answer(409, { error: "studio_name_taken" });
@@ -97,6 +97,7 @@ export default async function handler(input, ctx) {
   // The owner's account first: without it the studio would have nobody to run it.
   // Created without a password, so IAM sends its activation email.
   const asService = client(ctx, await machineToken(ctx));
+  const audit = asService.data.collection("AuditLog", { fields: ["studioId"] });
   const created = await asService.iam.users.create({ email: invite.ownerEmail, ...splitName(invite.ownerName), roles: ["clouduser", "owner"] });
   if (!created?.isSuccess || !created.itemId) {
     ctx.log.warn("iam create refused", { errors: created?.errors });

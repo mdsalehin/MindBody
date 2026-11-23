@@ -1566,7 +1566,7 @@
     {
       "schemaName": "MemberPass",
       "policyName": "MemberPass-write",
-      "policyDescription": "write allowed for: owner",
+      "policyDescription": "write allowed for: pulse-service, owner",
       "policyType": 0,
       "operation": 1,
       "priority": 1,
@@ -1574,6 +1574,14 @@
       "ruleGroup": {
         "logicalOperator": 1,
         "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
+          },
           {
             "leftSource": 0,
             "leftOperand": "Roles",
@@ -1589,7 +1597,7 @@
     {
       "schemaName": "MemberPass",
       "policyName": "MemberPass-edit",
-      "policyDescription": "edit allowed for: owner",
+      "policyDescription": "edit allowed for: pulse-service, owner",
       "policyType": 0,
       "operation": 2,
       "priority": 1,
@@ -1597,6 +1605,14 @@
       "ruleGroup": {
         "logicalOperator": 1,
         "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
+          },
           {
             "leftSource": 0,
             "leftOperand": "Roles",
@@ -1643,7 +1659,7 @@
     {
       "schemaName": "Payment",
       "policyName": "Payment-write",
-      "policyDescription": "write allowed for: owner",
+      "policyDescription": "write allowed for: pulse-service",
       "policyType": 0,
       "operation": 1,
       "priority": 1,
@@ -1656,8 +1672,8 @@
             "leftOperand": "Roles",
             "operator": 6,
             "rightSource": 2,
-            "rightOperand": "owner",
-            "staticValue": "owner"
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
           }
         ],
         "nestedGroups": []
@@ -1666,7 +1682,7 @@
     {
       "schemaName": "Payment",
       "policyName": "Payment-edit",
-      "policyDescription": "edit allowed for: owner",
+      "policyDescription": "edit allowed for: pulse-service",
       "policyType": 0,
       "operation": 2,
       "priority": 1,
@@ -1679,8 +1695,8 @@
             "leftOperand": "Roles",
             "operator": 6,
             "rightSource": 2,
-            "rightOperand": "owner",
-            "staticValue": "owner"
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
           }
         ],
         "nestedGroups": []
@@ -1720,7 +1736,7 @@
     {
       "schemaName": "CashDay",
       "policyName": "CashDay-write",
-      "policyDescription": "write allowed for: owner",
+      "policyDescription": "write allowed for: pulse-service",
       "policyType": 0,
       "operation": 1,
       "priority": 1,
@@ -1733,8 +1749,8 @@
             "leftOperand": "Roles",
             "operator": 6,
             "rightSource": 2,
-            "rightOperand": "owner",
-            "staticValue": "owner"
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
           }
         ],
         "nestedGroups": []
@@ -1743,7 +1759,7 @@
     {
       "schemaName": "CashDay",
       "policyName": "CashDay-edit",
-      "policyDescription": "edit allowed for: owner",
+      "policyDescription": "edit allowed for: pulse-service",
       "policyType": 0,
       "operation": 2,
       "priority": 1,
@@ -1756,8 +1772,8 @@
             "leftOperand": "Roles",
             "operator": 6,
             "rightSource": 2,
-            "rightOperand": "owner",
-            "staticValue": "owner"
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
           }
         ],
         "nestedGroups": []
@@ -1797,7 +1813,7 @@
     {
       "schemaName": "CheckIn",
       "policyName": "CheckIn-write",
-      "policyDescription": "write allowed for: owner",
+      "policyDescription": "write allowed for: pulse-service",
       "policyType": 0,
       "operation": 1,
       "priority": 1,
@@ -1810,8 +1826,8 @@
             "leftOperand": "Roles",
             "operator": 6,
             "rightSource": 2,
-            "rightOperand": "owner",
-            "staticValue": "owner"
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
           }
         ],
         "nestedGroups": []
@@ -1820,7 +1836,7 @@
     {
       "schemaName": "CheckIn",
       "policyName": "CheckIn-edit",
-      "policyDescription": "edit allowed for: owner",
+      "policyDescription": "edit allowed for: pulse-service",
       "policyType": 0,
       "operation": 2,
       "priority": 1,
@@ -1833,8 +1849,8 @@
             "leftOperand": "Roles",
             "operator": 6,
             "rightSource": 2,
-            "rightOperand": "owner",
-            "staticValue": "owner"
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
           }
         ],
         "nestedGroups": []
@@ -1874,7 +1890,7 @@
     {
       "schemaName": "NoticeLog",
       "policyName": "NoticeLog-write",
-      "policyDescription": "write allowed for: owner",
+      "policyDescription": "write allowed for: pulse-service",
       "policyType": 0,
       "operation": 1,
       "priority": 1,
@@ -1887,8 +1903,8 @@
             "leftOperand": "Roles",
             "operator": 6,
             "rightSource": 2,
-            "rightOperand": "owner",
-            "staticValue": "owner"
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
           }
         ],
         "nestedGroups": []
@@ -1897,7 +1913,7 @@
     {
       "schemaName": "NoticeLog",
       "policyName": "NoticeLog-edit",
-      "policyDescription": "edit allowed for: owner",
+      "policyDescription": "edit allowed for: pulse-service",
       "policyType": 0,
       "operation": 2,
       "priority": 1,
@@ -1910,8 +1926,8 @@
             "leftOperand": "Roles",
             "operator": 6,
             "rightSource": 2,
-            "rightOperand": "owner",
-            "staticValue": "owner"
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
           }
         ],
         "nestedGroups": []
@@ -1943,7 +1959,7 @@
     {
       "schemaName": "AuditLog",
       "policyName": "AuditLog-write",
-      "policyDescription": "write allowed for: owner, platform-admin",
+      "policyDescription": "write allowed for: pulse-service",
       "policyType": 0,
       "operation": 1,
       "priority": 1,
@@ -1956,47 +1972,8 @@
             "leftOperand": "Roles",
             "operator": 6,
             "rightSource": 2,
-            "rightOperand": "owner",
-            "staticValue": "owner"
-          },
-          {
-            "leftSource": 0,
-            "leftOperand": "Roles",
-            "operator": 6,
-            "rightSource": 2,
-            "rightOperand": "platform-admin",
-            "staticValue": "platform-admin"
-          }
-        ],
-        "nestedGroups": []
-      }
-    },
-    {
-      "schemaName": "AuditLog",
-      "policyName": "AuditLog-edit",
-      "policyDescription": "edit allowed for: owner, platform-admin",
-      "policyType": 0,
-      "operation": 2,
-      "priority": 1,
-      "isAllowPolicy": true,
-      "ruleGroup": {
-        "logicalOperator": 1,
-        "rules": [
-          {
-            "leftSource": 0,
-            "leftOperand": "Roles",
-            "operator": 6,
-            "rightSource": 2,
-            "rightOperand": "owner",
-            "staticValue": "owner"
-          },
-          {
-            "leftSource": 0,
-            "leftOperand": "Roles",
-            "operator": 6,
-            "rightSource": 2,
-            "rightOperand": "platform-admin",
-            "staticValue": "platform-admin"
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
           }
         ],
         "nestedGroups": []
