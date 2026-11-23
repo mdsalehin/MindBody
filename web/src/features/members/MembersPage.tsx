@@ -1,4 +1,4 @@
-import { Pencil, Search, UserPlus, UsersRound } from "lucide-react";
+import { FileSpreadsheet, Pencil, Search, UserPlus, UsersRound } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { PageHeader } from "../../shared/ui/PageHeader";
@@ -11,6 +11,7 @@ import { Alert } from "../../shared/ui/Alert";
 import { Photo } from "../../shared/ui/Photo";
 import { PhotoPicker } from "../../shared/ui/PhotoPicker";
 import { useMyStudio } from "../../lib/studio/StudioProvider";
+import { ImportMembersDialog } from "./ImportMembersDialog";
 import { byId, useRecordMutations, useRecords } from "../studio/model";
 import type { Member } from "../studio/model";
 import type { WithId } from "../../lib/blocks/records";
@@ -32,6 +33,7 @@ export function MembersPage() {
   const branches = byId(useRecords("location").data);
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<Row | "new" | null>(null);
+  const [importing, setImporting] = useState(false);
   const all = members.data ?? [];
   const rows = useMemo(
     () => all.filter((m) => m.status !== "archived" && matchesSearch(m, query)).sort((a, b) => (a.memberNo ?? "").localeCompare(b.memberNo ?? "")),
@@ -46,7 +48,12 @@ export function MembersPage() {
         title={t("nav.members")}
         subtitle={t("members.subtitle")}
         help={t("help.members")}
-        actions={canEdit ? <button className="primary-button" onClick={() => setEditing("new")}><UserPlus size={16} aria-hidden="true" /> {t("members.add")}</button> : undefined}
+        actions={canEdit ? (
+          <>
+            <button className="icon-button" onClick={() => setImporting(true)}><FileSpreadsheet size={16} aria-hidden="true" /> {t("import.open")}</button>
+            <button className="primary-button" onClick={() => setEditing("new")}><UserPlus size={16} aria-hidden="true" /> {t("members.add")}</button>
+          </>
+        ) : undefined}
       />
       <div className="members-bar">
         <label className="search-box">
@@ -71,6 +78,7 @@ export function MembersPage() {
           ]}
         />
       )}
+      {importing ? <ImportMembersDialog onClose={() => setImporting(false)} /> : null}
       {editing ? <MemberDialog key={editing === "new" ? "new" : editing.itemId} initial={editing === "new" ? undefined : editing} members={all} onOpen={(m) => setEditing(m)} onClose={() => setEditing(null)} /> : null}
     </section>
   );

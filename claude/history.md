@@ -1,5 +1,18 @@
 # Mindbody — history (newest first)
 
+## 2026-11-23 — 4.4 Members from Excel (FR-BD-03)
+- Library `read-excel-file` pinned at **9.3.14**, released 2026-10-29. The newest (9.3.20) is under two weeks old. npm audit: 0 vulnerabilities. Loaded only when an .xlsx is picked (dynamic import).
+- `importRules.ts` (6 tests):
+  - `parseCsv`; `parseDate` (Excel dates and day numbers, dd/mm/yyyy, yyyy-mm-dd; impossible dates refused);
+  - `planImport`: good rows get member numbers. Bad rows carry a reason: no name, bad phone, phone twice in the file, unknown gender, branch or pass, bad date. Phones that are already members are skipped, so a second import adds nobody. 500 rows plan in well under a second;
+  - `templateCsv`.
+- `ImportMembersDialog`, opened from Members with "Import from Excel":
+  - download the template; pick .xlsx or .csv; summary chips; bad rows in red with the reason;
+  - save with 6 in parallel and live progress; result with failed row numbers.
+  - A pass and its end date become a MemberPass, owner only (MemberPass writes are owner-only until phase 5). A front-desk import saves the members and says the owner imports the passes.
+- **Found:** Blocks names the MemberPass list `getMemberPasss` (plural is name + "s"); the store uses that. Checked with one MemberPass saved in studio `rule-test` (hidden).
+- 521 translation keys, pushed. 68/68 tests pass.
+
 ## 2026-11-23 — 4.3 Member photos and studio logo
 - Checked first in dev: Blocks Storage "Default" needs no upload completion. Presign → PUT → `files.get` returns a short-lived `url` (one test file "pulse-test.png" left behind).
 - `src/lib/blocks/files.ts`:

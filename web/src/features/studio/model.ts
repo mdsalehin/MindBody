@@ -19,6 +19,11 @@ export type Member = {
   memberNo: string; fullName: string; phone: string; phoneLast4: string; email: string; gender: string;
   photoFileId: string; homeLocationId: string; joinedOn: string; notes: string; status: string;
 };
+/** A pass a member bought (or brought in by import). Money in whole taka; dates ISO. */
+export type MemberPass = {
+  memberId: string; passTypeId: string; startDate: string; endDate: string; visitsLeft: number;
+  price: number; paid: number; due: number; status: string; soldByStaffId: string;
+};
 /** kind "time": lasts durationDays. kind "visits": `visits` entries within durationDays. Money in whole taka. */
 export type PassType = {
   name: string; kind: "time" | "visits"; durationDays: number; visits: number; price: number; admissionFee: number;
@@ -51,6 +56,8 @@ export type ClassSession = {
 export const stores = {
   studio: recordStore<Studio>("Studio", "Studios", ["name", "currencyCode", "timeZone", "primaryColor", "logoUrl", "freeCancelHours", "businessType", "phone", "address", "graceDays", "opensAt", "closesAt", "logoFileId"]),
   member: recordStore<Member>("Member", "Members", ["memberNo", "fullName", "phone", "phoneLast4", "email", "gender", "photoFileId", "homeLocationId", "joinedOn", "notes", "status"]),
+  // Blocks builds the plural by adding "s": MemberPass -> getMemberPasss (checked in dev).
+  memberPass: recordStore<MemberPass>("MemberPass", "MemberPasss", ["memberId", "passTypeId", "startDate", "endDate", "visitsLeft", "price", "paid", "due", "status", "soldByStaffId"]),
   passType: recordStore<PassType>("PassType", "PassTypes", ["name", "kind", "durationDays", "visits", "price", "admissionFee", "isIntroOffer", "coversClasses", "allowFreeze", "maxFreezeDays", "freezeFee", "isActive"]),
   location: recordStore<Location>("Location", "Locations", ["name", "address", "isArchived"]),
   room: recordStore<Room>("Room", "Rooms", ["locationId", "name", "capacity", "isArchived"]),
