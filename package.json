@@ -1,0 +1,12 @@
+{
+  "name": "mindbody",
+  "private": true,
+  "description": "Pulse Studio. The app lives in web/; these scripts run it from the repo root too.",
+  "scripts": {
+    "dev": "npm --prefix web run dev",
+    "demo": "npm --prefix web run demo --",
+    "test": "npm --prefix web run test",
+    "lint": "npm --prefix web run lint",
+    "build": "npm --prefix web run build"
+  }
+}

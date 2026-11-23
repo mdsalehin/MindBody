@@ -13,8 +13,8 @@
 
 ## Run locally (Terminal)
 ```
-cd /Users/salahin/Mindbody/web
-npm run dev
+cd /Users/salahin/Mindbody
+npm run dev        # works from the repo root too: the root package.json forwards to web/
 ```
 Open **https://dfeepq.slsblx.com** (no port; the dev server listens on 443) — not `http://`, not `localhost`. Blocks' own pages (activation, password reset) send people back to this address.
 

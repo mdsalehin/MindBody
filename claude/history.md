@@ -1,5 +1,10 @@
 # Mindbody — history (newest first)
 
+## 2026-11-23 — Fix: `npm run dev` from the repo root
+- The user ran `npm run dev` in `Mindbody/` and got ENOENT (no package.json there; the app is in `web/`). This happened twice.
+- Added a root `package.json` whose scripts (dev, demo, test, lint, build) forward to `web/` with `npm --prefix web`. Checked: `npm run dev` from the root serves https://dfeepq.slsblx.com/.
+- Stopped the session's own background dev server (pid 23282, started 2026-11-22), so the user's own `npm run dev` doesn't hit "port 443 in use".
+
 ## 2026-11-23 — Phase 3 started: 3.1 admin Studios page, 3.2 open a studio with its owner
 - Phase 3 plan:
   - 3.1 admin Studios page;
