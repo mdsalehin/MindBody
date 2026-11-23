@@ -1,6 +1,7 @@
 import type { MouseEvent } from "react";
 import { userDisplayName, useCurrentUser } from "../profile/useCurrentUser";
 import { useMyStudio } from "../../lib/studio/StudioProvider";
+import { HelpButton } from "../../shared/ui/HelpButton";
 import { hasAnyRole } from "../../lib/auth/roles";
 import { useAppRoles } from "../../lib/auth/useAppRoles";
 import type { AppRole } from "../../lib/auth/roles";
@@ -40,7 +41,10 @@ export function TodayPage() {
   return (
     <section className="today">
       <header className="today-head">
-        <h1>{t("today.greeting", { name: studio?.fullName || userDisplayName(profile) })}</h1>
+        <div className="page-title-row">
+          <h1>{t("today.greeting", { name: studio?.fullName || userDisplayName(profile) })}</h1>
+          <HelpButton text={t("help.today")} />
+        </div>
         <p className="muted-text">{studio ? t("today.roleLine", { studio: studio.studioName, date, role: roleNames }) : `${date} · ${roleNames}`}</p>
       </header>
       <div className="today-actions">

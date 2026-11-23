@@ -51,6 +51,7 @@ export function StaffPage() {
   return (
     <section>
       <PageHeader
+        help={t("help.staff")}
         title={t("nav.staff")}
         subtitle={t("staff.subtitle")}
         actions={

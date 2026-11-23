@@ -24,6 +24,7 @@ export function ClassTypesPage() {
   return (
     <section>
       <PageHeader
+        help={t("help.classTypes")}
         title={t("nav.classTypes")}
         subtitle={t("classTypes.subtitle")}
         actions={<button className="primary-button" onClick={() => setEditing(NEW_TYPE)}><Plus size={16} /> {t("classTypes.add")}</button>}

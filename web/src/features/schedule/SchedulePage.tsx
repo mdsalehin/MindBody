@@ -64,6 +64,7 @@ export function SchedulePage() {
   return (
     <section className="wide">
       <PageHeader
+        help={t("help.schedule")}
         title={t("schedule.title")}
         subtitle={`${dayFormat.format(weekStart)} – ${dayFormat.format(weekEnd)}`}
         actions={

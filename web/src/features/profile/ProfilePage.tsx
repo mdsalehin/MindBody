@@ -25,6 +25,7 @@ export function ProfilePage() {
   return (
     <section>
       <PageHeader
+        help={t("help.profile")}
         title={t("profile.title")}
         subtitle={t("profile.subtitle")}
         actions={<ActionButton variant="icon" onClick={() => me.refetch()} title={t("profile.refresh")} icon={<RefreshCw size={18} />} />}

@@ -18,7 +18,7 @@ export function StudioSetupPage() {
   const { t } = useT();
   return (
     <section>
-      <PageHeader title={t("nav.setup")} subtitle={t("setup.subtitle")} />
+      <PageHeader title={t("nav.setup")} subtitle={t("setup.subtitle")} help={t("help.setup")} />
       <StudioProfile />
       <div className="two-col">
         <Locations />

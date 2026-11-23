@@ -65,7 +65,10 @@ const chrome = spawn(CHROME, [
   "--window-size=1440,920", "--window-position=30,30", "about:blank"
 ], { stdio: "ignore" });
 
+let finished = false;
 function finish(code) {
+  if (finished) return;
+  finished = true;
   try { chrome.kill(); } catch {}
   if (server) { try { process.kill(-server.pid); } catch {} }
   fs.rmSync(profile, { recursive: true, force: true });
@@ -79,7 +82,16 @@ const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((r) => (w
 let id = 0; const pending = new Map(); const pageErrors = [];
 ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { pending.get(d.id)(d.result); pending.delete(d.id); }
   if (d.method === "Runtime.exceptionThrown") pageErrors.push((d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text).slice(0, 160)); };
-const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+// Gives up after 30 s instead of waiting forever for a window that is gone.
+const send = (method, params = {}) => new Promise((resolve, reject) => {
+  const i = ++id;
+  const timer = setTimeout(() => { pending.delete(i); reject(new Error(`Chrome did not answer (${method})`)); }, 30000);
+  pending.set(i, (value) => { clearTimeout(timer); resolve(value); });
+  ws.send(JSON.stringify({ id: i, method, params }));
+});
+// Closing the Chrome window ends the demo cleanly.
+ws.onclose = () => { console.log("\nThe Chrome window was closed. Demo stopped."); finish(0); };
+chrome.on("exit", () => { console.log("\nChrome closed. Demo stopped."); finish(0); });
 await send("Runtime.enable"); await send("Page.enable");
 
 // ---- helpers the chapters use ----
@@ -152,5 +164,6 @@ if (!failed) {
   current = { n: "✓", text: "Demo শেষ", sub: picked.map((c) => c.title).join(" · ") }; await drawCaption(); await pause(8000);
 }
 console.log(`\n${failed ? "Demo stopped early." : "Demo finished."}${pageErrors.length ? " Page errors: " + pageErrors.join(" || ") : ""}`);
+ws.onclose = null;
 ws.close();
 finish(failed ? 1 : 0);

@@ -92,6 +92,27 @@ export const chapters = [
     }
   },
   {
+    name: "help",
+    title: "প্রতিটা পাতায় \"?\" সাহায্য",
+    async run(t) {
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      await t.go("/", `!!document.querySelector('.today')`);
+      await t.caption("প্রতিটা পাতার নামের পাশে একটা \"?\"", "এটা চাপলে ছোট করে লেখা আসে: পাতাটা কী কাজের, কে ব্যবহার করেন।"); await t.pause(2500);
+      await t.press(`document.querySelector('.help-button')`); await t.waitFor(`!!document.querySelector('.help-panel')`); await t.redraw();
+      await t.glow(`document.querySelector('.help-panel')`); await t.pause(6000);
+      await t.press(`document.querySelector('.help-button')`); await t.pause(1500);
+      await t.caption("Staff পাতাতেও", "নতুন কেউ app খুললেও বুঝতে পারবেন কোন পাতায় কী হয়।");
+      await t.menu("Staff", "/staff"); await t.waitFor(`!!document.querySelector('table')`); await t.pause(1500);
+      await t.press(`document.querySelector('.help-button')`); await t.waitFor(`!!document.querySelector('.help-panel')`); await t.redraw();
+      await t.glow(`document.querySelector('.help-panel')`); await t.pause(6500);
+      await t.caption("বাংলাতেও আছে", "ভাষা বাংলা করলে সাহায্যের লেখাও বাংলা।");
+      await t.ev(`localStorage.setItem("blocks-app:language", "bn-BD"), 1`); await t.go("/staff", `!!document.querySelector('table')`); await t.sleep(1200);
+      await t.press(`document.querySelector('.help-button')`); await t.waitFor(`!!document.querySelector('.help-panel')`); await t.redraw();
+      await t.glow(`document.querySelector('.help-panel')`); await t.pause(6500);
+      await t.ev(`localStorage.setItem("blocks-app:language", "en-US"), 1`); await t.go("/", `!!document.querySelector('.today')`); await t.sleep(800); await t.redraw();
+    }
+  },
+  {
     name: "language",
     title: "app-এর ভেতরে বাংলা",
     async run(t) {

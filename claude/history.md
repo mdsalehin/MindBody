@@ -1,5 +1,18 @@
 # Mindbody — history (newest first)
 
+## 2026-11-23 — Task 2.6 Help "?" done; phase 2 closed
+- `HelpButton` (`src/shared/ui/HelpButton.tsx`): a "?" beside the page title that opens a short note on what the page is for and who uses it (`aria-expanded`, `role="note"`).
+- `PageHeader` takes `help`. Wired into Today, Staff, Studio setup, Class types, Schedule and Profile. 9 new keys (`help.*`), 339 in total, pushed to dev.
+- Demo: new `help` chapter (Today, Staff, then Bangla). Played visibly, all steps ran.
+- **Demo runner fixes:**
+  - A Chrome call that gets no answer for 30 s fails.
+  - Closing the Chrome window ends the command cleanly. The earlier full run had sat waiting at step 4 for hours after its window closed.
+- **Phase 2 counted as done:** 2.1 sign-in, 2.2 forgot password, 2.3 my studio, 2.4 invite, 2.5 switch off/on, 2.6 help, and checks per role in the browser. Still to see from the user: invited Rafi sets a password in yopmail and signs in as front desk.
+- Plan page: phase 2 ✓, phase 3 "now", stg "later, when the user says". Republished at its old link, https://claude.ai/artifact/CE3gDyKNy1ZnMHJ1uGCsPm (v13). A first publish by mistake created a duplicate at https://claude.ai/artifact/5HDr6agzxzVjdnnvep5SZ5; the user can have it deleted.
+
+## 2026-11-23 — Decision: stg later
+- The user: "stg pore krbo". All work stays in Blocks dev. stg (and the user-side GitHub and Release steps) waits until the user asks, rather than starting automatically after phase 3.
+
 ## 2026-11-22 — `npm run demo`: the demo as one command
 - The user asked for one command that plays the whole demo by itself, slowly, and picks up new features as they are built.
 - `web/scripts/demo/run.mjs`:
