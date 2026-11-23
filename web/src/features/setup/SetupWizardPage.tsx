@@ -274,7 +274,7 @@ function PassStep({ businessType, onBack, onNext }: { businessType: string; onBa
       if (reason) { setProblem(t(reason as TranslationKey)); return; }
       await create.mutateAsync({
         ...form, name: form.name.trim(), visits: form.kind === "visits" ? form.visits : 0,
-        isIntroOffer: false, coversClasses: businessType === "studio", allowFreeze: form.kind === "time", maxFreezeDays: form.kind === "time" ? 15 : 0, isActive: true
+        isIntroOffer: false, coversClasses: businessType === "studio", allowFreeze: form.kind === "time", maxFreezeDays: form.kind === "time" ? 15 : 0, freezeFee: 0, isActive: true
       });
     }
     onNext();

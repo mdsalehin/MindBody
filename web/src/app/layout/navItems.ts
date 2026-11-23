@@ -20,7 +20,7 @@ export const navItems: readonly NavItem[] = [
   { href: "/payments", labelKey: "nav.payments", icon: CreditCard, roles: OWNER, section: "main" },
   { href: "/cash", labelKey: "nav.cash", icon: Banknote, roles: DESK, section: "main" },
   { href: "/schedule", labelKey: "nav.schedule", icon: CalendarDays, roles: STAFF, section: "studio", classesOnly: true },
-  { href: "/passes", labelKey: "nav.passes", icon: ClipboardList, roles: OWNER, section: "studio" },
+  { href: "/passes", labelKey: "nav.passes", icon: ClipboardList, roles: DESK, section: "studio" },
   { href: "/class-types", labelKey: "nav.classTypes", icon: Dumbbell, roles: OWNER, section: "studio", classesOnly: true },
   { href: "/staff", labelKey: "nav.staff", icon: Users, roles: OWNER, section: "studio" },
   { href: "/setup", labelKey: "nav.setup", icon: Building2, roles: OWNER, section: "studio" },

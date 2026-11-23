@@ -20,7 +20,7 @@ export type Member = {
 /** kind "time": lasts durationDays. kind "visits": `visits` entries within durationDays. Money in whole taka. */
 export type PassType = {
   name: string; kind: "time" | "visits"; durationDays: number; visits: number; price: number; admissionFee: number;
-  isIntroOffer: boolean; coversClasses: boolean; allowFreeze: boolean; maxFreezeDays: number; isActive: boolean;
+  isIntroOffer: boolean; coversClasses: boolean; allowFreeze: boolean; maxFreezeDays: number; freezeFee: number; isActive: boolean;
 };
 export type Location = { name: string; address: string; isArchived: boolean };
 export type Room = { locationId: string; name: string; capacity: number; isArchived: boolean };
@@ -49,7 +49,7 @@ export type ClassSession = {
 export const stores = {
   studio: recordStore<Studio>("Studio", "Studios", ["name", "currencyCode", "timeZone", "primaryColor", "logoUrl", "freeCancelHours", "businessType", "phone", "address", "graceDays", "opensAt", "closesAt"]),
   member: recordStore<Member>("Member", "Members", ["memberNo", "fullName", "phone", "phoneLast4", "email", "gender", "photoFileId", "homeLocationId", "joinedOn", "notes", "status"]),
-  passType: recordStore<PassType>("PassType", "PassTypes", ["name", "kind", "durationDays", "visits", "price", "admissionFee", "isIntroOffer", "coversClasses", "allowFreeze", "maxFreezeDays", "isActive"]),
+  passType: recordStore<PassType>("PassType", "PassTypes", ["name", "kind", "durationDays", "visits", "price", "admissionFee", "isIntroOffer", "coversClasses", "allowFreeze", "maxFreezeDays", "freezeFee", "isActive"]),
   location: recordStore<Location>("Location", "Locations", ["name", "address", "isArchived"]),
   room: recordStore<Room>("Room", "Rooms", ["locationId", "name", "capacity", "isArchived"]),
   staff: recordStore<StaffMember>("StaffMember", "StaffMembers", ["fullName", "email", "phone", "role", "canTeach", "isArchived", "status", "userId"]),

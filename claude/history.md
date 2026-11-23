@@ -1,5 +1,14 @@
 # Mindbody — history (newest first)
 
+## 2026-11-23 — 4.2 Passes
+- `/passes` (`src/features/passes/PassesPage.tsx`): the owner adds and edits; front desk views (role matrix, so `/passes` is now DESK in the menu).
+  - One form makes a day pass, 1 or 3 months, or a class pack (FR-PAS-01): name, price, covers gym or classes, unlimited or N visits, days.
+  - Also: admission fee (FR-PAS-02), intro-offer flag (FR-PAS-03), and freeze allowed with longest days and fee (FR-PAS-04).
+  - No delete: "Stop selling" / "Sell again" (isActive). The edit form notes that a new price applies to new sales only.
+- `passRules.ts` (4 tests): `passFormProblem`, `passRow`, `blankPass`.
+- PassType schema: new `freezeFee` Int, pushed with `data sync`. The first try failed with "fetch failed" from the Blocks API; the retry worked, with one more fetch failure on a lookup. Checked by writing ৳200 to Flow Fitness's Monthly Gym and reading it back.
+- Applying admission fee, intro offer once, freeze and upgrade at sale time comes with selling in phase 5.
+
 ## 2026-11-23 — 4.1 Members
 - `/members` (`src/features/members/MembersPage.tsx`): list sorted by member number, search box and count. Owner and front desk add and edit; instructors only look.
 - `memberRules.ts` (8 tests):
