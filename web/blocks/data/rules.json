@@ -225,6 +225,34 @@
       "fieldNames": []
     },
     {
+      "schemaName": "Holiday",
+      "operation": 0,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Holiday",
+      "operation": 1,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Holiday",
+      "operation": 2,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Holiday",
+      "operation": 3,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
       "schemaName": "Member",
       "operation": 0,
       "policyType": 0,
@@ -1266,6 +1294,115 @@
     {
       "schemaName": "ClassSession",
       "policyName": "ClassSession-edit",
+      "policyDescription": "edit allowed for: owner, platform-admin",
+      "policyType": 0,
+      "operation": 2,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Holiday",
+      "policyName": "Holiday-read",
+      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor",
+      "policyType": 0,
+      "operation": 0,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "frontdesk",
+            "staticValue": "frontdesk"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "instructor",
+            "staticValue": "instructor"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Holiday",
+      "policyName": "Holiday-write",
+      "policyDescription": "write allowed for: owner, platform-admin",
+      "policyType": 0,
+      "operation": 1,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Holiday",
+      "policyName": "Holiday-edit",
       "policyDescription": "edit allowed for: owner, platform-admin",
       "policyType": 0,
       "operation": 2,

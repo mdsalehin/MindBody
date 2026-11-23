@@ -19,6 +19,7 @@ const TABLES = {
   ClassType: [STAFF, OWNER],
   ScheduleRule: [STAFF, OWNER],
   ClassSession: [STAFF, OWNER],
+  Holiday: [STAFF, OWNER],
   Member: [["owner", "frontdesk", "instructor"], DESK],
   MemberPass: [DESK, ["owner"]],
   Payment: [DESK, ["owner"]],

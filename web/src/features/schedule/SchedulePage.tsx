@@ -7,7 +7,11 @@ import { FormField } from "../../shared/ui/FormField";
 import { SelectField } from "../../shared/ui/SelectField";
 import { Modal } from "../../shared/ui/Modal";
 import { Alert } from "../../shared/ui/Alert";
-import { byId, stores, useRecordMutations, useRecords, useStudioId } from "../studio/model";
+import { byId, useRecordMutations, useRecords, useStudioId } from "../studio/model";
+import { callFunction, FunctionError, SCHEDULE_FUNCTION_ID } from "../../lib/blocks/functions";
+import { hasAnyRole } from "../../lib/auth/roles";
+import { useAppRoles } from "../../lib/auth/useAppRoles";
+import { useMyStudio } from "../../lib/studio/StudioProvider";
 import type { ClassSession } from "../studio/model";
 import type { WithId } from "../../lib/blocks/records";
 import { MAX_WEEKS, planClasses, startOfWeek, toDateInput } from "./scheduling";
@@ -36,13 +40,34 @@ function useFormats() {
 
 type Session = ClassSession & WithId;
 
+const SCHEDULE_ERRORS: Record<string, TranslationKey> = {
+  clash: "schedule.error.serverClash",
+  over_capacity: "schedule.error.serverCapacity",
+  holiday: "schedule.error.holiday",
+  already_started: "schedule.cannotRestoreStarted",
+  network: "staff.error.network"
+};
+
+function scheduleErrorText(t: (key: TranslationKey) => string, error: unknown): string {
+  const code = error instanceof FunctionError ? error.code : "unknown";
+  return t(SCHEDULE_ERRORS[code] ?? "staff.error.unknown");
+}
+
 export function SchedulePage() {
   const { t } = useT();
   const { dayFormat, timeFormat } = useFormats();
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<Session | null>(null);
-  const sessions = useRecords("session");
+  const { roles } = useAppRoles();
+  const isOwner = hasAnyRole(roles, ["owner"]);
+  const me = useMyStudio();
+  const onlyMine = !isOwner && !hasAnyRole(roles, ["frontdesk"]) && hasAnyRole(roles, ["instructor"]);
+  const allSessions = useRecords("session");
+  // Role matrix: an instructor sees only their own classes.
+  const sessions = { ...allSessions, data: onlyMine ? (allSessions.data ?? []).filter((s) => s.instructorId === me?.staffId) : allSessions.data };
+  const holidays = (useRecords("holiday").data ?? []).filter((h) => !h.isArchived);
+  const holidayOn = new Map(holidays.map((h) => [h.date, h.reason]));
   const types = byId(useRecords("classType").data);
   const rooms = byId(useRecords("room").data);
   const staff = byId(useRecords("staff").data);
@@ -72,7 +97,7 @@ export function SchedulePage() {
             <button className="icon-button" aria-label={t("schedule.prevWeek")} onClick={() => move(-1)}><ChevronLeft size={18} /></button>
             <button className="icon-button" onClick={() => setWeekStart(startOfWeek(new Date()))}>{t("schedule.thisWeek")}</button>
             <button className="icon-button" aria-label={t("schedule.nextWeek")} onClick={() => move(1)}><ChevronRight size={18} /></button>
-            <button className="primary-button" onClick={() => setAdding(true)}><Plus size={16} /> {t("schedule.addClass")}</button>
+            {isOwner ? <button className="primary-button" onClick={() => setAdding(true)}><Plus size={16} /> {t("schedule.addClass")}</button> : null}
           </>
         }
       />
@@ -84,7 +109,8 @@ export function SchedulePage() {
             return (
               <div className="week-day" key={day.toISOString()}>
                 <h3>{dayFormat.format(day)}</h3>
-                {list.length === 0 ? <p className="muted week-empty">{t("schedule.noClasses")}</p> : null}
+                {holidayOn.has(toDateInput(day)) ? <p className="holiday-tag">{t("schedule.closed", { reason: holidayOn.get(toDateInput(day)) || t("schedule.holiday") })}</p> : null}
+                {list.length === 0 && !holidayOn.has(toDateInput(day)) ? <p className="muted week-empty">{t("schedule.noClasses")}</p> : null}
                 {list.map((s) => {
                   const type = types.get(s.classTypeId);
                   const cancelled = s.status === "Cancelled";
@@ -102,13 +128,13 @@ export function SchedulePage() {
           })}
         </div>
       </div>
-      {adding ? <AddClassDialog existing={sessions.data ?? []} defaultDate={toDateInput(weekStart)} onClose={() => setAdding(false)} /> : null}
-      {open ? <SessionDialog session={open} onClose={() => setOpen(null)} /> : null}
+      {adding ? <AddClassDialog existing={allSessions.data ?? []} holidays={new Set(holidayOn.keys())} defaultDate={toDateInput(weekStart)} onClose={() => setAdding(false)} /> : null}
+      {open ? <SessionDialog session={open} canChange={isOwner} onClose={() => setOpen(null)} /> : null}
     </section>
   );
 }
 
-function AddClassDialog({ existing, defaultDate, onClose }: { existing: Session[]; defaultDate: string; onClose: () => void }) {
+function AddClassDialog({ existing, holidays, defaultDate, onClose }: { existing: Session[]; holidays: Set<string>; defaultDate: string; onClose: () => void }) {
   const { t } = useT();
   const { dayFormat, timeFormat } = useFormats();
   const queryClient = useQueryClient();
@@ -134,8 +160,8 @@ function AddClassDialog({ existing, defaultDate, onClose }: { existing: Session[
   // Recomputed on every change, so the owner sees clashes before pressing Save.
   const check = useMemo(() => {
     if (!type || !roomId || !instructorId || daysOfWeek.length === 0) return null;
-    return planClasses({ daysOfWeek, startTime, startDate, weeks, durationMinutes: type.durationMinutes }, roomId, instructorId, existing);
-  }, [type, roomId, instructorId, daysOfWeek, startTime, startDate, weeks, existing]);
+    return planClasses({ daysOfWeek, startTime, startDate, weeks, durationMinutes: type.durationMinutes }, roomId, instructorId, existing, holidays);
+  }, [type, roomId, instructorId, daysOfWeek, startTime, startDate, weeks, existing, holidays]);
 
   const overCapacity = room && spots > room.capacity;
   const canSave = !!check && !check.error && check.occurrences.length > 0 && check.clashes.length === 0 && !overCapacity && spots > 0 && !saving;
@@ -150,18 +176,15 @@ function AddClassDialog({ existing, defaultDate, onClose }: { existing: Session[
     setSaving(true);
     setSaveError("");
     try {
-      const ruleId = await stores.rule.create(studioId, { classTypeId, roomId, instructorId, daysOfWeek, startTime, startDate: new Date(startDate).toISOString(), weeks, capacity: spots });
-      if (!ruleId) throw new Error(t("schedule.error.noRuleId"));
-      for (const occurrence of check.occurrences) {
-        await stores.session.create(studioId, {
-          ruleId, classTypeId, roomId, instructorId, capacity: spots, status: "Scheduled",
-          startAt: occurrence.startAt.toISOString(), endAt: occurrence.endAt.toISOString()
-        });
-      }
+      // Saved by the schedule function, which checks clashes, room size and holidays again on the server (FR-SCH-03).
+      await callFunction(SCHEDULE_FUNCTION_ID, "add", {
+        rule: { classTypeId, roomId, instructorId, daysOfWeek, startTime, startDate: new Date(startDate).toISOString(), weeks, capacity: spots },
+        sessions: check.occurrences.map((o) => ({ startAt: o.startAt.toISOString(), endAt: o.endAt.toISOString() }))
+      });
       await queryClient.invalidateQueries({ queryKey: ["records"] });
       onClose();
     } catch (error) {
-      setSaveError((error as Error).message);
+      setSaveError(scheduleErrorText(t, error));
       await queryClient.invalidateQueries({ queryKey: ["records"] });
     } finally {
       setSaving(false);
@@ -195,6 +218,7 @@ function AddClassDialog({ existing, defaultDate, onClose }: { existing: Session[
         <div className="full">
           {/* planClasses reports English messages; show a translated one instead. */}
           {check?.error ? <Alert tone="error">{weeks < 1 || weeks > MAX_WEEKS ? t("schedule.error.weeks", { max: MAX_WEEKS }) : t("schedule.error.rule")}</Alert> : null}
+          {check && check.skipped.length > 0 ? <Alert tone="info">{t("schedule.skippedHolidays", { count: check.skipped.length })}</Alert> : null}
           {overCapacity ? <Alert tone="error">{t("schedule.error.overCapacity", { room: room?.name ?? "", capacity: room?.capacity ?? 0 })}</Alert> : null}
           {check && check.clashes.length > 0 ? (
             <Alert tone="error">
@@ -225,7 +249,7 @@ function AddClassDialog({ existing, defaultDate, onClose }: { existing: Session[
   );
 }
 
-function SessionDialog({ session, onClose }: { session: Session; onClose: () => void }) {
+function SessionDialog({ session, canChange, onClose }: { session: Session; canChange: boolean; onClose: () => void }) {
   const { t } = useT();
   const { dayFormat, timeFormat } = useFormats();
   const { update } = useRecordMutations("session");
@@ -233,10 +257,28 @@ function SessionDialog({ session, onClose }: { session: Session; onClose: () => 
   const room = byId(useRecords("room").data).get(session.roomId);
   const teacher = byId(useRecords("staff").data).get(session.instructorId);
   const cancelled = session.status === "Cancelled";
+  const started = new Date(session.startAt).getTime() <= Date.now();
+  const queryClient = useQueryClient();
+  const [restoreError, setRestoreError] = useState("");
+  const [restoring, setRestoring] = useState(false);
 
-  async function setStatus(status: ClassSession["status"]) {
-    await update.mutateAsync({ itemId: session.itemId, input: { status } });
+  async function cancel() {
+    await update.mutateAsync({ itemId: session.itemId, input: { status: "Cancelled" } });
     onClose();
+  }
+
+  // FR-SCH-05: restore only before the class starts; the server checks the slot is still free.
+  async function restore() {
+    setRestoring(true);
+    setRestoreError("");
+    try {
+      await callFunction(SCHEDULE_FUNCTION_ID, "restore", { sessionId: session.itemId });
+      await queryClient.invalidateQueries({ queryKey: ["records"] });
+      onClose();
+    } catch (error) {
+      setRestoreError(scheduleErrorText(t, error));
+      setRestoring(false);
+    }
   }
 
   return (
@@ -250,11 +292,13 @@ function SessionDialog({ session, onClose }: { session: Session; onClose: () => 
       </dl>
       <p>{t("schedule.detail.onlyThis")}</p>
       {update.error ? <Alert tone="error">{String((update.error as Error).message)}</Alert> : null}
+      {restoreError ? <Alert tone="error">{restoreError}</Alert> : null}
+      {cancelled && started ? <p className="muted-text">{t("schedule.cannotRestoreStarted")}</p> : null}
       <div className="modal-actions">
         <button className="icon-button" onClick={onClose}>{t("ui.close")}</button>
-        {cancelled
-          ? <button className="primary-button" disabled={update.isPending} onClick={() => setStatus("Scheduled")}>{t("schedule.restore")}</button>
-          : <button className="primary-button danger" disabled={update.isPending} onClick={() => setStatus("Cancelled")}>{t("schedule.cancelClass")}</button>}
+        {!canChange ? null : cancelled
+          ? <button className="primary-button" disabled={restoring || started} onClick={() => void restore()}>{t("schedule.restore")}</button>
+          : <button className="primary-button danger" disabled={update.isPending || started} onClick={() => void cancel()}>{t("schedule.cancelClass")}</button>}
       </div>
     </Modal>
   );

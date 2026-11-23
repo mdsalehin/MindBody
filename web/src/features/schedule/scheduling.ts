@@ -38,7 +38,7 @@ function parseDate(value: string): Date {
 export function occurrencesOf(rule: RuleInput): Occurrence[] {
   if (rule.daysOfWeek.length === 0) throw new Error("Pick at least one day.");
   if (rule.weeks < 1 || rule.weeks > MAX_WEEKS) throw new Error(`Weeks must be between 1 and ${MAX_WEEKS}.`);
-  if (rule.durationMinutes < 5) throw new Error("A class must be at least 5 minutes long.");
+  if (rule.durationMinutes < 5 || rule.durationMinutes > 240) throw new Error("A class must be 5 to 240 minutes long.");
   const { hours, minutes } = parseTime(rule.startTime);
   const first = parseDate(rule.startDate);
   const days = new Set(rule.daysOfWeek);
@@ -73,21 +73,24 @@ export function findClashes(candidates: Occurrence[], roomId: string, instructor
 
 export type ExistingSession = { itemId?: string; roomId: string; instructorId: string; startAt: string; endAt: string; status: string };
 
-export type Plan = { occurrences: Occurrence[]; clashes: Clash[]; error: string };
+/** `skipped`: dates left out because the studio is closed that day (FR-SET-06). */
+export type Plan = { occurrences: Occurrence[]; clashes: Clash[]; error: string; skipped: Date[] };
 
 /**
  * What "Add class" would create, checked against the classes already on the
  * calendar. Cancelled classes free their room and instructor.
  */
-export function planClasses(rule: RuleInput, roomId: string, instructorId: string, existing: ExistingSession[]): Plan {
+export function planClasses(rule: RuleInput, roomId: string, instructorId: string, existing: ExistingSession[], holidays: Set<string> = new Set()): Plan {
   try {
-    const occurrences = occurrencesOf(rule);
+    const all = occurrencesOf(rule);
+    const occurrences = all.filter((o) => !holidays.has(toDateInput(o.startAt)));
+    const skipped = all.filter((o) => holidays.has(toDateInput(o.startAt))).map((o) => o.startAt);
     const booked = existing
       .filter((s) => s.status !== "Cancelled")
       .map((s) => ({ itemId: s.itemId, roomId: s.roomId, instructorId: s.instructorId, startAt: new Date(s.startAt), endAt: new Date(s.endAt) }));
-    return { occurrences, clashes: findClashes(occurrences, roomId, instructorId, booked), error: "" };
+    return { occurrences, clashes: findClashes(occurrences, roomId, instructorId, booked), error: "", skipped };
   } catch (error) {
-    return { occurrences: [], clashes: [], error: (error as Error).message };
+    return { occurrences: [], clashes: [], error: (error as Error).message, skipped: [] };
   }
 }
 

@@ -48,3 +48,13 @@ describe("startOfWeek", () => {
     expect(startOfWeek(new Date(2026, 10, 22)).getDate()).toBe(16);
   });
 });
+
+describe("holidays (FR-SET-06)", () => {
+  it("leaves holiday dates out of a new weekly class", async () => {
+    const { planClasses } = await import("./scheduling");
+    const rule = { daysOfWeek: [1, 3], startTime: "07:00", startDate: "2026-12-07", weeks: 4, durationMinutes: 60 };
+    const plan = planClasses(rule, "r1", "i1", [], new Set(["2026-12-09"]));
+    expect(plan.occurrences).toHaveLength(7);
+    expect(plan.skipped).toHaveLength(1);
+  });
+});

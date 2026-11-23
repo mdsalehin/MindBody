@@ -81,7 +81,7 @@ function ClassTypeDialog({ initial, onClose }: { initial: ClassType & Partial<Wi
           <span>{t("classTypes.field.colour")}</span>
           <input type="color" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} />
         </label>
-        <FormField label={t("classTypes.field.length")} type="number" min={5} max={480} required value={form.durationMinutes} onChange={(e) => setForm({ ...form, durationMinutes: Number(e.target.value) })} />
+        <FormField label={t("classTypes.field.length")} type="number" min={5} max={240} required value={form.durationMinutes} onChange={(e) => setForm({ ...form, durationMinutes: Number(e.target.value) })} />
         <FormField label={t("classTypes.col.defaultSpots")} type="number" min={1} max={500} required value={form.defaultCapacity} onChange={(e) => setForm({ ...form, defaultCapacity: Number(e.target.value) })} />
         <label className="form-field full">
           <span>{t("classTypes.col.description")}</span>

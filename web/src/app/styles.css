@@ -485,3 +485,6 @@ section.start { max-width: 980px; }
 .import-result { align-items: flex-start; background: hsl(var(--success-bg)); border-radius: 12px; color: hsl(var(--success-fg)); display: flex; flex-wrap: wrap; gap: 12px; padding: 14px; }
 .import-result > div { flex: 1 1 220px; display: grid; gap: 4px; }
 .import-failed { color: hsl(var(--danger-fg)); }
+
+/* Holidays on the schedule */
+.holiday-tag { background: hsl(var(--warning-bg)); border-radius: 8px; color: hsl(var(--warning-fg)); font-size: 13px; font-weight: 600; margin: 0 0 6px; padding: 6px 8px; }

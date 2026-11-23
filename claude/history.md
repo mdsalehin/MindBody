@@ -1,5 +1,31 @@
 # Mindbody — history (newest first)
 
+## 2026-11-23 — 4.5 Classes and schedule against the PRD
+- **Function `schedule`** (id `d95f4896-e9f6-4b54-996b-2b657f761c63`; POST, Token, role owner, sync; v1). Code in `web/functions/schedule/index.js` (5 tests).
+  - `add`: the app sends the rule and the dated sessions it computed in the studio's time zone. The server checks:
+    - 1–364 sessions, each 5–240 minutes;
+    - the room belongs to the studio and capacity ≤ room (FR-SCH-04);
+    - no session on a holiday, using the studio's local day (FR-SET-06);
+    - no room or instructor clash, with cancelled classes ignored and back-to-back allowed (FR-SCH-03).
+    It then saves the rule and sessions with the owner's token and **checks again after saving**: if a save at the same moment took the slot, it cancels its own sessions and answers `clash`. Blocks has no transactions.
+  - `restore`: only a cancelled class that hasn't started, not on a holiday, and only if the slot is still free (FR-SCH-05).
+- **Checked in dev** as test-owner on Flow Fitness, 2027-01-04:
+  - save 07:00–08:00 with Tania: ok;
+  - Tania at 07:30 in another room: 409, instructor;
+  - another instructor in Studio A at 07:30: 409, room;
+  - 16 spots: 400, over_capacity 15;
+  - 08:00 back-to-back: ok.
+  The test sessions (classTypeId "check") were set to Cancelled.
+- **Holiday table** (date yyyy-mm-dd, reason, extendedPasses, isArchived); rules read STAFF, write OWNER; pushed with `data sync` (64 security entries, 48 policies).
+  - Studio setup has a Holidays panel: add a date and reason; remove = archive. A gym can add the closed day to every running pass (MemberPass endDate + 1 day).
+  - The schedule shows "Closed: reason" on that day, and new weekly classes skip holidays (`planClasses(..., holidays)` returns `skipped`).
+  - No check-in on a holiday comes with check-in in phase 5.
+- **Schedule page:**
+  - "Add class" saves through the function, and server refusals show a reason.
+  - Only the owner sees "Add class" and cancel/restore; nothing changes once a class has started.
+  - An instructor sees only their own classes (role matrix).
+- Class length is 5–240 minutes (FR-SCH-01). 74 tests pass; texts pushed.
+
 ## 2026-11-23 — 4.4 Members from Excel (FR-BD-03)
 - Library `read-excel-file` pinned at **9.3.14**, released 2026-10-29. The newest (9.3.20) is under two weeks old. npm audit: 0 vulnerabilities. Loaded only when an .xlsx is picked (dynamic import).
 - `importRules.ts` (6 tests):

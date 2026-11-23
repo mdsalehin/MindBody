@@ -6,6 +6,7 @@ import { FormField } from "../../shared/ui/FormField";
 import { SelectField } from "../../shared/ui/SelectField";
 import { Alert } from "../../shared/ui/Alert";
 import { PhotoPicker } from "../../shared/ui/PhotoPicker";
+import { HolidaysPanel } from "./HolidaysPanel";
 import { byId, useRecordMutations, useRecords, useStudioId } from "./model";
 import { useT } from "../../lib/i18n/LocalizationProvider";
 import type { Studio } from "./model";
@@ -27,6 +28,7 @@ export function StudioSetupPage() {
         <Locations />
         <Rooms />
       </div>
+      <HolidaysPanel />
     </section>
   );
 }
