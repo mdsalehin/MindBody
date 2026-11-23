@@ -26,3 +26,13 @@ describe("translations", () => {
     expect(format("Hi {name}", {})).toBe("Hi {name}");
   });
 });
+
+describe("cloud text", () => {
+  it("ignores Blocks' placeholder for unpublished keys", async () => {
+    const { usableCloudText } = await import("./format");
+    expect(usableCloudText("[ KEY MISSING ]")).toBeUndefined();
+    expect(usableCloudText("[KEY MISSING]")).toBeUndefined();
+    expect(usableCloudText("  ")).toBeUndefined();
+    expect(usableCloudText("Sell pass")).toBe("Sell pass");
+  });
+});

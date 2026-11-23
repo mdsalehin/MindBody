@@ -7,6 +7,7 @@ import type { TranslationKey } from "./dictionary";
 import { bnDictionary } from "./dictionary.bn";
 import { format } from "./format";
 import type { TranslationVars } from "./format";
+import { usableCloudText } from "./format";
 
 type Dictionary = Record<string, string>;
 export type LocalizationLanguage = { code: string; isDefault: boolean; name: string };
@@ -108,7 +109,7 @@ export function LocalizationProvider({ children }: { children: ReactNode }) {
       t: (key, fallbackOrVars, vars) => {
         const fallback = typeof fallbackOrVars === "string" ? fallbackOrVars : undefined;
         const values = typeof fallbackOrVars === "object" ? fallbackOrVars : vars;
-        const text = cloudDictionary[key] ?? local[key] ?? defaultDictionary[key] ?? fallback ?? key;
+        const text = usableCloudText(cloudDictionary[key]) ?? local[key] ?? defaultDictionary[key] ?? fallback ?? key;
         return values ? format(text, values) : text;
       }
     };

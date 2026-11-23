@@ -1,5 +1,10 @@
 # Mindbody — history (newest first)
 
+## 2026-11-24 — 5.1 checked in the browser; "[ KEY MISSING ]" fix
+- **Bug found by the demo:** for a while after a push, Blocks Localization answers **"[ KEY MISSING ]"** for new keys, and the app showed that text in place of the labels. `usableCloudText` (in `src/lib/i18n/format.ts`, 1 test) now treats that placeholder or an empty value as missing, so the app falls back to its own dictionary. This affected every newly added page.
+- New demo chapter `sell` (owner sells Monthly Gym to Farhana Begum, part-paid, promised a week later). Played visibly. Checked in Blocks: R-000002 ৳1,500; pass ৳2,500, paid 1,500, due 1,000, promised 2026-11-30, runs to 2026-12-23.
+- 84/84 tests pass.
+
 ## 2026-11-24 — 5.1 Sell pass
 - **Function `counter`** (id `c2fef39c-d59c-48aa-8895-576bbf86c9f4`; POST, Token, roles owner and frontdesk, sync; v1). Code in `web/functions/counter/index.js` (7 tests).
   - Reads use the caller's token; every write uses the machine key (pulse-service).

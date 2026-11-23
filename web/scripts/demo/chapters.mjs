@@ -261,6 +261,34 @@ export const chapters = [
     }
   },
   {
+    name: "sell",
+    title: "নগদে পাস বিক্রি",
+    async run(t) {
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      await t.caption("Sell pass: কাউন্টারে নগদে পাস বিক্রি", "প্রথমে মেম্বার খুঁজি: নাম বা ফোনের শেষ ৪ সংখ্যা।");
+      await t.menu("Sell pass", "/sell"); await t.waitFor(`!!document.querySelector('.sell-step input')`); await t.pause(2500);
+      await t.type(`document.querySelector('.sell-step input')`, "Farhana"); await t.waitFor(`!!document.querySelector('.sell-matches button')`); await t.pause(2000);
+      await t.press(`document.querySelector('.sell-matches button')`); await t.waitFor(`!!document.querySelector('.sell-pass')`); await t.pause(1500);
+      await t.caption("পাস বাছাই", "প্রথম পাস হলে ভর্তি ফি নিজে থেকে যোগ হয়; চাইলে কারণ লিখে মাফ করা যায়।");
+      await t.press(t.byText(".sell-pass", "Monthly Gym")); await t.waitFor(`!!document.querySelector('.sell-total')`); await t.pause(4000);
+      const total = await t.ev(`Number(document.querySelector('.sell-total b').textContent.replace(/[^0-9]/g, ''))`);
+      if (total > 1000) {
+        await t.caption("আজ আংশিক টাকা, বাকিটা পরে", `মোট ৳${total}; আজ ৳${total - 1000}, বাকি ৳1,000 এক সপ্তাহ পরে। পাস সাথে সাথে চালু।`);
+        await t.type(`${t.field("Paid now (৳)")}.querySelector('input')`, String(total - 1000));
+        const promised = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+        await t.waitFor(`!!document.querySelector('.sell input[type=date]')`);
+        await t.ev(`(() => { const el = document.querySelector('.sell input[type=date]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(promised)}); el.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+        await t.pause(3000);
+      }
+      await t.press(t.byText("button", "Check and save")); await t.waitFor(`!!document.querySelector('.sell-confirm')`); await t.redraw();
+      await t.caption("Save-এর আগে এক লাইনে জিজ্ঞাসা: ঠিক আছে?", "নাম, ফোনের শেষ ৩ সংখ্যা, টাকা, পাস। ভুল হলে 'Edit'।");
+      await t.glow(`document.querySelector('.sell-confirm')`); await t.pause(6000);
+      await t.press(t.byText(".sell-confirm button", "Yes, save")); await t.waitFor(`!!document.querySelector('.sell-done')`, 40000); await t.redraw();
+      await t.caption("রসিদ নম্বর আর নতুন মেয়াদ সাথে সাথে", "প্রতিটা বিক্রি পরের রসিদ নম্বর পায়, কাজের খাতায় লেখা থাকে। কেউ পরে বদলাতে পারে না।");
+      await t.glow(`document.querySelector('.sell-done')`); await t.pause(7000);
+    }
+  },
+  {
     name: "help",
     title: "প্রতিটা পাতায় \"?\" সাহায্য",
     async run(t) {
