@@ -1,5 +1,14 @@
 # Mindbody — history (newest first)
 
+## 2026-11-23 — 3.1 and 3.2 work end to end
+- The user added platform-admin to the machine-key secret's access list (`--roles owner,platform-admin`).
+- `npm run demo -- --only admin` played in a visible window: test-admin signs in, lands on /admin/studios, opens "Iron Temple 11230627" for owner Karim Uddin (`pulse-owner-11230627@yopmail.com`), and the row appears.
+- **Checked in Blocks:**
+  - IAM user with clouduser + owner, inactive until the activation mail is used.
+  - Studio `iron-temple-11230627-x62r`: gym, BDT, grace 3, active.
+  - StaffMember Karim Uddin, owner.
+  - Flow Fitness's owner still sees only Flow Fitness.
+
 ## 2026-11-23 — Fix: `npm run dev` from the repo root
 - The user ran `npm run dev` in `Mindbody/` and got ENOENT (no package.json there; the app is in `web/`). This happened twice.
 - Added a root `package.json` whose scripts (dev, demo, test, lint, build) forward to `web/` with `npm --prefix web`. Checked: `npm run dev` from the root serves https://dfeepq.slsblx.com/.
