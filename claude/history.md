@@ -1,5 +1,24 @@
 # Mindbody — history (newest first)
 
+## 2026-11-24 — 5.1 Sell pass
+- **Function `counter`** (id `c2fef39c-d59c-48aa-8895-576bbf86c9f4`; POST, Token, roles owner and frontdesk, sync; v1). Code in `web/functions/counter/index.js` (7 tests).
+  - Reads use the caller's token; every write uses the machine key (pulse-service).
+  - `sell` checks member, pass (on sale) and cash only. `priceSale`:
+    - admission fee on a first pass only, waivable with a reason (FR-PAS-02);
+    - intro offer only with no earlier live pass (FR-PAS-03);
+    - 0 < amount ≤ total, and a promised date when part-paid (FR-GROW-01).
+  - `passDates`: a renewal starts the second after the running pass ends.
+  - Writes MemberPass (price snapshot, paid, due, promisedDate) and Payment with the next receipt `R-000001…`, per studio. A duplicate number from a simultaneous sale is moved to the next free one after saving.
+  - Logs `pass.sold`, `payment.taken` and, when waived, `fee.waived`.
+- **Checked as test-owner:** part-pay without a promise → 400 `promise_needed`. Karim Hossain's first Monthly Gym → R-000001, total ৳2,500 (incl. ৳1,000 admission), runs to 2026-12-23.
+- **`/sell` page** (`src/features/sell/SellPage.tsx`):
+  - search a member → pick a pass (intro offers hidden unless first pass) → admission notice with waive and reason → total;
+  - paid now, cash, and a promised date if part-paid;
+  - the one-line confirm "৳X cash from NAME (…456) for PASS. Correct?" with Edit / Yes (FR-EASY-08) → the receipt screen.
+  - `saleRules.ts` mirrors the server's pricing for the preview (2 tests). 85 keys added, pushed. 83/83 tests pass.
+- **Needed from the user:** front desk must be on the machine-key secret's access list (`--roles owner,platform-admin,frontdesk`); the user was asked to run it, with the same risk note as before.
+- The scratchpad's `test_pw` was cleared by the system; scripts now read `DEMO_PASSWORD` from `web/.env.demo`.
+
 ## 2026-11-23 — Phase 5 started: 5.0 money tables written only by the server
 - The user chose to leave FR-SAFE-06 server-side phone hiding as an open item for real software (option 2), then started phase 5.
 - Phase 5 plan, from the PRD:
