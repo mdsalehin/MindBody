@@ -5,7 +5,11 @@ import { useMyStudio } from "../../lib/studio/StudioProvider";
 
 // Field names match blocks/data/schemas/*.json exactly.
 
-export type Studio = { name: string; currencyCode: string; timeZone: string; primaryColor: string; logoUrl: string; freeCancelHours: number };
+/** businessType: "gym" (come any time, check in at the door) or "studio" (come for scheduled classes). */
+export type Studio = {
+  name: string; currencyCode: string; timeZone: string; primaryColor: string; logoUrl: string; freeCancelHours: number;
+  businessType: string; phone: string; address: string; graceDays: number;
+};
 export type Location = { name: string; address: string; isArchived: boolean };
 export type Room = { locationId: string; name: string; capacity: number; isArchived: boolean };
 /** Same slugs as the Blocks IAM roles. */
@@ -31,7 +35,7 @@ export type ClassSession = {
 };
 
 export const stores = {
-  studio: recordStore<Studio>("Studio", "Studios", ["name", "currencyCode", "timeZone", "primaryColor", "logoUrl", "freeCancelHours"]),
+  studio: recordStore<Studio>("Studio", "Studios", ["name", "currencyCode", "timeZone", "primaryColor", "logoUrl", "freeCancelHours", "businessType", "phone", "address", "graceDays"]),
   location: recordStore<Location>("Location", "Locations", ["name", "address", "isArchived"]),
   room: recordStore<Room>("Room", "Rooms", ["locationId", "name", "capacity", "isArchived"]),
   staff: recordStore<StaffMember>("StaffMember", "StaffMembers", ["fullName", "email", "phone", "role", "canTeach", "isArchived", "status", "userId"]),

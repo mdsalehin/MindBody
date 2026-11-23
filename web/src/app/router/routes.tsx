@@ -13,6 +13,7 @@ import { StaffPage } from "../../features/studio/StaffPage";
 import { ClassTypesPage } from "../../features/studio/ClassTypesPage";
 import { TodayPage } from "../../features/today/TodayPage";
 import { AdminStudiosPage } from "../../features/admin/AdminStudiosPage";
+import { SetupWizardPage } from "../../features/setup/SetupWizardPage";
 import { comingSoon } from "../../features/soon/ComingSoonPage";
 import { RoleGate } from "./RoleGate";
 import { safeReturnTo } from "../../lib/auth/signIn";
@@ -30,6 +31,7 @@ const protectedRoutes = {
   "/activity": comingSoon("nav.activity", "soon.about.activity", 5),
   "/admin/studios": AdminStudiosPage,
   "/setup/start": StartPage,
+  "/setup/wizard": SetupWizardPage,
   "/schedule": SchedulePage,
   "/setup": StudioSetupPage,
   "/staff": StaffPage,

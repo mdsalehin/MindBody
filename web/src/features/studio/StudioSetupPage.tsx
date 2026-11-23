@@ -8,10 +8,12 @@ import { Alert } from "../../shared/ui/Alert";
 import { byId, useRecordMutations, useRecords } from "./model";
 import { useT } from "../../lib/i18n/LocalizationProvider";
 import type { Studio } from "./model";
+import { clampGrace, GRACE_MAX, GRACE_MIN } from "../setup/setupProgress";
 
 const EMPTY_STUDIO: Studio = {
   name: "", currencyCode: "BDT", timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-  primaryColor: "#0d7a62", logoUrl: "", freeCancelHours: 12
+  primaryColor: "#0d7a62", logoUrl: "", freeCancelHours: 12,
+  businessType: "gym", phone: "", address: "", graceDays: 3
 };
 
 export function StudioSetupPage() {
@@ -48,7 +50,7 @@ function StudioProfile() {
   async function save(event: FormEvent) {
     event.preventDefault();
     setSaved(false);
-    const input: Studio = { ...form, freeCancelHours: Number(form.freeCancelHours) };
+    const input: Studio = { ...form, freeCancelHours: Number(form.freeCancelHours), graceDays: clampGrace(form.graceDays) };
     if (existing) await update.mutateAsync({ itemId: existing.itemId, input });
     else await create.mutateAsync(input);
     setSaved(true);
@@ -62,6 +64,14 @@ function StudioProfile() {
         <FormField label={t("setup.field.studioName")} required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Flow Yoga" />
         <FormField label={t("setup.field.currency")} required maxLength={3} value={form.currencyCode} onChange={(e) => setForm({ ...form, currencyCode: e.target.value.toUpperCase() })} />
         <FormField label={t("setup.field.timeZone")} required value={form.timeZone} onChange={(e) => setForm({ ...form, timeZone: e.target.value })} placeholder="Asia/Dhaka" />
+        <SelectField
+          label={t("setup.field.businessType")} value={form.businessType}
+          onChange={(e) => setForm({ ...form, businessType: e.target.value })}
+          options={[{ value: "gym", label: t("admin.type.gym") }, { value: "studio", label: t("admin.type.studio") }]}
+        />
+        <FormField label={t("setup.field.graceDays")} type="number" min={GRACE_MIN} max={GRACE_MAX} value={form.graceDays} onChange={(e) => setForm({ ...form, graceDays: Number(e.target.value) })} />
+        <FormField label={t("wizard.field.phone")} type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+        <FormField label={t("setup.field.address")} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
         <FormField label={t("setup.field.freeCancel")} type="number" min={0} max={72} value={form.freeCancelHours} onChange={(e) => setForm({ ...form, freeCancelHours: Number(e.target.value) })} />
         <label className="form-field">
           <span>{t("setup.field.brandColour")}</span>

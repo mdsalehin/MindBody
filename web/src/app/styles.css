@@ -395,3 +395,56 @@ section.start { max-width: 980px; }
 .soon h1 { font-size: 26px; margin: 0; }
 .soon p { margin: 0; }
 .soon-icon { align-items: center; background: hsl(var(--warning-bg)); border-radius: 12px; color: hsl(var(--warning-fg)); display: inline-flex; height: 44px; justify-content: center; width: 44px; }
+
+/* Shared text helpers */
+.muted-text { color: hsl(var(--muted-foreground)); }
+.small-text { font-size: 13px; }
+
+/* Today: first-time setup card */
+.today-wizard { background: hsl(var(--primary) / 0.08); border-color: hsl(var(--primary) / 0.35); display: grid; gap: 10px; justify-items: start; }
+.today-wizard h2 { font-size: 20px; margin: 0; }
+.today-wizard p { margin: 0; }
+
+/* First-time setup wizard */
+.wizard { display: grid; gap: 20px; margin: 0 auto; max-width: 760px; }
+.wizard-head { display: grid; gap: 8px; }
+.wizard-head h1 { font-size: 28px; margin: 0; }
+.wizard-head p { margin: 0; }
+.wizard-steps { display: grid; gap: 6px; grid-template-columns: repeat(5, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+.wizard-steps button { align-items: center; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 10px; color: hsl(var(--muted-foreground)); display: flex; font-size: 13px; gap: 8px; min-height: 44px; padding: 6px 10px; text-align: left; width: 100%; }
+.wizard-steps li.ok button { color: hsl(var(--foreground)); }
+.wizard-steps li.on button { border-color: hsl(var(--primary)); box-shadow: inset 0 0 0 1px hsl(var(--primary)); color: hsl(var(--foreground)); font-weight: 600; }
+.wizard-dot { background: hsl(var(--secondary)); border-radius: 999px; display: grid; flex: none; font-weight: 700; height: 24px; place-items: center; width: 24px; }
+.wizard-steps li.ok .wizard-dot { background: hsl(var(--success-bg)); color: hsl(var(--success-fg)); }
+.wizard-steps li.on .wizard-dot { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+.wizard-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 16px; display: grid; gap: 14px; padding: 24px; }
+.wizard-card h2 { font-size: 22px; margin: 0; }
+.wizard-count { color: hsl(var(--primary)); font-size: 13px; font-weight: 600; margin: 0; }
+.wizard-form { display: grid; gap: 16px; }
+.wizard-form > p { margin: 0; }
+.wizard-choices { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wizard-choice { border: 1px solid hsl(var(--border)); border-radius: 14px; cursor: pointer; display: grid; gap: 6px; padding: 16px; position: relative; }
+.wizard-choice input { height: 1px; opacity: 0; position: absolute; width: 1px; }
+.wizard-choice span { color: hsl(var(--muted-foreground)); font-size: 14px; }
+.wizard-choice.on { background: hsl(var(--primary) / 0.08); border-color: hsl(var(--primary)); box-shadow: inset 0 0 0 1px hsl(var(--primary)); }
+.wizard-choice:has(input:focus-visible) { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
+.wizard-list { display: grid; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.wizard-list li { align-items: center; background: hsl(var(--secondary)); border-radius: 10px; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+.wizard-empty { background: hsl(var(--warning-bg)); border-radius: 10px; color: hsl(var(--warning-fg)); margin: 0; padding: 10px 12px; }
+.wizard-add { align-items: end; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.wizard-add .icon-button { justify-content: center; min-height: 40px; }
+.wizard-stepper { align-items: center; display: flex; gap: 16px; }
+.wizard-stepper output { font-size: 18px; min-width: 90px; text-align: center; }
+.wizard-stepper output b { font-size: 34px; }
+.wizard-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
+.wizard-done { justify-items: center; text-align: center; }
+.wizard-done svg { color: hsl(var(--success-fg)); }
+.wizard-done h1 { font-size: 26px; margin: 0; }
+.wizard-done p { margin: 0; max-width: 52ch; }
+@media (max-width: 720px) {
+  .wizard-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .wizard-steps button span:not(.wizard-dot) { display: none; }
+  .wizard-steps button { justify-content: center; }
+  .wizard-choices { grid-template-columns: 1fr; }
+  .wizard-card { padding: 18px; }
+}

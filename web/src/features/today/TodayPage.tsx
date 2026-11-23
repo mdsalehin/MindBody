@@ -2,6 +2,8 @@ import type { MouseEvent } from "react";
 import { userDisplayName, useCurrentUser } from "../profile/useCurrentUser";
 import { useMyStudio } from "../../lib/studio/StudioProvider";
 import { HelpButton } from "../../shared/ui/HelpButton";
+import { useRecords } from "../studio/model";
+import { isSetupDone } from "../setup/setupProgress";
 import { hasAnyRole } from "../../lib/auth/roles";
 import { useAppRoles } from "../../lib/auth/useAppRoles";
 import type { AppRole } from "../../lib/auth/roles";
@@ -37,6 +39,12 @@ export function TodayPage() {
   const studio = useMyStudio();
   const date = new Date().toLocaleDateString(dateLocale(language), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const roleNames = roles.map((role) => t(ROLE_LABEL[role])).join(", ");
+  const isOwner = hasAnyRole(roles, ["owner"]);
+  const studioRows = useRecords("studio");
+  const branchRows = useRecords("location");
+  const roomRows = useRecords("room");
+  const needsSetup = isOwner && !studioRows.isLoading && !branchRows.isLoading && !roomRows.isLoading
+    && !isSetupDone(studioRows.data?.[0], branchRows.data ?? [], roomRows.data ?? []);
 
   return (
     <section className="today">
@@ -47,6 +55,13 @@ export function TodayPage() {
         </div>
         <p className="muted-text">{studio ? t("today.roleLine", { studio: studio.studioName, date, role: roleNames }) : `${date} · ${roleNames}`}</p>
       </header>
+      {needsSetup ? (
+        <div className="panel today-wizard">
+          <h2>{t("today.wizardCard.title")}</h2>
+          <p>{t("today.wizardCard.text")}</p>
+          <a className="primary-button" href="/setup/wizard" onClick={go("/setup/wizard")}>{t("today.wizardCard.open")} →</a>
+        </div>
+      ) : null}
       <div className="today-actions">
         {actionsFor(roles).map((action, index) => (
           <a key={action.key} href={action.href} onClick={go(action.href)} className={index === 0 ? "action-tile action-tile-main" : "action-tile"}>
@@ -55,7 +70,7 @@ export function TodayPage() {
           </a>
         ))}
       </div>
-      {hasAnyRole(roles, ["owner"]) ? (
+      {isOwner && !needsSetup ? (
         <div className="panel today-setup">
           <h2>{t("today.setupCard.title")}</h2>
           <p className="muted-text">{t("today.setupCard.text")}</p>

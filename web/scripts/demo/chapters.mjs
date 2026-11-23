@@ -8,6 +8,8 @@ const OWNER = "test-owner.pulse@example.com";
 const DESK = "test-frontdesk.pulse@example.com";
 const INSTRUCTOR = "test-instructor.pulse@example.com";
 const ADMIN = "test-admin.pulse@example.com";
+// Owner of "New Studio Demo" (studioId demo-new-studio), which the setup chapter resets to blank after each run.
+const NEW_OWNER = "test-newowner.pulse@example.com";
 
 export const chapters = [
   {
@@ -150,6 +152,56 @@ export const chapters = [
       await t.waitFor(`!!${row}`, 15000);
       await t.caption("নতুন জিম তালিকায়, Owner Karim Uddin", `${email}-এ email গেছে। Karim ভাই password ঠিক করে নিজের জিম সাজাবেন। মেয়াদের পর ছাড় শুরুতে ৩ দিন।`);
       await t.glow(row); await t.pause(7000);
+      await t.signOut(); await t.pause(1500);
+    }
+  },
+  {
+    name: "setup",
+    title: "নতুন Owner-এর প্রথম সেটআপ",
+    async run(t) {
+      await t.caption("নতুন জিমের Owner প্রথমবার লগইন করছেন: Nabila Hossain", "তাঁর জিম 'New Studio Demo' এখনো খালি: শাখা নেই, রুম নেই।");
+      await t.signIn(NEW_OWNER);
+      await t.waitFor(`!!document.querySelector('.today-wizard')`);
+      await t.caption("Today পাতার একদম ওপরে বড় কার্ড: 'Set up your studio'", "জিম না সাজানো পর্যন্ত এটা থাকে।", true);
+      await t.glow(`document.querySelector('.today-wizard')`); await t.pause(5500);
+      await t.press(`document.querySelector('.today-wizard a')`); await t.waitFor(`location.pathname === "/setup/wizard"`); await t.sleep(1500); await t.redraw();
+
+      await t.caption("ধাপ ১: জায়গাটা কোন ধরনের?", "জিম হলে মেম্বাররা যখন খুশি আসেন। ক্লাস স্টুডিও হলে নির্দিষ্ট সময়ের ক্লাসে।"); await t.pause(3500);
+      await t.press(`[...document.querySelectorAll('.wizard-choice')].find(e => e.textContent.includes('Class studio'))`); await t.pause(2000);
+      await t.press(t.byText("button", "Next")); await t.waitFor(`document.body.innerText.includes('Name and contact')`); await t.sleep(600); await t.redraw();
+
+      await t.caption("ধাপ ২: নাম আর যোগাযোগ", "নাম আগে থেকেই আছে, Admin দিয়েছিলেন। ফোন আর ঠিকানা যোগ করছি।");
+      await t.type(`${t.field("Phone")}.querySelector('input')`, "+8801711000222");
+      await t.type(`${t.field("Address")}.querySelector('input')`, "Road 11, Banani, Dhaka");
+      await t.press(t.byText("button", "Next")); await t.waitFor(`document.body.innerText.includes('Add branch')`); await t.sleep(600); await t.redraw();
+
+      await t.caption("ধাপ ৩: শাখা", "একটা শাখা না থাকলে 'Next' চাপা যায় না। প্রথম শাখা যোগ করছি।");
+      await t.type(`${t.field("Branch name")}.querySelector('input')`, "Banani");
+      await t.press(t.byText("button", "Add branch")); await t.waitFor(`!!document.querySelector('.wizard-list li')`); await t.pause(2500);
+      await t.press(t.byText("button", "Next")); await t.waitFor(`document.body.innerText.includes('Add room')`); await t.sleep(600); await t.redraw();
+
+      await t.caption("ধাপ ৪: রুম", "রুমের নাম আর কতজন ধরে।");
+      await t.type(`${t.field("Room name")}.querySelector('input')`, "Studio A");
+      await t.type(`${t.field("Max people")}.querySelector('input')`, "18");
+      await t.press(t.byText("button", "Add room")); await t.waitFor(`!!document.querySelector('.wizard-list li')`); await t.pause(2500);
+      await t.press(t.byText("button", "Next")); await t.waitFor(`!!document.querySelector('.wizard-stepper')`); await t.sleep(600); await t.redraw();
+
+      await t.caption("ধাপ ৫: ছাড়ের দিন", "পাস শেষ হলেও এই কদিন মেম্বার ঢুকতে পারবেন। শুরুতে ৩ দিন, Owner বদলাতে পারেন।"); await t.pause(3500);
+      await t.press(`document.querySelector('.wizard-stepper button:last-of-type')`); await t.pause(2500);
+      await t.caption("৩ থেকে ৪ দিন করলাম", "", true); await t.pause(2000);
+      await t.press(t.byText("button", "Finish")); await t.waitFor(`!!document.querySelector('.wizard-done')`); await t.sleep(800); await t.redraw();
+      await t.caption("জিম তৈরি!", "এরপর Owner স্টাফ invite করবেন। সব উত্তর পরে Studio setup থেকে বদলানো যায়।"); await t.pause(6000);
+
+      // Back to blank for the next run: archive what this chapter added and undo the answers.
+      await t.ev(`(async () => {
+        const { stores } = await import("/src/features/studio/model.ts");
+        const STUDIO = "demo-new-studio";
+        for (const row of await stores.room.listAll(STUDIO)) if (!row.isArchived) await stores.room.update(row.itemId, { isArchived: true });
+        for (const row of await stores.location.listAll(STUDIO)) if (!row.isArchived) await stores.location.update(row.itemId, { isArchived: true });
+        const studio = (await stores.studio.listAll(STUDIO))[0];
+        if (studio) await stores.studio.update(studio.itemId, { businessType: "gym", phone: "", address: "", graceDays: 3 });
+        return 1;
+      })()`);
       await t.signOut(); await t.pause(1500);
     }
   },

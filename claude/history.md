@@ -1,5 +1,25 @@
 # Mindbody — history (newest first)
 
+## 2026-11-23 — 3.3 owner's first-time setup and 3.4 grace days
+- **Wizard** `/setup/wizard` (`src/features/setup/SetupWizardPage.tsx`), owner only. Five steps, each saved on Next:
+  - type (gym / class studio);
+  - name, phone, address;
+  - branches (at least 1);
+  - rooms (at least 1, per branch, with max people);
+  - grace days (0–15, default 3; stepper).
+  It ends on a "ready" screen with links to Today and Invite staff.
+- `setupProgress.ts`: `doneSteps`, `isSetupDone` (type, name, a branch and a room) and `clampGrace`; 5 tests.
+- **Today:** while the studio isn't set up, the owner sees a "Set up your studio" card first. The old checklist card shows after that.
+- **3.4:** Studio setup now has type, grace days, phone and address. The `Studio` type and store read businessType, phone, address and graceDays.
+- 402 translation keys (+43), pushed. 44/44 tests pass.
+- **Demo:**
+  - New test owner `test-newowner.pulse@example.com` (Nabila Hossain; clouduser + owner; activated) with blank studio "New Studio Demo" (`demo-new-studio`), seeded as test-admin.
+  - New `setup` chapter walks the wizard, then archives the branch and room it added and undoes the answers, so the studio is blank for the next run.
+  - Checked: data saved, then reset.
+- **Demo runner:**
+  - It loads the login page once to warm up a freshly started dev server, which reloads the page while preparing files.
+  - Sign-in retries once when it gets no answer. The first run of the setup chapter failed that way.
+
 ## 2026-11-23 — 3.1 and 3.2 work end to end
 - The user added platform-admin to the machine-key secret's access list (`--roles owner,platform-admin`).
 - `npm run demo -- --only admin` played in a visible window: test-admin signs in, lands on /admin/studios, opens "Iron Temple 11230627" for owner Karim Uddin (`pulse-owner-11230627@yopmail.com`), and the row appears.

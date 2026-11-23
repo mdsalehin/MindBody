@@ -28,7 +28,7 @@ export const navItems: readonly NavItem[] = [
 ];
 
 // Pages that are not in the menu but still need a role.
-const extraRoutes: Record<string, readonly AppRole[]> = { "/setup/start": OWNER, "/error": EVERYONE };
+const extraRoutes: Record<string, readonly AppRole[]> = { "/setup/start": OWNER, "/setup/wizard": OWNER, "/error": EVERYONE };
 
 export function routeRoles(path: string): readonly AppRole[] | undefined {
   return navItems.find((item) => item.href === path)?.roles ?? extraRoutes[path];
