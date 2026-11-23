@@ -436,6 +436,8 @@ section.start { max-width: 980px; }
 .wizard-stepper { align-items: center; display: flex; gap: 16px; }
 .wizard-stepper output { font-size: 18px; min-width: 90px; text-align: center; }
 .wizard-stepper output b { font-size: 34px; }
+.wizard-actions-right { align-items: center; display: flex; flex-wrap: wrap; gap: 14px; }
+.wizard-later { color: hsl(var(--muted-foreground)); font-weight: 600; }
 .wizard-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
 .wizard-done { justify-items: center; text-align: center; }
 .wizard-done svg { color: hsl(var(--success-fg)); }

@@ -2,11 +2,10 @@ import { Activity, PanelLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { LanguageSwitcher } from "./LanguageSwitcher";
-import { navItems } from "./navItems";
+import { visibleNav } from "./navItems";
 import { NotificationsMenu } from "./NotificationsMenu";
 import { UserMenu } from "./UserMenu";
 import { useT } from "../../lib/i18n/LocalizationProvider";
-import { hasAnyRole } from "../../lib/auth/roles";
 import { useAppRoles } from "../../lib/auth/useAppRoles";
 import { useMyStudio } from "../../lib/studio/StudioProvider";
 import type { TranslationKey } from "../../lib/i18n/dictionary";
@@ -38,8 +37,9 @@ export function AppShell({ activePath, children, onNavigate }: { activePath: str
   // nothing on screen can bring navigation back.
   const collapsed = collapsedPref || isMobile;
   const { roles } = useAppRoles();
-  const studioName = useMyStudio()?.studioName;
-  const items = navItems.filter((item) => hasAnyRole(roles, item.roles));
+  const myStudio = useMyStudio();
+  const studioName = myStudio?.studioName;
+  const items = visibleNav(roles, myStudio?.businessType);
   const activeItem = items.find((item) => item.href === activePath);
 
   useEffect(() => {

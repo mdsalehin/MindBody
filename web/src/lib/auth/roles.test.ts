@@ -33,3 +33,16 @@ describe("roles", () => {
     for (const path of ["/sell", "/payments", "/cash", "/activity"]) expect(routeRoles(path)).not.toContain("instructor");
   });
 });
+
+describe("menu by business type (FR-SET-01)", () => {
+  it("hides class pages for a gym and keeps check-in", async () => {
+    const { visibleNav } = await import("../../app/layout/navItems");
+    const gym = visibleNav(["owner"], "gym").map((item) => item.href);
+    expect(gym).toContain("/check-in");
+    expect(gym).not.toContain("/schedule");
+    expect(gym).not.toContain("/class-types");
+    const studio = visibleNav(["owner"], "studio").map((item) => item.href);
+    expect(studio).toContain("/schedule");
+    expect(studio).toContain("/class-types");
+  });
+});

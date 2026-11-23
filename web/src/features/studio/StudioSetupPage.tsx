@@ -8,7 +8,7 @@ import { Alert } from "../../shared/ui/Alert";
 import { byId, useRecordMutations, useRecords } from "./model";
 import { useT } from "../../lib/i18n/LocalizationProvider";
 import type { Studio } from "./model";
-import { clampGrace, GRACE_MAX, GRACE_MIN } from "../setup/setupProgress";
+import { CAPACITY_MAX, CAPACITY_MIN, GRACE_MAX, GRACE_MIN, isCapacityValid, isGraceValid } from "../setup/setupProgress";
 
 const EMPTY_STUDIO: Studio = {
   name: "", currencyCode: "BDT", timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -37,6 +37,7 @@ function StudioProfile() {
   const existing = studios.data?.[0];
   const [form, setForm] = useState<Studio>(EMPTY_STUDIO);
   const [saved, setSaved] = useState(false);
+  const [rangeError, setRangeError] = useState<string | undefined>();
 
   useEffect(() => {
     // Blocks sends null for a field never saved (the sample studio has no colour or logo);
@@ -50,7 +51,9 @@ function StudioProfile() {
   async function save(event: FormEvent) {
     event.preventDefault();
     setSaved(false);
-    const input: Studio = { ...form, freeCancelHours: Number(form.freeCancelHours), graceDays: clampGrace(form.graceDays) };
+    setRangeError(undefined);
+    if (!isGraceValid(form.graceDays)) { setRangeError(t("setup.error.grace", { min: GRACE_MIN, max: GRACE_MAX })); return; }
+    const input: Studio = { ...form, freeCancelHours: Number(form.freeCancelHours), graceDays: Number(form.graceDays) };
     if (existing) await update.mutateAsync({ itemId: existing.itemId, input });
     else await create.mutateAsync(input);
     setSaved(true);
@@ -69,7 +72,7 @@ function StudioProfile() {
           onChange={(e) => setForm({ ...form, businessType: e.target.value })}
           options={[{ value: "gym", label: t("admin.type.gym") }, { value: "studio", label: t("admin.type.studio") }]}
         />
-        <FormField label={t("setup.field.graceDays")} type="number" min={GRACE_MIN} max={GRACE_MAX} value={form.graceDays} onChange={(e) => setForm({ ...form, graceDays: Number(e.target.value) })} />
+        <FormField label={t("setup.field.graceDays")} type="number" value={form.graceDays} onChange={(e) => setForm({ ...form, graceDays: Number(e.target.value) })} />
         <FormField label={t("wizard.field.phone")} type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
         <FormField label={t("setup.field.address")} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
         <FormField label={t("setup.field.freeCancel")} type="number" min={0} max={72} value={form.freeCancelHours} onChange={(e) => setForm({ ...form, freeCancelHours: Number(e.target.value) })} />
@@ -83,6 +86,7 @@ function StudioProfile() {
           <button className="primary-button" disabled={create.isPending || update.isPending}>{existing ? t("setup.saveChanges") : t("setup.createStudio")}</button>
         </div>
       </div>
+      {rangeError ? <Alert tone="error">{rangeError}</Alert> : null}
       {error ? <Alert tone="error">{String((error as Error).message ?? error)}</Alert> : null}
     </form>
   );
@@ -132,12 +136,15 @@ function Rooms() {
   const [locationId, setLocationId] = useState("");
   const [name, setName] = useState("");
   const [capacity, setCapacity] = useState(15);
+  const [capacityError, setCapacityError] = useState<string | undefined>();
   const locationMap = byId(locations.data);
   const activeLocations = (locations.data ?? []).filter((l) => !l.isArchived);
   const active = (rooms.data ?? []).filter((r) => !r.isArchived);
 
   async function add(event: FormEvent) {
     event.preventDefault();
+    setCapacityError(undefined);
+    if (!isCapacityValid(capacity)) { setCapacityError(t("setup.error.capacity", { min: CAPACITY_MIN, max: CAPACITY_MAX })); return; }
     await create.mutateAsync({ locationId, name, capacity: Number(capacity), isArchived: false });
     setName("");
   }
@@ -158,9 +165,10 @@ function Rooms() {
       <form className="inline-form" onSubmit={add}>
         <SelectField label={t("setup.field.branch")} required value={locationId} onChange={(e) => setLocationId(e.target.value)} placeholder={t("ui.choose")} options={activeLocations.map((l) => ({ value: l.itemId, label: l.name }))} />
         <FormField label={t("setup.field.roomName")} required value={name} onChange={(e) => setName(e.target.value)} placeholder={t("setup.field.roomPlaceholder")} />
-        <FormField label={t("setup.field.maxPeople")} type="number" min={1} max={500} required value={capacity} onChange={(e) => setCapacity(Number(e.target.value))} />
+        <FormField label={t("setup.field.maxPeople")} type="number" required value={capacity} onChange={(e) => setCapacity(Number(e.target.value))} />
         <button className="primary-button" disabled={create.isPending || !locationId}><Plus size={16} /> {t("ui.add")}</button>
       </form>
+      {capacityError ? <Alert tone="error">{capacityError}</Alert> : null}
     </div>
   );
 }

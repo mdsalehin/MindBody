@@ -1,5 +1,19 @@
 # Mindbody — history (newest first)
 
+## 2026-11-23 — Phase 3 against the PRD's acceptance criteria: first three gaps closed
+- The user asked whether phase 3 matches the PRD. Gaps found against the criteria:
+  - FR-SET-01: a gym hides the class menus;
+  - FR-SET-02: logo upload, and grace days 0–14 with a reason;
+  - FR-SET-05: the guide collapses when done;
+  - FR-EASY-02: "Later" on every question, plus opening hours and a default pass;
+  - server-side studio isolation, which needs multi-org (postponed by the user).
+- **Done now:**
+  - Grace days are 0–14 (`GRACE_MAX` 14) and room capacity 1–500 (`isGraceValid`, `isCapacityValid`). Out-of-range values are refused on Studio setup and in the wizard, with a reason in English and Bangla. The browser's own min/max were removed so our message shows.
+  - Every wizard step has "Later" (moves on without saving).
+  - `visibleNav(roles, businessType)`: a gym's menu hides Schedule and Class types (`classesOnly`). The pages and data stay. The studio context now carries `businessType`, and saving the studio refreshes it.
+- 405 translation keys, pushed. 47/47 tests pass. The setup demo chapter shows "Later" and the menu gaining Schedule after picking "Class studio". Captions updated for Flow Fitness being a gym.
+- Still to do in phase 3: logo upload, opening hours and a default pass in the wizard, the guide collapsing.
+
 ## 2026-11-23 — 3.3 owner's first-time setup and 3.4 grace days
 - **Wizard** `/setup/wizard` (`src/features/setup/SetupWizardPage.tsx`), owner only. Five steps, each saved on Next:
   - type (gym / class studio);

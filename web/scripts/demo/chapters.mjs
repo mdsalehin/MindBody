@@ -175,7 +175,7 @@ export const chapters = [
       await t.type(`${t.field("Address")}.querySelector('input')`, "Road 11, Banani, Dhaka");
       await t.press(t.byText("button", "Next")); await t.waitFor(`document.body.innerText.includes('Add branch')`); await t.sleep(600); await t.redraw();
 
-      await t.caption("ধাপ ৩: শাখা", "একটা শাখা না থাকলে 'Next' চাপা যায় না। প্রথম শাখা যোগ করছি।");
+      await t.caption("ধাপ ৩: শাখা", "একটা শাখা না থাকলে 'Next' চাপা যায় না। চাইলে 'Later' চেপে পরে করা যায়। প্রথম শাখা যোগ করছি।");
       await t.type(`${t.field("Branch name")}.querySelector('input')`, "Banani");
       await t.press(t.byText("button", "Add branch")); await t.waitFor(`!!document.querySelector('.wizard-list li')`); await t.pause(2500);
       await t.press(t.byText("button", "Next")); await t.waitFor(`document.body.innerText.includes('Add room')`); await t.sleep(600); await t.redraw();
@@ -190,7 +190,9 @@ export const chapters = [
       await t.press(`document.querySelector('.wizard-stepper button:last-of-type')`); await t.pause(2500);
       await t.caption("৩ থেকে ৪ দিন করলাম", "", true); await t.pause(2000);
       await t.press(t.byText("button", "Finish")); await t.waitFor(`!!document.querySelector('.wizard-done')`); await t.sleep(800); await t.redraw();
-      await t.caption("জিম তৈরি!", "এরপর Owner স্টাফ invite করবেন। সব উত্তর পরে Studio setup থেকে বদলানো যায়।"); await t.pause(6000);
+      await t.caption("জিম তৈরি!", "এরপর Owner স্টাফ invite করবেন। সব উত্তর পরে Studio setup থেকে বদলানো যায়।"); await t.pause(5000);
+      await t.caption("বাঁদিকের menu দেখুন: Schedule আর Class types এসেছে", "ধরন 'ক্লাস স্টুডিও' বাছায়। জিম হলে এগুলো লুকানো থাকে, চেক-ইন থাকে।", true);
+      await t.glow(t.byText("aside a, aside button", "Schedule")); await t.pause(6000);
 
       // Back to blank for the next run: archive what this chapter added and undo the answers.
       await t.ev(`(async () => {
@@ -211,7 +213,7 @@ export const chapters = [
     async run(t) {
       await t.caption("এবার Front desk: Sakib Hasan", "একই লগইন পাতা, অন্য email।");
       await t.signIn(DESK);
-      await t.caption("Front desk-এর menu ছোট", "Check-in, Sell pass, Members, Cash, Schedule। Staff, Payments, Studio setup নেই।"); await t.pause(6500);
+      await t.caption("Front desk-এর menu ছোট", "Check-in, Sell pass, Members, Cash। Staff, Payments, Studio setup নেই। Flow Fitness জিম, তাই রুটিনের menu-ও নেই।"); await t.pause(6500);
       await t.caption("Front desk জোর করে Staff পাতার ঠিকানা খুললে?", "সোজা নিজের Today পাতায় ফেরত পাঠায়। Blocks-এর নিয়মও তথ্য আটকে রাখে।");
       await t.go("/staff"); await t.waitFor(`location.pathname === "/"`); await t.sleep(1500); await t.redraw(); await t.pause(5500);
       await t.signOut(); await t.pause(1500);
@@ -223,7 +225,7 @@ export const chapters = [
     async run(t) {
       await t.caption("শেষে Instructor: Tania Rahman", "");
       await t.signIn(INSTRUCTOR);
-      await t.caption("Instructor দেখেন শুধু Today, Schedule আর Members", "টাকা-পয়সার কোনো পাতা নেই।"); await t.pause(6500);
+      await t.caption("Instructor দেখেন শুধু Today আর Members", "টাকা-পয়সার কোনো পাতা নেই। ক্লাস স্টুডিও হলে Schedule-ও দেখতেন।"); await t.pause(6500);
       await t.signOut();
     }
   }

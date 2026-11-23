@@ -66,7 +66,11 @@ export function useRecords<K extends StoreName>(name: K) {
 export function useRecordMutations<K extends StoreName>(name: K) {
   const queryClient = useQueryClient();
   const studioId = useStudioId();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["records", studioId, name] });
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: ["records", studioId, name] });
+    // The sidebar's studio name and the menu (gym or class studio) come from the studio context.
+    if (name === "studio") await queryClient.invalidateQueries({ queryKey: ["my-studio"] });
+  };
   const store = stores[name] as unknown as ReturnType<typeof recordStore<RecordOf<K>>>;
   return {
     create: useMutation({

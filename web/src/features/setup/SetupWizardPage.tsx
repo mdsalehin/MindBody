@@ -8,7 +8,7 @@ import { SelectField } from "../../shared/ui/SelectField";
 import { useT } from "../../lib/i18n/LocalizationProvider";
 import type { TranslationKey } from "../../lib/i18n/dictionary";
 import { byId, useRecordMutations, useRecords } from "../studio/model";
-import { clampGrace, doneSteps, GRACE_MAX, GRACE_MIN, SETUP_STEPS } from "./setupProgress";
+import { CAPACITY_MAX, CAPACITY_MIN, clampGrace, doneSteps, GRACE_MAX, GRACE_MIN, isCapacityValid, SETUP_STEPS } from "./setupProgress";
 import type { SetupStep } from "./setupProgress";
 
 // The owner's first-time setup, one question per step (FR-SET-01..04, grace days from the
@@ -103,14 +103,18 @@ function useSaveStudio(studio: StudioRow) {
   return { save: (input: Parameters<typeof update.mutateAsync>[0]["input"]) => update.mutateAsync({ itemId: studio.itemId, input }), update };
 }
 
-function Nav({ onBack, nextLabel, disabled, pending }: { onBack?: () => void; nextLabel?: string; disabled?: boolean; pending?: boolean }) {
+// `onSkip`: "Later" moves on without saving this step (FR-EASY-02: any question can be skipped).
+function Nav({ onBack, onSkip, nextLabel, disabled, pending }: { onBack?: () => void; onSkip?: () => void; nextLabel?: string; disabled?: boolean; pending?: boolean }) {
   const { t } = useT();
   return (
     <div className="wizard-actions">
       {onBack ? <button type="button" className="icon-button" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" /> {t("wizard.back")}</button> : <span />}
-      <button className="primary-button" type="submit" disabled={disabled || pending}>
-        {pending ? t("wizard.saving") : nextLabel ?? t("wizard.next")} <ArrowRight size={16} aria-hidden="true" />
-      </button>
+      <div className="wizard-actions-right">
+        {onSkip ? <button type="button" className="link-button wizard-later" onClick={onSkip}>{t("wizard.later")}</button> : null}
+        <button className="primary-button" type="submit" disabled={disabled || pending}>
+          {pending ? t("wizard.saving") : nextLabel ?? t("wizard.next")} <ArrowRight size={16} aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 }
@@ -141,7 +145,7 @@ function TypeStep({ studio, onNext }: { studio: StudioRow; onNext: () => void })
       </div>
       <p className="muted-text small-text">{t("wizard.type.later")}</p>
       {update.error ? <Alert tone="error">{String((update.error as Error).message)}</Alert> : null}
-      <Nav disabled={!type} pending={update.isPending} />
+      <Nav onSkip={onNext} disabled={!type} pending={update.isPending} />
     </form>
   );
 }
@@ -167,7 +171,7 @@ function DetailsStep({ studio, onBack, onNext }: { studio: StudioRow; onBack: ()
         <FormField label={t("setup.field.address")} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
       </div>
       {update.error ? <Alert tone="error">{String((update.error as Error).message)}</Alert> : null}
-      <Nav onBack={onBack} disabled={form.name.trim().length < 2} pending={update.isPending} />
+      <Nav onBack={onBack} onSkip={onNext} disabled={form.name.trim().length < 2} pending={update.isPending} />
     </form>
   );
 }
@@ -198,7 +202,7 @@ function BranchesStep({ onBack, onNext }: { onBack: () => void; onNext: () => vo
         <button type="button" className="icon-button" disabled={form.name.trim().length < 2 || create.isPending} onClick={() => void add()}><Plus size={16} aria-hidden="true" /> {t("wizard.branches.add")}</button>
       </div>
       {create.error ? <Alert tone="error">{String((create.error as Error).message)}</Alert> : null}
-      <Nav onBack={onBack} disabled={branches.length === 0} />
+      <Nav onBack={onBack} onSkip={onNext} disabled={branches.length === 0} />
     </form>
   );
 }
@@ -216,9 +220,13 @@ function RoomsStep({ onBack, onNext }: { onBack: () => void; onNext: () => void 
     if (!form.locationId && first) setForm((current) => ({ ...current, locationId: first.itemId }));
   }, [branches, form.locationId]);
 
+  const [capacityError, setCapacityError] = useState<string | undefined>();
+
   async function add() {
     if (!form.locationId || form.name.trim().length < 1) return;
-    await create.mutateAsync({ locationId: form.locationId, name: form.name.trim(), capacity: Math.max(1, Number(form.capacity) || 1), isArchived: false });
+    setCapacityError(undefined);
+    if (!isCapacityValid(form.capacity)) { setCapacityError(t("setup.error.capacity", { min: CAPACITY_MIN, max: CAPACITY_MAX })); return; }
+    await create.mutateAsync({ locationId: form.locationId, name: form.name.trim(), capacity: Number(form.capacity), isArchived: false });
     setForm({ ...form, name: "", capacity: 20 });
   }
 
@@ -235,11 +243,12 @@ function RoomsStep({ onBack, onNext }: { onBack: () => void; onNext: () => void 
       <div className="wizard-add">
         <SelectField label={t("setup.field.branch")} value={form.locationId} onChange={(e) => setForm({ ...form, locationId: e.target.value })} options={branches.map((row) => ({ value: row.itemId, label: row.name }))} />
         <FormField label={t("setup.field.roomName")} value={form.name} placeholder={t("wizard.rooms.example")} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-        <FormField label={t("setup.field.maxPeople")} type="number" min={1} max={500} value={form.capacity} onChange={(e) => setForm({ ...form, capacity: Number(e.target.value) })} />
+        <FormField label={t("setup.field.maxPeople")} type="number" value={form.capacity} onChange={(e) => setForm({ ...form, capacity: Number(e.target.value) })} />
         <button type="button" className="icon-button" disabled={!form.locationId || !form.name.trim() || create.isPending} onClick={() => void add()}><Plus size={16} aria-hidden="true" /> {t("wizard.rooms.add")}</button>
       </div>
+      {capacityError ? <Alert tone="error">{capacityError}</Alert> : null}
       {create.error ? <Alert tone="error">{String((create.error as Error).message)}</Alert> : null}
-      <Nav onBack={onBack} disabled={rooms.length === 0} />
+      <Nav onBack={onBack} onSkip={onNext} disabled={rooms.length === 0} />
     </form>
   );
 }
@@ -265,7 +274,7 @@ function GraceStep({ studio, onBack, onNext }: { studio: StudioRow; onBack: () =
       </div>
       <p className="muted-text small-text">{t("wizard.grace.example", { days })}</p>
       {update.error ? <Alert tone="error">{String((update.error as Error).message)}</Alert> : null}
-      <Nav onBack={onBack} nextLabel={t("wizard.finish")} pending={update.isPending} />
+      <Nav onBack={onBack} onSkip={onNext} nextLabel={t("wizard.finish")} pending={update.isPending} />
     </form>
   );
 }
