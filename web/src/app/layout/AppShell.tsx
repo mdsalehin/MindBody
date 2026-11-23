@@ -8,6 +8,7 @@ import { UserMenu } from "./UserMenu";
 import { useT } from "../../lib/i18n/LocalizationProvider";
 import { useAppRoles } from "../../lib/auth/useAppRoles";
 import { useMyStudio } from "../../lib/studio/StudioProvider";
+import { Photo } from "../../shared/ui/Photo";
 import type { TranslationKey } from "../../lib/i18n/dictionary";
 
 const SECTION_LABEL: Partial<Record<string, TranslationKey>> = { studio: "nav.section.studio", admin: "nav.section.admin" };
@@ -52,7 +53,7 @@ export function AppShell({ activePath, children, onNavigate }: { activePath: str
         <div className="sidebar-header">
           {collapsed ? null : (
             <a className="brand" href="/" onClick={(event) => { event.preventDefault(); onNavigate("/"); }}>
-              <span className="brand-mark"><Activity size={16} /></span>
+              {myStudio?.logoFileId ? <Photo fileId={myStudio.logoFileId} name={studioName ?? ""} size={30} /> : <span className="brand-mark"><Activity size={16} /></span>}
               <span className="brand-text">
                 <span>{t("app.name")}</span>
                 {studioName ? <span className="brand-studio">{studioName}</span> : null}

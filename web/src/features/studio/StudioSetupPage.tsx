@@ -5,7 +5,8 @@ import { PageHeader } from "../../shared/ui/PageHeader";
 import { FormField } from "../../shared/ui/FormField";
 import { SelectField } from "../../shared/ui/SelectField";
 import { Alert } from "../../shared/ui/Alert";
-import { byId, useRecordMutations, useRecords } from "./model";
+import { PhotoPicker } from "../../shared/ui/PhotoPicker";
+import { byId, useRecordMutations, useRecords, useStudioId } from "./model";
 import { useT } from "../../lib/i18n/LocalizationProvider";
 import type { Studio } from "./model";
 import { CAPACITY_MAX, CAPACITY_MIN, GRACE_MAX, GRACE_MIN, isCapacityValid, isGraceValid } from "../setup/setupProgress";
@@ -13,7 +14,7 @@ import { CAPACITY_MAX, CAPACITY_MIN, GRACE_MAX, GRACE_MIN, isCapacityValid, isGr
 const EMPTY_STUDIO: Studio = {
   name: "", currencyCode: "BDT", timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
   primaryColor: "#0d7a62", logoUrl: "", freeCancelHours: 12,
-  businessType: "gym", phone: "", address: "", graceDays: 3, opensAt: "", closesAt: ""
+  businessType: "gym", phone: "", address: "", graceDays: 3, opensAt: "", closesAt: "", logoFileId: ""
 };
 
 export function StudioSetupPage() {
@@ -38,6 +39,7 @@ function StudioProfile() {
   const [form, setForm] = useState<Studio>(EMPTY_STUDIO);
   const [saved, setSaved] = useState(false);
   const [rangeError, setRangeError] = useState<string | undefined>();
+  const studioId = useStudioId();
 
   useEffect(() => {
     // Blocks sends null for a field never saved (the sample studio has no colour or logo);
@@ -82,7 +84,7 @@ function StudioProfile() {
           <span>{t("setup.field.brandColour")}</span>
           <input type="color" value={form.primaryColor} onChange={(e) => setForm({ ...form, primaryColor: e.target.value })} />
         </label>
-        <FormField label={t("setup.field.logoUrl")} value={form.logoUrl} onChange={(e) => setForm({ ...form, logoUrl: e.target.value })} />
+        <PhotoPicker label={t("setup.logo")} fileId={form.logoFileId} name={form.name} tags={`studio-logo,${studioId ?? ""}`} onChange={(logoFileId) => setForm({ ...form, logoFileId })} />
         <div className="form-actions">
           {saved ? <span className="pill pill-good">{t("ui.saved")}</span> : null}
           <button className="primary-button" disabled={create.isPending || update.isPending}>{existing ? t("setup.saveChanges") : t("setup.createStudio")}</button>

@@ -1,5 +1,16 @@
 # Mindbody — history (newest first)
 
+## 2026-11-23 — 4.3 Member photos and studio logo
+- Checked first in dev: Blocks Storage "Default" needs no upload completion. Presign → PUT → `files.get` returns a short-lived `url` (one test file "pulse-test.png" left behind).
+- `src/lib/blocks/files.ts`:
+  - `uploadImage(file, tags)`: presign, then PUT, then returns the file id;
+  - `useImageUrl(fileId)`: cached 10 minutes;
+  - `imageProblem`: JPG/PNG/WebP only, up to 3 MB.
+- UI: `Photo` shows a round picture or initials; `PhotoPicker` uploads as soon as a file is picked, and its input is visually hidden but keyboard reachable.
+- Members: photo in the add/edit form and in the list (`photoFileId`).
+- Studio setup: a logo picker replaces the logo URL field (`logoFileId`). The studio context carries `logoFileId`, and the sidebar shows the logo in place of the Pulse mark.
+- 62/62 tests pass; texts pushed.
+
 ## 2026-11-23 — 4.2 Passes
 - `/passes` (`src/features/passes/PassesPage.tsx`): the owner adds and edits; front desk views (role matrix, so `/passes` is now DESK in the menu).
   - One form makes a day pass, 1 or 3 months, or a class pack (FR-PAS-01): name, price, covers gym or classes, unlimited or N visits, days.

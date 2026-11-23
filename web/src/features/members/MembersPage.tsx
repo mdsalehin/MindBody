@@ -8,6 +8,9 @@ import { FormField } from "../../shared/ui/FormField";
 import { SelectField } from "../../shared/ui/SelectField";
 import { Modal } from "../../shared/ui/Modal";
 import { Alert } from "../../shared/ui/Alert";
+import { Photo } from "../../shared/ui/Photo";
+import { PhotoPicker } from "../../shared/ui/PhotoPicker";
+import { useMyStudio } from "../../lib/studio/StudioProvider";
 import { byId, useRecordMutations, useRecords } from "../studio/model";
 import type { Member } from "../studio/model";
 import type { WithId } from "../../lib/blocks/records";
@@ -60,7 +63,7 @@ export function MembersPage() {
           rows={rows}
           columns={[
             { key: "no", header: t("members.col.no"), render: (m) => <span className="tabular">{m.memberNo}</span> },
-            { key: "name", header: t("members.col.name"), render: (m) => <strong>{m.fullName}</strong> },
+            { key: "name", header: t("members.col.name"), render: (m) => <span className="member-name"><Photo fileId={m.photoFileId} name={m.fullName} /> <strong>{m.fullName}</strong></span> },
             { key: "phone", header: t("members.col.phone"), render: (m) => <span className="tabular">{phoneOf(m)}</span> },
             { key: "branch", header: t("members.col.branch"), render: (m) => branches.get(m.homeLocationId)?.name ?? "—" },
             { key: "joined", header: t("members.col.joined"), render: (m) => joined(m.joinedOn) },
@@ -81,8 +84,10 @@ function MemberDialog({ initial, members, onOpen, onClose }: { initial?: Row; me
   const branches = (useRecords("location").data ?? []).filter((b) => !b.isArchived);
   const [form, setForm] = useState({
     fullName: initial?.fullName ?? "", phone: initial ? displayPhone(initial.phone ?? "") : "", email: initial?.email ?? "",
-    gender: initial?.gender ?? "", homeLocationId: initial?.homeLocationId ?? branches[0]?.itemId ?? "", notes: initial?.notes ?? ""
+    gender: initial?.gender ?? "", homeLocationId: initial?.homeLocationId ?? branches[0]?.itemId ?? "", notes: initial?.notes ?? "",
+    photoFileId: initial?.photoFileId ?? ""
   });
+  const studioId = useMyStudio()?.studioId ?? "";
   const [problem, setProblem] = useState<string | undefined>();
   const [duplicate, setDuplicate] = useState<Row | undefined>();
 
@@ -97,10 +102,10 @@ function MemberDialog({ initial, members, onOpen, onClose }: { initial?: Row; me
     if (other) { setDuplicate(other); return; }
     const input = {
       fullName: form.fullName.trim(), phone, phoneLast4: phone.slice(-4), email: form.email.trim(),
-      gender: form.gender, homeLocationId: form.homeLocationId, notes: form.notes.trim()
+      gender: form.gender, homeLocationId: form.homeLocationId, notes: form.notes.trim(), photoFileId: form.photoFileId
     };
     if (initial) await update.mutateAsync({ itemId: initial.itemId, input });
-    else await create.mutateAsync({ ...input, memberNo: nextMemberNo(members.map((m) => m.memberNo)), photoFileId: "", joinedOn: new Date().toISOString(), status: "active" });
+    else await create.mutateAsync({ ...input, memberNo: nextMemberNo(members.map((m) => m.memberNo)), joinedOn: new Date().toISOString(), status: "active" });
     onClose();
   }
 
@@ -109,6 +114,7 @@ function MemberDialog({ initial, members, onOpen, onClose }: { initial?: Row; me
     <Modal title={initial ? t("members.edit", { name: initial.fullName }) : t("members.add")} onClose={onClose}>
       <form className="form-grid" onSubmit={save}>
         <p className="role-hint full">{t("members.formAbout")}</p>
+        <PhotoPicker label={t("members.photo")} fileId={form.photoFileId} name={form.fullName} tags={`member-photo,${studioId}`} onChange={(photoFileId) => setForm({ ...form, photoFileId })} />
         <FormField label={t("members.col.name")} required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
         <FormField label={t("members.col.phone")} type="tel" required placeholder="01712-345678" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
         <FormField label={t("staff.col.email")} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />

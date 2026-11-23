@@ -12,12 +12,12 @@ import { pickMyStudio } from "./myStudio";
 import type { MyStudio } from "./myStudio";
 
 type StaffLinkRow = { userId: string; fullName: string; status: string; isArchived: boolean; studioId: string };
-type StudioNameRow = { name: string; businessType: string; studioId: string };
+type StudioNameRow = { name: string; businessType: string; logoFileId: string; studioId: string };
 
 const staffLinks = recordStore<StaffLinkRow>("StaffMember", "StaffMembers", ["userId", "fullName", "status", "isArchived"]);
-const studioNames = recordStore<StudioNameRow>("Studio", "Studios", ["name", "businessType"]);
+const studioNames = recordStore<StudioNameRow>("Studio", "Studios", ["name", "businessType", "logoFileId"]);
 
-export type StudioContextValue = (MyStudio & { studioName: string; businessType: string }) | undefined;
+export type StudioContextValue = (MyStudio & { studioName: string; businessType: string; logoFileId: string }) | undefined;
 
 const StudioContext = createContext<StudioContextValue>(undefined);
 
@@ -27,7 +27,7 @@ async function findMyStudio(userId: string): Promise<StudioContextValue> {
   const mine = pickMyStudio(await staffLinks.listWhere({ userId }));
   if (!mine) return undefined;
   const studio = (await studioNames.listAll(mine.studioId))[0];
-  return { ...mine, studioName: studio?.name ?? "", businessType: studio?.businessType ?? "" };
+  return { ...mine, studioName: studio?.name ?? "", businessType: studio?.businessType ?? "", logoFileId: studio?.logoFileId ?? "" };
 }
 
 /** The signed-in person's studio, or undefined (a platform admin, or still loading). */

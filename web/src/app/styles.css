@@ -458,3 +458,13 @@ section.start { max-width: 980px; }
 /* Members */
 .members-bar { align-items: center; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; margin-bottom: 14px; }
 .tabular { font-variant-numeric: tabular-nums; }
+
+/* Photos and logos */
+.photo { border-radius: 999px; flex: none; object-fit: cover; }
+.photo-initials { align-items: center; background: var(--avatar-surface); color: var(--avatar-text); display: inline-flex; font-weight: 700; justify-content: center; }
+.member-name { align-items: center; display: inline-flex; gap: 10px; }
+.photo-picker { align-items: center; display: flex; gap: 14px; }
+.photo-picker-text { display: grid; gap: 6px; justify-items: start; }
+.photo-picker label.icon-button { cursor: pointer; }
+.photo-picker:has(input:focus-visible) label { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
+.visually-hidden { clip: rect(0 0 0 0); clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }

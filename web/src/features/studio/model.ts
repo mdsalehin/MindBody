@@ -11,6 +11,8 @@ export type Studio = {
   businessType: string; phone: string; address: string; graceDays: number;
   /** Opening hours, local "HH:MM"; empty when not set. */
   opensAt: string; closesAt: string;
+  /** The studio logo in Blocks Data Storage; empty when there is none. */
+  logoFileId: string;
 };
 /** A gym member. phone is "+8801XXXXXXXXX"; phoneLast4 is kept for quick search. joinedOn is an ISO date. */
 export type Member = {
@@ -47,7 +49,7 @@ export type ClassSession = {
 };
 
 export const stores = {
-  studio: recordStore<Studio>("Studio", "Studios", ["name", "currencyCode", "timeZone", "primaryColor", "logoUrl", "freeCancelHours", "businessType", "phone", "address", "graceDays", "opensAt", "closesAt"]),
+  studio: recordStore<Studio>("Studio", "Studios", ["name", "currencyCode", "timeZone", "primaryColor", "logoUrl", "freeCancelHours", "businessType", "phone", "address", "graceDays", "opensAt", "closesAt", "logoFileId"]),
   member: recordStore<Member>("Member", "Members", ["memberNo", "fullName", "phone", "phoneLast4", "email", "gender", "photoFileId", "homeLocationId", "joinedOn", "notes", "status"]),
   passType: recordStore<PassType>("PassType", "PassTypes", ["name", "kind", "durationDays", "visits", "price", "admissionFee", "isIntroOffer", "coversClasses", "allowFreeze", "maxFreezeDays", "freezeFee", "isActive"]),
   location: recordStore<Location>("Location", "Locations", ["name", "address", "isArchived"]),
