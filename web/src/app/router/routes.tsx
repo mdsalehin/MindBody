@@ -14,6 +14,7 @@ import { ClassTypesPage } from "../../features/studio/ClassTypesPage";
 import { TodayPage } from "../../features/today/TodayPage";
 import { AdminStudiosPage } from "../../features/admin/AdminStudiosPage";
 import { SetupWizardPage } from "../../features/setup/SetupWizardPage";
+import { MembersPage } from "../../features/members/MembersPage";
 import { comingSoon } from "../../features/soon/ComingSoonPage";
 import { RoleGate } from "./RoleGate";
 import { safeReturnTo } from "../../lib/auth/signIn";
@@ -24,7 +25,7 @@ const protectedRoutes = {
   "/": TodayPage,
   "/check-in": comingSoon("nav.checkIn", "soon.about.checkIn", 5),
   "/sell": comingSoon("nav.sell", "soon.about.sell", 5),
-  "/members": comingSoon("nav.members", "soon.about.members", 4),
+  "/members": MembersPage,
   "/payments": comingSoon("nav.payments", "soon.about.payments", 5),
   "/cash": comingSoon("nav.cash", "soon.about.cash", 5),
   "/passes": comingSoon("nav.passes", "soon.about.passes", 4),

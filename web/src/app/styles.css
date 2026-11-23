@@ -454,3 +454,7 @@ section.start { max-width: 980px; }
 /* Start guide folded once every step is done (FR-SET-05) */
 .start-folded { align-items: center; background: hsl(var(--success-bg)); border-color: transparent; color: hsl(var(--success-fg)); display: flex; flex-wrap: wrap; gap: 12px; }
 .start-folded span { flex: 1 1 240px; font-weight: 600; }
+
+/* Members */
+.members-bar { align-items: center; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; margin-bottom: 14px; }
+.tabular { font-variant-numeric: tabular-nums; }

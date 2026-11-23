@@ -1,5 +1,27 @@
 # Mindbody — history (newest first)
 
+## 2026-11-23 — 4.1 Members
+- `/members` (`src/features/members/MembersPage.tsx`): list sorted by member number, search box and count. Owner and front desk add and edit; instructors only look.
+- `memberRules.ts` (8 tests):
+  - `normalizePhone`: FR-ACC-04 format, 11 digits starting 01 or +880; Bangla digits, spaces and dashes are allowed.
+  - `matchesSearch` (FR-EASY-09): part of the name, member number, or the last 3+ phone digits; Bangla digits work. Bangla-English name matching is out of the demo.
+  - `maskPhone` (FR-SAFE-06): "…567".
+  - `nextMemberNo` (M-0001…) and `findByPhone`.
+- The add form needs only name and phone. A phone that already exists shows "X already has this phone" with an "Open X" button instead of creating a duplicate.
+- `Member` type and `stores.member` in `model.ts`. 58/58 tests pass.
+- **Open (FR-SAFE-06 AC2):** the phone is hidden from instructors in the app only. Hiding it on the server needs field-level Data rules; to try in phase 6 or note for real software.
+
+## 2026-11-23 — Phase 3 closed; phase 4 started (user away, full go-ahead)
+- The user agreed to close phase 3 and move logo upload into phase 4's photo work, since both use Blocks Storage. They left with a full go-ahead to keep working by the PRD, and asked to keep token use low (no visible demo runs while away).
+- Phase 4 plan, from the PRD:
+  - 4.1 Members (FR-ACC-04, FR-EASY-09, FR-SAFE-06);
+  - 4.2 Passes (FR-PAS-01..04);
+  - 4.3 photos and logo;
+  - 4.4 Excel import (FR-BD-03);
+  - 4.5 classes and schedule (FR-SCH-01..05, FR-SET-06);
+  - 4.6 demo chapters and tests.
+- Sale-time pass rules (admission fee charged once, intro offer sold once, freeze or upgrade on a sold pass) are carried out in phase 5, when selling exists.
+
 ## 2026-11-23 — Phase 3 gaps: guide folds, opening hours, first pass
 - The Start guide folds once every step is done and can be reopened (FR-SET-05). A gym's guide skips the class-type and schedule steps.
 - Studio schema: new `opensAt` and `closesAt` fields (pushed with `data sync`). The wizard now has 6 steps (FR-EASY-02): type, details with opening hours, branches, rooms, a first pass prefilled by business type, and grace days.
