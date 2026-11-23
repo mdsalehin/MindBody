@@ -153,6 +153,12 @@ const t = {
     await t.press(`document.querySelector('.user-menu-trigger')`); await pause(1000);
     await t.press(t.byText("[role=menuitem]", "Log out")); await waitFor(`location.pathname === "/login"`); await sleep(1500); await drawCaption();
   },
+  /** Puts a file into a file input, as if the person picked it. */
+  async setFile(selector, filePath) {
+    const { root } = await send("DOM.getDocument", { depth: -1 });
+    const { nodeId } = await send("DOM.querySelector", { nodeId: root.nodeId, selector });
+    await send("DOM.setFileInputFiles", { nodeId, files: [filePath] });
+  },
   async menu(label, path) { await t.press(t.byText("aside a, aside button", label)); await waitFor(`location.pathname === ${JSON.stringify(path)}`); await sleep(2200); await drawCaption(); }
 };
 

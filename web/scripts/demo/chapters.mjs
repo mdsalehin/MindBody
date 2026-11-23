@@ -1,6 +1,10 @@
 // The demo, one chapter per feature, in the order a visitor should see them.
 // When a feature is built, add its chapter here, so `npm run demo` always shows everything.
 //
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
 // Each chapter gets `t` (see run.mjs): caption, go, press, type, pick, glow, menu, signIn,
 // signOut, waitFor, pause, ev, byText, field.
 
@@ -92,6 +96,73 @@ export const chapters = [
       await t.press(`${row}.querySelector('button[title]')`); await t.waitFor(`!!document.querySelector('[role=dialog], .modal')`); await t.sleep(600); await t.redraw(); await t.pause(2500);
       await t.press(`[...document.querySelectorAll('.form-actions button.primary-button')].pop()`);
       await t.waitFor(`${row}?.innerText.includes('Active')`, 30000); await t.sleep(800); await t.redraw(); await t.glow(row); await t.pause(4000);
+    }
+  },
+  {
+    name: "members",
+    title: "মেম্বার: খোঁজা, যোগ করা, Excel থেকে আনা",
+    async run(t) {
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      const stamp = new Date().toISOString().slice(5, 16).replace(/[-T:]/g, "");
+      const newPhone = `0171${stamp.slice(-7)}`;
+      await t.caption("Members পাতা: জিমের সব মেম্বার", "নম্বর, নাম, ছবি, ফোন, শাখা আর কবে ভর্তি।");
+      await t.menu("Members", "/members"); await t.waitFor(`!!document.querySelector('table')`); await t.pause(5000);
+
+      await t.caption("ফোনের শেষ ৪ সংখ্যা দিয়ে খোঁজা", "কাউন্টারে সবচেয়ে দ্রুত উপায়। বাংলা সংখ্যাও চলে।");
+      await t.type(`document.querySelector('.members-bar input')`, "৪৫৬৭"); await t.pause(4500);
+      await t.ev(`(() => { const el = document.querySelector('.members-bar input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ''); el.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`); await t.pause(1000);
+
+      await t.caption("নতুন মেম্বার: নাম আর ফোন দিলেই হয়", "লগইন লাগে না। চাইলে ছবিও দেওয়া যায়।");
+      await t.press(t.byText("button", "Add member")); await t.waitFor(`!!document.querySelector('[role=dialog], .modal')`); await t.sleep(600); await t.redraw(); await t.pause(1500);
+      await t.type(`${t.field("Full name")}.querySelector('input')`, `Demo Member ${stamp}`);
+      await t.type(`${t.field("Phone")}.querySelector('input')`, newPhone);
+      await t.press(t.byText(".form-actions button", "Save")); await t.waitFor(`!document.querySelector('[role=dialog], .modal')`); await t.sleep(1200); await t.redraw();
+      await t.glow(`[...document.querySelectorAll('tr')].find(r => r.innerText.includes(${JSON.stringify(`Demo Member ${stamp}`)}))`); await t.pause(4000);
+
+      await t.caption("একই ফোনে আবার যোগ করতে চাইলে?", "app থামিয়ে দেয় আর আগের মেম্বারকে খুলতে বলে। কেউ দুবার যোগ হন না।");
+      await t.press(t.byText("button", "Add member")); await t.waitFor(`!!document.querySelector('[role=dialog], .modal')`); await t.sleep(600); await t.redraw();
+      await t.type(`${t.field("Full name")}.querySelector('input')`, "Someone Else");
+      await t.type(`${t.field("Phone")}.querySelector('input')`, newPhone);
+      await t.press(t.byText(".form-actions button", "Save")); await t.waitFor(`!!document.querySelector('.alert-warn')`); await t.redraw();
+      await t.glow(`document.querySelector('.alert-warn')`); await t.pause(5500);
+      await t.press(t.byText(".form-actions button", "Cancel")); await t.pause(1000);
+
+      // A small file: one new member, one bad phone, and one phone that is already a member.
+      const file = path.join(os.tmpdir(), `pulse-demo-members-${stamp}.csv`);
+      fs.writeFileSync(file, `Full name,Phone,Email,Gender,Branch,Joined,Pass,Pass ends\r\nImported ${stamp},0181${stamp.slice(-7)},,female,,,,\r\nWrong Number,12345,,,,,,\r\nAlready Here,${newPhone},,,,,,\r\n`);
+      await t.caption("Excel থেকে একসাথে অনেক মেম্বার", "Template নামিয়ে ভরে ফাইলটা দিলেই হয়।");
+      await t.press(t.byText("button", "Import from Excel")); await t.waitFor(`!!document.querySelector('.import')`); await t.sleep(800); await t.redraw(); await t.pause(3500);
+      await t.setFile(".import input[type=file]", file); await t.waitFor(`!!document.querySelector('.import-summary')`); await t.redraw();
+      await t.caption("ভুল সারি লাল, কারণসহ", "১ জন তৈরি, ১ জন আগে থেকেই মেম্বার (বাদ), ১টা সারির ফোন নম্বর ভুল।", true);
+      await t.glow(`document.querySelector('.import-bad')`); await t.pause(7000);
+      await t.press(t.byText(".import button", "Import 1 members")); await t.waitFor(`!!document.querySelector('.import-result')`, 30000); await t.redraw(); await t.pause(4500);
+      await t.press(t.byText(".import-result button", "Close")); await t.pause(1000);
+      fs.rmSync(file, { force: true });
+
+      // Back to how it was: archive the members this chapter added.
+      await t.ev(`(async () => {
+        const { stores } = await import("/src/features/studio/model.ts");
+        for (const m of await stores.member.listAll("demo-flow-fitness")) if (/^(Demo Member|Imported) ${stamp}$/.test(m.fullName)) await stores.member.update(m.itemId, { status: "archived" });
+        return 1;
+      })()`);
+    }
+  },
+  {
+    name: "passes",
+    title: "পাস: মেম্বাররা যা কেনেন",
+    async run(t) {
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      await t.caption("Passes পাতা: জিম যত ধরনের পাস বিক্রি করে", "দাম, জিম না ক্লাস, কতবার, কত দিন, ভর্তি ফি, ইন্ট্রো অফার, freeze।");
+      await t.menu("Passes", "/passes"); await t.waitFor(`!!document.querySelector('table')`); await t.pause(6000);
+      await t.caption("একটা ফর্মেই সব ধরনের পাস", "এক দিনের, এক মাসের, তিন মাসের বা ১০ ক্লাসের প্যাক।");
+      await t.press(t.byText("button", "New pass")); await t.waitFor(`!!document.querySelector('[role=dialog], .modal')`); await t.sleep(600); await t.redraw(); await t.pause(2000);
+      await t.type(`${t.field("Pass name")}.querySelector('input')`, "3 months");
+      await t.type(`${t.field("Price (৳)")}.querySelector('input')`, "4000");
+      await t.type(`${t.field("Valid for (days)")}.querySelector('input')`, "90");
+      await t.glow(`document.querySelector('.modal .check-field, [role=dialog] .check-field')`); await t.pause(5000);
+      await t.caption("পাস মোছা যায় না, শুধু 'বিক্রি বন্ধ'", "দাম বদলালে আগে বিক্রি হওয়া পাসের দাম বদলায় না। (এই ফর্ম save না করে বন্ধ করছি।)");
+      await t.pause(5000);
+      await t.press(t.byText(".form-actions button", "Cancel")); await t.pause(1500);
     }
   },
   {

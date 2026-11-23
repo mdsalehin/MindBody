@@ -1,5 +1,16 @@
 # Mindbody — history (newest first)
 
+## 2026-11-23 — 4.6 demo chapters; phase 4 closed
+- Demo runner: `t.setFile(selector, path)` puts a file into a file input (CDP `DOM.setFileInputFiles`).
+- **New chapters**, both played once in a visible window:
+  - `members`: list, search "৪৫৬৭", add a member, the same phone again → duplicate warning. Then import a 3-row CSV (1 new, 1 bad phone in red, 1 already a member) and import 1. Afterwards the chapter archives what it added. Checked in data: M-0021 and M-0022 saved, then archived.
+  - `passes`: the list, then the one-form new pass (filled, not saved).
+- **Phase 4 closed:** members, passes, photos and logo, Excel import, schedule server checks, holidays. Plan page: phase 4 ✓, phase 5 "now" (republish at the old link when next shown).
+- Still open from phase 4:
+  - FR-SAFE-06 server-side phone hiding for instructors;
+  - Bangla-English name matching (out of the demo);
+  - sale-time pass rules, which come with phase 5.
+
 ## 2026-11-23 — 4.5 Classes and schedule against the PRD
 - **Function `schedule`** (id `d95f4896-e9f6-4b54-996b-2b657f761c63`; POST, Token, role owner, sync; v1). Code in `web/functions/schedule/index.js` (5 tests).
   - `add`: the app sends the rule and the dated sessions it computed in the studio's time zone. The server checks:
