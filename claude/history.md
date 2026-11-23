@@ -13,7 +13,7 @@
   - 5.7 demo chapters.
 - **5.0:**
   - New IAM role `pulse-service`, given to the machine key `pulse-staff-access` (client credential update; IAM permissions unchanged).
-  - A throwaway `service-probe` function showed the machine token carries `roles: "pulse-service"`; it was deleted afterwards.
+  - A throwaway `service-probe` function (id `2258e01b-36f1-4ee9-9d9d-92d776a28bf5`) showed the machine token carries `roles: "pulse-service"`. Deleting it failed (network) and the retry was refused by the session's safety check, so it is **switched off** (HTTP and workflow disabled) with its secret variables removed. The user can delete it from the Blocks portal.
   - Data rules: `build-data-rules.mjs` now takes `[read, write, edit]`, and `[]` means nobody edits.
     - Payment, CashDay, CheckIn, NoticeLog: read owner and front desk; write and edit **pulse-service only**.
     - MemberPass: write pulse-service and owner (Excel import, holiday extension).
