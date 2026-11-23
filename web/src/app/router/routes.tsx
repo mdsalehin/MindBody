@@ -17,6 +17,7 @@ import { SetupWizardPage } from "../../features/setup/SetupWizardPage";
 import { MembersPage } from "../../features/members/MembersPage";
 import { PassesPage } from "../../features/passes/PassesPage";
 import { SellPage } from "../../features/sell/SellPage";
+import { PaymentsPage } from "../../features/payments/PaymentsPage";
 import { comingSoon } from "../../features/soon/ComingSoonPage";
 import { RoleGate } from "./RoleGate";
 import { safeReturnTo } from "../../lib/auth/signIn";
@@ -28,7 +29,7 @@ const protectedRoutes = {
   "/check-in": comingSoon("nav.checkIn", "soon.about.checkIn", 5),
   "/sell": SellPage,
   "/members": MembersPage,
-  "/payments": comingSoon("nav.payments", "soon.about.payments", 5),
+  "/payments": PaymentsPage,
   "/cash": comingSoon("nav.cash", "soon.about.cash", 5),
   "/passes": PassesPage,
   "/activity": comingSoon("nav.activity", "soon.about.activity", 5),

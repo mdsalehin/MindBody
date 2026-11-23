@@ -2,6 +2,10 @@
 //
 // POST sell { memberId, passTypeId, amount, method?, promisedDate?, waiveReason? }
 //        -> { memberPassId, paymentId, receiptNo, endDate, total, paid, due }
+// POST pay  { memberPassId, amount, promisedDate? }   an instalment on a pass with money due (FR-GROW-01)
+//        -> { paymentId, receiptNo, paid, due }
+// POST void { paymentId, reason }                     owner only; never deleted, only voided (FR-SAFE-02, FR-PAY-05)
+//        -> { paymentId, status: "voided" }
 //
 // Reads use the caller's own token (owner or front desk). Every write uses the machine key
 // (role pulse-service), the only role the Data rules let write MemberPass, Payment and AuditLog,
@@ -55,6 +59,26 @@ export function passDates({ durationDays, memberPasses, now }) {
   return { startDate: new Date(start).toISOString(), endDate: new Date(start + durationDays * DAY).toISOString() };
 }
 
+/** Checks an instalment: 1..due, and a promised date for anything still left after it. */
+export function checkInstalment({ due, amount, promisedDate, now }) {
+  if (!(due > 0)) return { ok: false, error: "nothing_due" };
+  if (!Number.isInteger(amount) || amount <= 0 || amount > due) return { ok: false, error: "bad_amount", due };
+  const left = due - amount;
+  if (left > 0) {
+    const promised = Date.parse(promisedDate ?? "");
+    if (!Number.isFinite(promised) || promised < now - DAY) return { ok: false, error: "promise_needed", due };
+  }
+  return { ok: true, left };
+}
+
+/** What voiding a payment does to its pass: the money goes back to being due. */
+export function passAfterVoid(pass, amount) {
+  return { paid: Math.max(0, pass.paid - amount), due: pass.due + amount };
+}
+
+/** A void needs a reason of a few words. */
+export const voidReasonOk = (reason) => String(reason ?? "").trim().length >= 3;
+
 // ---- Blocks calls ----
 
 const answer = (statusCode, body) => ({ statusCode, body });
@@ -100,7 +124,24 @@ export default async function handler(input, ctx) {
     studioId, actorStaffId: me.itemId, action, entity, entityId,
     before: before ? JSON.stringify(before) : "", after: after ? JSON.stringify(after) : "", at: new Date().toISOString()
   });
-  const passFields = ["memberId", "passTypeId", "startDate", "endDate", "visitsLeft", "price", "paid", "due", "status"];
+  const passFields = ["memberId", "passTypeId", "startDate", "endDate", "visitsLeft", "price", "paid", "due", "status", "promisedDate"];
+  const payments = write("Payment");
+  const receiptRead = read("Payment", ["receiptNo"]);
+
+  // Receipt numbers: the next after the highest. If a payment at the same moment took the same
+  // number, the later one moves to the next free number (checked after saving).
+  async function takePayment(row) {
+    let receiptNo = nextReceiptNo((await listAll(receiptRead, { studioId }, "Payments")).map((p) => p.receiptNo));
+    const paymentId = savedId(await payments.create({ ...row, studioId, receiptNo, method: "cash", receivedByStaffId: me.itemId, receivedAt: new Date().toISOString(), cashDayId: "", status: "paid", voidReason: "", voidedByStaffId: "" }));
+    if (!paymentId) return {};
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const same = (await listAll(receiptRead, { studioId, receiptNo }, "Payments")).map((p) => p.itemId).sort();
+      if (same.length <= 1 || same[0] === paymentId) break;
+      receiptNo = nextReceiptNo((await listAll(receiptRead, { studioId }, "Payments")).map((p) => p.receiptNo));
+      await payments.update(paymentId, { receiptNo });
+    }
+    return { paymentId, receiptNo };
+  }
 
   if (input.path === "sell") {
     const body = input.body ?? {};
@@ -126,27 +167,50 @@ export default async function handler(input, ctx) {
     }));
     if (!memberPassId) return answer(500, { error: "pass_not_saved" });
 
-    // Receipt numbers: the next after the highest. If a sale at the same moment took the same
-    // number, the later one moves to the next free number (checked after saving).
-    const payments = write("Payment");
-    const receiptRead = read("Payment", ["receiptNo"]);
-    let receiptNo = nextReceiptNo((await listAll(receiptRead, { studioId }, "Payments")).map((p) => p.receiptNo));
-    const paymentId = savedId(await payments.create({
-      studioId, memberId: member.itemId, memberPassId, amount: Number(body.amount), method: "cash", receiptNo,
-      receivedByStaffId: me.itemId, receivedAt: new Date(now).toISOString(), cashDayId: "", status: "paid", voidReason: "", voidedByStaffId: ""
-    }));
+    const { paymentId, receiptNo } = await takePayment({ memberId: member.itemId, memberPassId, amount: Number(body.amount) });
     if (!paymentId) return answer(500, { error: "payment_not_saved", memberPassId });
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const same = (await listAll(receiptRead, { studioId, receiptNo }, "Payments")).map((p) => p.itemId).sort();
-      if (same.length <= 1 || same[0] === paymentId) break;
-      receiptNo = nextReceiptNo((await listAll(receiptRead, { studioId }, "Payments")).map((p) => p.receiptNo));
-      await payments.update(paymentId, { receiptNo });
-    }
 
     await log("pass.sold", "MemberPass", memberPassId, null, { member: member.fullName, pass: passType.name, total: price.total, paid: Number(body.amount), due: price.due, endDate: dates.endDate });
     await log("payment.taken", "Payment", paymentId, null, { receiptNo, amount: Number(body.amount), method: "cash" });
     if (price.waived) await log("fee.waived", "MemberPass", memberPassId, null, { fee: passType.admissionFee, reason: waiveReason });
     return { memberPassId, paymentId, receiptNo, endDate: dates.endDate, total: price.total, paid: Number(body.amount), due: price.due };
+  }
+
+  if (input.path === "pay") {
+    const body = input.body ?? {};
+    const pass = items(await read("MemberPass", passFields).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(body.memberPassId ?? "") } }), "MemberPasss")[0];
+    if (!pass || pass.studioId !== studioId || pass.status === "archived" || pass.status === "voided") return answer(404, { error: "no_pass" });
+    const check = checkInstalment({ due: pass.due, amount: Number(body.amount), promisedDate: body.promisedDate, now: Date.now() });
+    if (!check.ok) return answer(400, { error: check.error, due: check.due });
+
+    const { paymentId, receiptNo } = await takePayment({ memberId: pass.memberId, memberPassId: pass.itemId, amount: Number(body.amount) });
+    if (!paymentId) return answer(500, { error: "payment_not_saved" });
+    const after = { paid: pass.paid + Number(body.amount), due: check.left, promisedDate: check.left > 0 ? new Date(body.promisedDate).toISOString() : null };
+    await write("MemberPass").update(pass.itemId, after);
+    await log("payment.taken", "Payment", paymentId, null, { receiptNo, amount: Number(body.amount), method: "cash", memberPassId: pass.itemId });
+    await log("due.changed", "MemberPass", pass.itemId, { paid: pass.paid, due: pass.due, promisedDate: pass.promisedDate ?? null }, after);
+    return { paymentId, receiptNo, paid: after.paid, due: after.due };
+  }
+
+  if (input.path === "void") {
+    // FR-PAY-05: the front desk gets 403 here, not just a hidden button.
+    if (me.role !== "owner") return answer(403, { error: "owner_only" });
+    const body = input.body ?? {};
+    if (!voidReasonOk(body.reason)) return answer(400, { error: "reason_needed" });
+    const payment = items(await read("Payment", ["memberPassId", "amount", "receiptNo", "status"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(body.paymentId ?? "") } }), "Payments")[0];
+    if (!payment || payment.studioId !== studioId) return answer(404, { error: "no_payment" });
+    if (payment.status === "voided") return answer(400, { error: "already_voided" });
+
+    const reason = String(body.reason).trim();
+    await payments.update(payment.itemId, { status: "voided", voidReason: reason, voidedByStaffId: me.itemId, voidedAt: new Date().toISOString() });
+    const pass = payment.memberPassId ? items(await read("MemberPass", passFields).list({ pageNo: 1, pageSize: 1, filter: { ItemId: payment.memberPassId } }), "MemberPasss")[0] : undefined;
+    if (pass) {
+      const after = passAfterVoid(pass, payment.amount);
+      await write("MemberPass").update(pass.itemId, after);
+      await log("due.changed", "MemberPass", pass.itemId, { paid: pass.paid, due: pass.due }, after);
+    }
+    await log("payment.voided", "Payment", payment.itemId, { status: payment.status, amount: payment.amount, receiptNo: payment.receiptNo }, { status: "voided", reason });
+    return { paymentId: payment.itemId, status: "voided" };
   }
 
   return answer(404, { error: "unknown_path" });

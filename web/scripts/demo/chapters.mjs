@@ -289,6 +289,39 @@ export const chapters = [
     }
   },
   {
+    name: "payments",
+    title: "টাকার তালিকা, বকেয়া, কিস্তি আর বাতিল",
+    async run(t) {
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      await t.caption("Payments: আজ কত টাকা নেওয়া হলো", "রসিদ, সময়, মেম্বার, কে নিলেন। বাতিল হলে কাটা দাগ, আয়ে গোনা হয় না।");
+      await t.menu("Payments", "/payments"); await t.waitFor(`!!document.querySelector('.payments-day')`); await t.pause(5000);
+      await t.ev(`document.querySelector('.payments-sub')?.scrollIntoView({ block: "start", behavior: "smooth" }), 1`);
+      await t.caption("বকেয়ার তালিকা", "কার কাছে কত বাকি, কবে দেওয়ার কথা। তারিখ পেরোলে লাল। পুরনোটা আগে।"); await t.pause(5000);
+      const take = t.byText("button", "Take payment");
+      if (!(await t.ev(`!!${take}`))) { await t.caption("এখন কারো কাছে বাকি নেই", "", true); await t.pause(3000); return; }
+      await t.caption("এক চাপে কিস্তি নেওয়া", "আজ ৳500; বাকিটার জন্য নতুন তারিখ। প্রতিটা কিস্তির আলাদা রসিদ।");
+      await t.press(take); await t.waitFor(`!!document.querySelector('[role=dialog], .modal')`); await t.redraw(); await t.pause(2000);
+      await t.type(`${t.field("Paid now (৳)")}.querySelector('input')`, "500");
+      if (await t.waitFor(`!!document.querySelector('.modal input[type=date], [role=dialog] input[type=date]')`, 3000)) {
+        const promised = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+        await t.ev(`(() => { const el = document.querySelector('.modal input[type=date], [role=dialog] input[type=date]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(promised)}); el.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+      }
+      await t.pause(1500);
+      await t.press(t.byText(".modal button, [role=dialog] button", "Check and save")); await t.waitFor(`!!document.querySelector('.sell-confirm')`); await t.redraw(); await t.pause(3500);
+      await t.press(t.byText(".sell-confirm button", "Yes, save")); await t.waitFor(`document.body.innerText.includes('Receipt R-')`, 40000); await t.redraw(); await t.pause(3500);
+      await t.press(t.byText(".modal button, [role=dialog] button", "Close")); await t.pause(2000);
+
+      await t.ev(`window.scrollTo({ top: 0, behavior: "smooth" }), 1`);
+      await t.caption("ভুল হলে? মোছা যায় না, শুধু Owner কারণ লিখে বাতিল করেন", "এইমাত্র নেওয়া কিস্তিটা বাতিল করছি। টাকা আবার বকেয়া হয়, কাজের খাতায় লেখা থাকে।"); await t.pause(3000);
+      const voidBtn = t.byText("button", "Void");
+      await t.press(voidBtn); await t.waitFor(`!!document.querySelector('[role=dialog], .modal')`); await t.redraw(); await t.pause(3500);
+      await t.type(`${t.field("Reason")}.querySelector('input')`, "Demo: entered by mistake");
+      await t.press(`[...document.querySelectorAll('.form-actions button.primary-button')].pop()`); await t.waitFor(`!document.querySelector('[role=dialog], .modal')`, 40000); await t.sleep(1500); await t.redraw();
+      await t.caption("বাতিল টাকা তালিকায় থেকে গেল, কাটা দাগসহ", "আজকের মোট থেকে বাদ পড়েছে।", true);
+      await t.glow(`document.querySelector('.voided')?.closest('tr')`); await t.pause(6000);
+    }
+  },
+  {
     name: "help",
     title: "প্রতিটা পাতায় \"?\" সাহায্য",
     async run(t) {

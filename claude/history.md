@@ -1,5 +1,23 @@
 # Mindbody — history (newest first)
 
+## 2026-11-24 — 5.2 Payments, void, dues, instalments
+- **counter v2:**
+  - Receipts come from one `takePayment` helper.
+  - `pay` (an instalment, FR-GROW-01): 1..due, and a new promised date while money is left. Updates the pass's paid, due and promisedDate; logs `payment.taken` and `due.changed`.
+  - `void` (FR-SAFE-02, FR-PAY-05): **owner only; the front desk gets 403 from the server**, needs a reason. Sets the payment to voided with reason, by and at, and puts the money back as due on the pass. Logs `payment.voided` and `due.changed`.
+  - 9 tests.
+- **Checked as test-owner:**
+  - instalment without a new date → `promise_needed`; R-000003 ৳500 → due 500;
+  - void without a reason → `reason_needed`; void → due back to 1,000.
+- **`/payments`** (`src/features/payments/PaymentsPage.tsx`), now owner and front desk:
+  - a day picker with "taken this day" (voided excluded); the list with receipt, time, member, amount, taken by and status (voided struck through, with the reason);
+  - the owner sees everything and voids with a reason; the front desk sees only the payments they took.
+  - **Due list** (FR-COM-02): name, last 3 digits, pass, due, promised date with "N days late" in red, oldest first, and "Take payment" with the confirm sentence and a receipt.
+  - `dueRules.ts` (3 tests).
+- Demo chapter `payments`: take ৳500 from Farhana, then void it, so the data returns to where it was. Played; checked R-000004 voided and due back to 1,000.
+- Known small gap: a void keeps the instalment's new promised date and doesn't restore the earlier one.
+- 89/89 tests; 602 keys pushed.
+
 ## 2026-11-24 — 5.1 checked in the browser; "[ KEY MISSING ]" fix
 - **Bug found by the demo:** for a while after a push, Blocks Localization answers **"[ KEY MISSING ]"** for new keys, and the app showed that text in place of the labels. `usableCloudText` (in `src/lib/i18n/format.ts`, 1 test) now treats that placeholder or an empty value as missing, so the app falls back to its own dictionary. This affected every newly added page.
 - New demo chapter `sell` (owner sells Monthly Gym to Farhana Begum, part-paid, promised a week later). Played visibly. Checked in Blocks: R-000002 ৳1,500; pass ৳2,500, paid 1,500, due 1,000, promised 2026-11-30, runs to 2026-12-23.

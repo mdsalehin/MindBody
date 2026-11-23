@@ -24,7 +24,12 @@ export type Holiday = { date: string; reason: string; extendedPasses: boolean; i
 /** A pass a member bought (or brought in by import). Money in whole taka; dates ISO. */
 export type MemberPass = {
   memberId: string; passTypeId: string; startDate: string; endDate: string; visitsLeft: number;
-  price: number; paid: number; due: number; status: string; soldByStaffId: string;
+  price: number; paid: number; due: number; status: string; soldByStaffId: string; promisedDate?: string | null;
+};
+/** A cash payment. Never deleted: a mistake is voided with a reason (FR-SAFE-02). */
+export type Payment = {
+  memberId: string; memberPassId: string; amount: number; method: string; receiptNo: string; receivedByStaffId: string;
+  receivedAt: string; status: string; voidReason: string; voidedByStaffId: string; voidedAt: string;
 };
 /** kind "time": lasts durationDays. kind "visits": `visits` entries within durationDays. Money in whole taka. */
 export type PassType = {
@@ -60,7 +65,8 @@ export const stores = {
   member: recordStore<Member>("Member", "Members", ["memberNo", "fullName", "phone", "phoneLast4", "email", "gender", "photoFileId", "homeLocationId", "joinedOn", "notes", "status"]),
   // Blocks builds the plural by adding "s": MemberPass -> getMemberPasss (checked in dev).
   holiday: recordStore<Holiday>("Holiday", "Holidays", ["date", "reason", "extendedPasses", "isArchived"]),
-  memberPass: recordStore<MemberPass>("MemberPass", "MemberPasss", ["memberId", "passTypeId", "startDate", "endDate", "visitsLeft", "price", "paid", "due", "status", "soldByStaffId"]),
+  memberPass: recordStore<MemberPass>("MemberPass", "MemberPasss", ["memberId", "passTypeId", "startDate", "endDate", "visitsLeft", "price", "paid", "due", "status", "soldByStaffId", "promisedDate"]),
+  payment: recordStore<Payment>("Payment", "Payments", ["memberId", "memberPassId", "amount", "method", "receiptNo", "receivedByStaffId", "receivedAt", "status", "voidReason", "voidedByStaffId", "voidedAt"]),
   passType: recordStore<PassType>("PassType", "PassTypes", ["name", "kind", "durationDays", "visits", "price", "admissionFee", "isIntroOffer", "coversClasses", "allowFreeze", "maxFreezeDays", "freezeFee", "isActive"]),
   location: recordStore<Location>("Location", "Locations", ["name", "address", "isArchived"]),
   room: recordStore<Room>("Room", "Rooms", ["locationId", "name", "capacity", "isArchived"]),

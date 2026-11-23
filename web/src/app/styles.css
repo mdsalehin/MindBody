@@ -517,3 +517,12 @@ section.start { max-width: 980px; }
 .sell-done h2 { margin: 0; }
 .sell-done p { margin: 0; }
 .sell-due { color: hsl(var(--warning-fg)); font-weight: 600; }
+
+/* Payments and dues */
+.payments-day { display: grid; gap: 12px; }
+.payments-day-bar { align-items: end; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; }
+.payments-total { margin: 0; }
+.payments-total b { font-size: 24px; margin-left: 8px; }
+.payments-sub { font-size: 20px; margin: 24px 0 12px; }
+.voided { color: hsl(var(--muted-foreground)); text-decoration: line-through; }
+.due-late { color: hsl(var(--danger-fg)); font-weight: 600; }

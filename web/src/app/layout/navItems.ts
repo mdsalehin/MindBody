@@ -17,7 +17,7 @@ export const navItems: readonly NavItem[] = [
   { href: "/check-in", labelKey: "nav.checkIn", icon: ScanLine, roles: DESK, section: "main" },
   { href: "/sell", labelKey: "nav.sell", icon: Ticket, roles: DESK, section: "main" },
   { href: "/members", labelKey: "nav.members", icon: UsersRound, roles: STAFF, section: "main" },
-  { href: "/payments", labelKey: "nav.payments", icon: CreditCard, roles: OWNER, section: "main" },
+  { href: "/payments", labelKey: "nav.payments", icon: CreditCard, roles: DESK, section: "main" },
   { href: "/cash", labelKey: "nav.cash", icon: Banknote, roles: DESK, section: "main" },
   { href: "/schedule", labelKey: "nav.schedule", icon: CalendarDays, roles: STAFF, section: "studio", classesOnly: true },
   { href: "/passes", labelKey: "nav.passes", icon: ClipboardList, roles: DESK, section: "studio" },
