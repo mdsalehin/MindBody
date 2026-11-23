@@ -7,6 +7,7 @@
 const OWNER = "test-owner.pulse@example.com";
 const DESK = "test-frontdesk.pulse@example.com";
 const INSTRUCTOR = "test-instructor.pulse@example.com";
+const ADMIN = "test-admin.pulse@example.com";
 
 export const chapters = [
   {
@@ -122,6 +123,34 @@ export const chapters = [
       await t.ev(`localStorage.setItem("blocks-app:language", "en-US"), 1`); await t.go("/", `!!document.querySelector('.today')`); await t.sleep(1200); await t.redraw();
       await t.caption("Owner লগআউট করছেন", "উপরের ডানদিকের ছবিতে চাপ → Log out।"); await t.pause(1500);
       await t.signOut(); await t.pause(2000);
+    }
+  },
+  {
+    name: "admin",
+    title: "Admin: নতুন স্টুডিও খোলা",
+    async run(t) {
+      await t.caption("এবার Admin, মানে আমরা: Pulse Studio কোম্পানি", "Admin কোনো জিমের মানুষ না, তিনি সব জিম দেখেন।");
+      await t.signIn(ADMIN);
+      await t.waitFor(`location.pathname === "/admin/studios"`); await t.waitFor(`!!document.querySelector('table')`); await t.redraw();
+      await t.caption("Studios পাতা: সব জিম আর তাদের Owner", "Admin-এর menu-তে শুধু Studios আর Profile।"); await t.pause(6500);
+
+      const stamp = new Date().toISOString().slice(5, 16).replace(/[-T:]/g, "");
+      const studioName = `Iron Temple ${stamp}`;
+      const email = `pulse-owner-${stamp}@yopmail.com`;
+      await t.caption("নতুন জিম খোলা", "'New studio' চেপে জিমের নাম, ধরন আর Owner-এর নাম ও email দিচ্ছি।");
+      await t.press(t.byText("button", "New studio")); await t.waitFor(`!!document.querySelector('[role=dialog], .modal')`); await t.sleep(800); await t.redraw(); await t.pause(2000);
+      await t.type(`${t.field("Studio name")}.querySelector('input')`, studioName);
+      await t.glow(`${t.field("Type")}.querySelector('select')`); await t.pick("Type", "gym"); await t.pause(1200);
+      await t.type(`${t.field("Owner's full name")}.querySelector('input')`, "Karim Uddin");
+      await t.type(`${t.field("Owner's email")}.querySelector('input')`, email);
+      await t.press(t.byText("button", "Open studio"));
+      await t.waitFor(`document.body.innerText.includes('is open') || !!document.querySelector('.alert-error')`, 40000); await t.sleep(1500); await t.redraw();
+      if (!(await t.ev(`document.body.innerText.includes('is open')`))) throw new Error(await t.ev(`document.querySelector('.alert-error')?.innerText ?? 'studio was not opened'`));
+      const row = `[...document.querySelectorAll('tr')].find(r => r.innerText.includes(${JSON.stringify(studioName)}))`;
+      await t.waitFor(`!!${row}`, 15000);
+      await t.caption("নতুন জিম তালিকায়, Owner Karim Uddin", `${email}-এ email গেছে। Karim ভাই password ঠিক করে নিজের জিম সাজাবেন। মেয়াদের পর ছাড় শুরুতে ৩ দিন।`);
+      await t.glow(row); await t.pause(7000);
+      await t.signOut(); await t.pause(1500);
     }
   },
   {

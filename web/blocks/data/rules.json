@@ -1806,7 +1806,7 @@
     {
       "schemaName": "AuditLog",
       "policyName": "AuditLog-write",
-      "policyDescription": "write allowed for: owner",
+      "policyDescription": "write allowed for: owner, platform-admin",
       "policyType": 0,
       "operation": 1,
       "priority": 1,
@@ -1821,6 +1821,14 @@
             "rightSource": 2,
             "rightOperand": "owner",
             "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
           }
         ],
         "nestedGroups": []
@@ -1829,7 +1837,7 @@
     {
       "schemaName": "AuditLog",
       "policyName": "AuditLog-edit",
-      "policyDescription": "edit allowed for: owner",
+      "policyDescription": "edit allowed for: owner, platform-admin",
       "policyType": 0,
       "operation": 2,
       "priority": 1,
@@ -1844,6 +1852,14 @@
             "rightSource": 2,
             "rightOperand": "owner",
             "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
           }
         ],
         "nestedGroups": []

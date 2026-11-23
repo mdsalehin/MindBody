@@ -1,5 +1,23 @@
 # Mindbody — history (newest first)
 
+## 2026-11-23 — Phase 3 started: 3.1 admin Studios page, 3.2 open a studio with its owner
+- Phase 3 plan:
+  - 3.1 admin Studios page;
+  - 3.2 new studio + owner;
+  - 3.3 owner's first-time setup;
+  - 3.4 grace days editable;
+  - 3.5 two studios kept apart (second sample studio);
+  - 3.6 demo chapter.
+  Work stays in dev; stg when the user says.
+- **Data rules:** AuditLog write now allows platform-admin too (the admin writes `studio.created`). Regenerated and deployed (60 security entries, 45 policies).
+- **Test admin:** `test-admin.pulse@example.com` (clouduser + platform-admin, the test password), created and activated.
+- **Function `studio-admin`** (id `e04ada14-52f3-4da5-9402-f7a6d9020a86`; POST, Token, role platform-admin, sync; deployed v1).
+  - `create` checks the request and refuses a studio name that exists.
+  - Then: creates the owner's IAM user (clouduser + owner; no password, so IAM sends the activation mail) with the same machine key as staff-access; writes Studio (`studioId` = name slug + 4 letters, BDT, Asia/Dhaka, grace 3 days), StaffMember(owner) and AuditLog with the admin's token.
+  - Code in `web/functions/studio-admin/index.js`; 6 tests.
+- **App:** `/admin/studios` lists every studio (name, type, owner, grace days, status), with a "New studio" dialog. `VITE_STUDIO_ADMIN_FUNCTION_ID` set in `.env`. 359 translation keys, pushed.
+- Demo: new `admin` chapter. Not run yet: the secret must first be readable by platform-admin (user to run `blocks secrets access b86132fa22064e61ab75770c93ee1017 --roles owner,platform-admin --yes`; the list replaces).
+
 ## 2026-11-23 — Task 2.6 Help "?" done; phase 2 closed
 - `HelpButton` (`src/shared/ui/HelpButton.tsx`): a "?" beside the page title that opens a short note on what the page is for and who uses it (`aria-expanded`, `role="note"`).
 - `PageHeader` takes `help`. Wired into Today, Staff, Studio setup, Class types, Schedule and Profile. 9 new keys (`help.*`), 339 in total, pushed to dev.

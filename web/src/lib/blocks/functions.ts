@@ -4,6 +4,7 @@ import { blocksClient } from "./client";
 // Ids of the Blocks Logic functions the app calls. Not secrets: a function only runs
 // for a signed-in user with the roles its trigger demands.
 export const STAFF_ACCESS_FUNCTION_ID = (import.meta.env.VITE_STAFF_ACCESS_FUNCTION_ID as string | undefined) ?? "";
+export const STUDIO_ADMIN_FUNCTION_ID = (import.meta.env.VITE_STUDIO_ADMIN_FUNCTION_ID as string | undefined) ?? "";
 
 /** An error code from a function's { error } answer, or "network" / "unknown". */
 export class FunctionError extends Error {

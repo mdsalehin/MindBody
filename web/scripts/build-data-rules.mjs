@@ -25,7 +25,8 @@ const TABLES = {
   CashDay: [DESK, ["owner"]],
   CheckIn: [DESK, ["owner"]],
   NoticeLog: [DESK, ["owner"]],
-  AuditLog: [["owner"], ["owner"]],
+  // The platform admin writes AuditLog when opening a studio (studio-admin function); only owners read it.
+  AuditLog: [["owner"], ["owner", "platform-admin"]],
 };
 
 // Blocks policy rule codes, found by testing in dev (2026-11-19):

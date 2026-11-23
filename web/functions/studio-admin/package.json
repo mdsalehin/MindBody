@@ -1,0 +1,8 @@
+{
+  "name": "studio-admin",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@seliseblocks/client": "0.3.0"
+  }
+}
