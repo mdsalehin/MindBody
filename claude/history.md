@@ -1,5 +1,12 @@
 # Mindbody — history (newest first)
 
+## 2026-11-23 — Phase 3 gaps: guide folds, opening hours, first pass
+- The Start guide folds once every step is done and can be reopened (FR-SET-05). A gym's guide skips the class-type and schedule steps.
+- Studio schema: new `opensAt` and `closesAt` fields (pushed with `data sync`). The wizard now has 6 steps (FR-EASY-02): type, details with opening hours, branches, rooms, a first pass prefilled by business type, and grace days.
+- The `PassType` store is added to `model.ts`. 50/50 tests, 428 keys pushed. The setup demo chapter covers the new steps and also switches off the pass when it resets.
+- Demo runner: removing Chrome's temp profile no longer crashes the command.
+- Phase 3 left: logo upload.
+
 ## 2026-11-23 — Phase 3 against the PRD's acceptance criteria: first three gaps closed
 - The user asked whether phase 3 matches the PRD. Gaps found against the criteria:
   - FR-SET-01: a gym hides the class menus;

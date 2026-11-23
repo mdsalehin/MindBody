@@ -9,6 +9,13 @@ import { useMyStudio } from "../../lib/studio/StudioProvider";
 export type Studio = {
   name: string; currencyCode: string; timeZone: string; primaryColor: string; logoUrl: string; freeCancelHours: number;
   businessType: string; phone: string; address: string; graceDays: number;
+  /** Opening hours, local "HH:MM"; empty when not set. */
+  opensAt: string; closesAt: string;
+};
+/** kind "time": lasts durationDays. kind "visits": `visits` entries within durationDays. Money in whole taka. */
+export type PassType = {
+  name: string; kind: "time" | "visits"; durationDays: number; visits: number; price: number; admissionFee: number;
+  isIntroOffer: boolean; coversClasses: boolean; allowFreeze: boolean; maxFreezeDays: number; isActive: boolean;
 };
 export type Location = { name: string; address: string; isArchived: boolean };
 export type Room = { locationId: string; name: string; capacity: number; isArchived: boolean };
@@ -35,7 +42,8 @@ export type ClassSession = {
 };
 
 export const stores = {
-  studio: recordStore<Studio>("Studio", "Studios", ["name", "currencyCode", "timeZone", "primaryColor", "logoUrl", "freeCancelHours", "businessType", "phone", "address", "graceDays"]),
+  studio: recordStore<Studio>("Studio", "Studios", ["name", "currencyCode", "timeZone", "primaryColor", "logoUrl", "freeCancelHours", "businessType", "phone", "address", "graceDays", "opensAt", "closesAt"]),
+  passType: recordStore<PassType>("PassType", "PassTypes", ["name", "kind", "durationDays", "visits", "price", "admissionFee", "isIntroOffer", "coversClasses", "allowFreeze", "maxFreezeDays", "isActive"]),
   location: recordStore<Location>("Location", "Locations", ["name", "address", "isArchived"]),
   room: recordStore<Room>("Room", "Rooms", ["locationId", "name", "capacity", "isArchived"]),
   staff: recordStore<StaffMember>("StaffMember", "StaffMembers", ["fullName", "email", "phone", "role", "canTeach", "isArchived", "status", "userId"]),

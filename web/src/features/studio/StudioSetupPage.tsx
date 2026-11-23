@@ -13,7 +13,7 @@ import { CAPACITY_MAX, CAPACITY_MIN, GRACE_MAX, GRACE_MIN, isCapacityValid, isGr
 const EMPTY_STUDIO: Studio = {
   name: "", currencyCode: "BDT", timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
   primaryColor: "#0d7a62", logoUrl: "", freeCancelHours: 12,
-  businessType: "gym", phone: "", address: "", graceDays: 3
+  businessType: "gym", phone: "", address: "", graceDays: 3, opensAt: "", closesAt: ""
 };
 
 export function StudioSetupPage() {
@@ -75,6 +75,8 @@ function StudioProfile() {
         <FormField label={t("setup.field.graceDays")} type="number" value={form.graceDays} onChange={(e) => setForm({ ...form, graceDays: Number(e.target.value) })} />
         <FormField label={t("wizard.field.phone")} type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
         <FormField label={t("setup.field.address")} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+        <FormField label={t("wizard.field.opensAt")} type="time" value={form.opensAt} onChange={(e) => setForm({ ...form, opensAt: e.target.value })} />
+        <FormField label={t("wizard.field.closesAt")} type="time" value={form.closesAt} onChange={(e) => setForm({ ...form, closesAt: e.target.value })} />
         <FormField label={t("setup.field.freeCancel")} type="number" min={0} max={72} value={form.freeCancelHours} onChange={(e) => setForm({ ...form, freeCancelHours: Number(e.target.value) })} />
         <label className="form-field">
           <span>{t("setup.field.brandColour")}</span>

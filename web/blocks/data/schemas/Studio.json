@@ -68,6 +68,16 @@
       "name": "isActive",
       "type": "Boolean",
       "isArray": false
+    },
+    {
+      "name": "opensAt",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "closesAt",
+      "type": "String",
+      "isArray": false
     }
   ]
 }

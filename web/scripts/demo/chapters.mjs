@@ -170,9 +170,14 @@ export const chapters = [
       await t.press(`[...document.querySelectorAll('.wizard-choice')].find(e => e.textContent.includes('Class studio'))`); await t.pause(2000);
       await t.press(t.byText("button", "Next")); await t.waitFor(`document.body.innerText.includes('Name and contact')`); await t.sleep(600); await t.redraw();
 
-      await t.caption("ধাপ ২: নাম আর যোগাযোগ", "নাম আগে থেকেই আছে, Admin দিয়েছিলেন। ফোন আর ঠিকানা যোগ করছি।");
+      await t.caption("ধাপ ২: নাম, যোগাযোগ আর খোলার সময়", "নাম আগে থেকেই আছে, Admin দিয়েছিলেন। ফোন, ঠিকানা আর কখন খোলে-বন্ধ হয় দিচ্ছি।");
       await t.type(`${t.field("Phone")}.querySelector('input')`, "+8801711000222");
       await t.type(`${t.field("Address")}.querySelector('input')`, "Road 11, Banani, Dhaka");
+      for (const [label, value] of [["Opens at", "06:00"], ["Closes at", "22:00"]]) {
+        await t.glow(`${t.field(label)}.querySelector('input')`);
+        await t.ev(`(() => { const el = ${t.field(label)}.querySelector('input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+        await t.pause(1200);
+      }
       await t.press(t.byText("button", "Next")); await t.waitFor(`document.body.innerText.includes('Add branch')`); await t.sleep(600); await t.redraw();
 
       await t.caption("ধাপ ৩: শাখা", "একটা শাখা না থাকলে 'Next' চাপা যায় না। চাইলে 'Later' চেপে পরে করা যায়। প্রথম শাখা যোগ করছি।");
@@ -184,9 +189,13 @@ export const chapters = [
       await t.type(`${t.field("Room name")}.querySelector('input')`, "Studio A");
       await t.type(`${t.field("Max people")}.querySelector('input')`, "18");
       await t.press(t.byText("button", "Add room")); await t.waitFor(`!!document.querySelector('.wizard-list li')`); await t.pause(2500);
-      await t.press(t.byText("button", "Next")); await t.waitFor(`!!document.querySelector('.wizard-stepper')`); await t.sleep(600); await t.redraw();
+      await t.press(t.byText("button", "Next")); await t.waitFor(`document.body.innerText.includes('Your first pass')`); await t.sleep(600); await t.redraw();
 
-      await t.caption("ধাপ ৫: ছাড়ের দিন", "পাস শেষ হলেও এই কদিন মেম্বার ঢুকতে পারবেন। শুরুতে ৩ দিন, Owner বদলাতে পারেন।"); await t.pause(3500);
+      await t.caption("ধাপ ৫: প্রথম পাস", "মেম্বাররা যা কেনেন। ধরন অনুযায়ী একটা নমুনা ভরা থাকে, এখানে ক্লাস স্টুডিও তাই '৮ ক্লাসের প্যাক ৳২,৪০০'। চাইলে বদলানো যায়।");
+      await t.glow(`document.querySelector('.wizard-form .form-grid')`); await t.pause(6000);
+      await t.press(t.byText("button", "Save pass")); await t.waitFor(`!!document.querySelector('.wizard-stepper')`); await t.sleep(600); await t.redraw();
+
+      await t.caption("ধাপ ৬: ছাড়ের দিন", "পাস শেষ হলেও এই কদিন মেম্বার ঢুকতে পারবেন। শুরুতে ৩ দিন, Owner বদলাতে পারেন।"); await t.pause(3500);
       await t.press(`document.querySelector('.wizard-stepper button:last-of-type')`); await t.pause(2500);
       await t.caption("৩ থেকে ৪ দিন করলাম", "", true); await t.pause(2000);
       await t.press(t.byText("button", "Finish")); await t.waitFor(`!!document.querySelector('.wizard-done')`); await t.sleep(800); await t.redraw();
@@ -200,8 +209,9 @@ export const chapters = [
         const STUDIO = "demo-new-studio";
         for (const row of await stores.room.listAll(STUDIO)) if (!row.isArchived) await stores.room.update(row.itemId, { isArchived: true });
         for (const row of await stores.location.listAll(STUDIO)) if (!row.isArchived) await stores.location.update(row.itemId, { isArchived: true });
+        for (const row of await stores.passType.listAll(STUDIO)) if (row.isActive !== false) await stores.passType.update(row.itemId, { isActive: false });
         const studio = (await stores.studio.listAll(STUDIO))[0];
-        if (studio) await stores.studio.update(studio.itemId, { businessType: "gym", phone: "", address: "", graceDays: 3 });
+        if (studio) await stores.studio.update(studio.itemId, { businessType: "gym", phone: "", address: "", graceDays: 3, opensAt: "", closesAt: "" });
         return 1;
       })()`);
       await t.signOut(); await t.pause(1500);

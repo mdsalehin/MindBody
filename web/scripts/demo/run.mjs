@@ -71,7 +71,8 @@ function finish(code) {
   finished = true;
   try { chrome.kill(); } catch {}
   if (server) { try { process.kill(-server.pid); } catch {} }
-  fs.rmSync(profile, { recursive: true, force: true });
+  // Chrome may still be writing its profile while it shuts down; a leftover temp folder is harmless.
+  try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3, retryDelay: 300 }); } catch {}
   process.exit(code);
 }
 process.on("SIGINT", () => finish(130));

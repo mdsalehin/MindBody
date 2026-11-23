@@ -410,7 +410,7 @@ section.start { max-width: 980px; }
 .wizard-head { display: grid; gap: 8px; }
 .wizard-head h1 { font-size: 28px; margin: 0; }
 .wizard-head p { margin: 0; }
-.wizard-steps { display: grid; gap: 6px; grid-template-columns: repeat(5, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+.wizard-steps { display: grid; gap: 6px; grid-template-columns: repeat(6, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
 .wizard-steps button { align-items: center; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 10px; color: hsl(var(--muted-foreground)); display: flex; font-size: 13px; gap: 8px; min-height: 44px; padding: 6px 10px; text-align: left; width: 100%; }
 .wizard-steps li.ok button { color: hsl(var(--foreground)); }
 .wizard-steps li.on button { border-color: hsl(var(--primary)); box-shadow: inset 0 0 0 1px hsl(var(--primary)); color: hsl(var(--foreground)); font-weight: 600; }
@@ -444,9 +444,13 @@ section.start { max-width: 980px; }
 .wizard-done h1 { font-size: 26px; margin: 0; }
 .wizard-done p { margin: 0; max-width: 52ch; }
 @media (max-width: 720px) {
-  .wizard-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .wizard-steps { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .wizard-steps button span:not(.wizard-dot) { display: none; }
   .wizard-steps button { justify-content: center; }
   .wizard-choices { grid-template-columns: 1fr; }
   .wizard-card { padding: 18px; }
 }
+
+/* Start guide folded once every step is done (FR-SET-05) */
+.start-folded { align-items: center; background: hsl(var(--success-bg)); border-color: transparent; color: hsl(var(--success-fg)); display: flex; flex-wrap: wrap; gap: 12px; }
+.start-folded span { flex: 1 1 240px; font-weight: 600; }

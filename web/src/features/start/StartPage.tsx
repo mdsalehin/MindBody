@@ -1,4 +1,5 @@
 import { CheckCircle2, Circle, Lock } from "lucide-react";
+import { useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 import { useRecords } from "../studio/model";
 import { useT } from "../../lib/i18n/LocalizationProvider";
@@ -35,15 +36,20 @@ export function StartPage() {
     href, button: t(button), done, status
   });
 
-  const steps: Step[] = [
+  // A gym has no class schedule (FR-SET-01), so its guide stops at staff, and staff means
+  // anyone besides the owner rather than someone who teaches.
+  const isGym = studio[0]?.businessType === "gym";
+  const allSteps: Step[] = [
     step("profile", "/setup", "start.open.setup", studio.length > 0, studio[0] ? t("start.doneName", { name: studio[0].name }) : t("start.notYet")),
     step("rooms", "/setup", "start.open.setup", locations.length > 0 && rooms.length > 0,
       `${plural(locations.length, "start.count.branchOne", "start.count.branchMany")} · ${plural(rooms.length, "start.count.roomOne", "start.count.roomMany")}`),
-    step("staff", "/staff", "start.open.staff", teachers.length > 0,
+    step("staff", "/staff", "start.open.staff", isGym ? staff.length > 1 : teachers.length > 0,
       `${plural(staff.length, "start.count.staffOne", "start.count.staffMany")} · ${t("start.count.canTeach", { count: teachers.length })}`),
     step("types", "/class-types", "start.open.classTypes", types.length > 0, plural(types.length, "start.count.typeOne", "start.count.typeMany")),
     step("schedule", "/schedule", "start.open.schedule", sessions.length > 0, plural(sessions.length, "start.count.classOne", "start.count.classMany"))
   ];
+  const steps = isGym ? allSteps.slice(0, 3) : allSteps;
+  const [showSteps, setShowSteps] = useState(false);
 
   const doneCount = steps.filter((s) => s.done).length;
   const nextIndex = steps.findIndex((s) => !s.done);
@@ -65,7 +71,18 @@ export function StartPage() {
         <strong>{doneCount === steps.length ? t("start.complete") : t("start.progressNext", { done: doneCount, total: steps.length, step: nextIndex + 1, title: steps[nextIndex]?.title ?? "" })}</strong>
       </header>
 
-      <ol className="start-steps">
+      {/* FR-SET-05: once every step is done the guide folds up and can be opened again. */}
+      {doneCount === steps.length ? (
+        <div className="panel start-folded">
+          <CheckCircle2 size={22} aria-hidden="true" />
+          <span>{t("start.folded", { total: steps.length })}</span>
+          <button type="button" className="icon-button" aria-expanded={showSteps} onClick={() => setShowSteps((v) => !v)}>
+            {showSteps ? t("start.hideSteps") : t("start.showSteps")}
+          </button>
+        </div>
+      ) : null}
+
+      {doneCount < steps.length || showSteps ? <ol className="start-steps">
         {steps.map((step, index) => (
           <li key={step.title} className={step.done ? "done" : index === nextIndex ? "next" : ""}>
             <div className="start-mark">{step.done ? <CheckCircle2 size={22} /> : <Circle size={22} />}<span>{index + 1}</span></div>
@@ -81,7 +98,7 @@ export function StartPage() {
             </div>
           </li>
         ))}
-      </ol>
+      </ol> : null}
 
       <h2 className="start-sub">{t("start.roles.title")}</h2>
       <div className="role-grid">

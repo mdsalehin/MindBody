@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Building2, CheckCircle2, DoorOpen, Dumbbell, Minus, Plus, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, CheckCircle2, DoorOpen, Dumbbell, Minus, Plus, Ticket, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { FormEvent, MouseEvent } from "react";
 import { Alert } from "../../shared/ui/Alert";
@@ -8,7 +8,7 @@ import { SelectField } from "../../shared/ui/SelectField";
 import { useT } from "../../lib/i18n/LocalizationProvider";
 import type { TranslationKey } from "../../lib/i18n/dictionary";
 import { byId, useRecordMutations, useRecords } from "../studio/model";
-import { CAPACITY_MAX, CAPACITY_MIN, clampGrace, doneSteps, GRACE_MAX, GRACE_MIN, isCapacityValid, SETUP_STEPS } from "./setupProgress";
+import { CAPACITY_MAX, CAPACITY_MIN, clampGrace, defaultPass, doneSteps, GRACE_MAX, GRACE_MIN, isCapacityValid, passProblem, SETUP_STEPS } from "./setupProgress";
 import type { SetupStep } from "./setupProgress";
 
 // The owner's first-time setup, one question per step (FR-SET-01..04, grace days from the
@@ -23,7 +23,7 @@ function go(path: string) {
 }
 
 const STEP_TITLE: Record<SetupStep, TranslationKey> = {
-  type: "wizard.type.title", details: "wizard.details.title", branches: "wizard.branches.title", rooms: "wizard.rooms.title", grace: "wizard.grace.title"
+  type: "wizard.type.title", details: "wizard.details.title", branches: "wizard.branches.title", rooms: "wizard.rooms.title", pass: "wizard.pass.title", grace: "wizard.grace.title"
 };
 
 export function SetupWizardPage() {
@@ -31,10 +31,11 @@ export function SetupWizardPage() {
   const studios = useRecords("studio");
   const locations = useRecords("location");
   const rooms = useRecords("room");
+  const passes = useRecords("passType");
   const studio = studios.data?.[0];
   const branchRows = (locations.data ?? []).filter((row) => !row.isArchived);
   const roomRows = (rooms.data ?? []).filter((row) => !row.isArchived);
-  const done = doneSteps(studio, branchRows, roomRows);
+  const done = doneSteps(studio, branchRows, roomRows, passes.data ?? []);
   const [index, setIndex] = useState(0);
   const [finished, setFinished] = useState(false);
   const step: SetupStep = SETUP_STEPS[index] ?? "type";
@@ -90,6 +91,7 @@ export function SetupWizardPage() {
         {step === "details" ? <DetailsStep studio={studio} onBack={back} onNext={next} /> : null}
         {step === "branches" ? <BranchesStep onBack={back} onNext={next} /> : null}
         {step === "rooms" ? <RoomsStep onBack={back} onNext={next} /> : null}
+        {step === "pass" ? <PassStep businessType={studio.businessType} onBack={back} onNext={next} /> : null}
         {step === "grace" ? <GraceStep studio={studio} onBack={back} onNext={next} /> : null}
       </div>
     </section>
@@ -153,12 +155,14 @@ function TypeStep({ studio, onNext }: { studio: StudioRow; onNext: () => void })
 function DetailsStep({ studio, onBack, onNext }: { studio: StudioRow; onBack: () => void; onNext: () => void }) {
   const { t } = useT();
   const { save, update } = useSaveStudio(studio);
-  const [form, setForm] = useState({ name: studio.name ?? "", phone: studio.phone ?? "", address: studio.address ?? "" });
+  const [form, setForm] = useState({ name: studio.name ?? "", phone: studio.phone ?? "", address: studio.address ?? "", opensAt: studio.opensAt ?? "", closesAt: studio.closesAt ?? "" });
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const input = { name: form.name.trim(), phone: form.phone.trim(), address: form.address.trim() };
-    if (input.name !== studio.name || input.phone !== (studio.phone ?? "") || input.address !== (studio.address ?? "")) await save(input);
+    const input = { name: form.name.trim(), phone: form.phone.trim(), address: form.address.trim(), opensAt: form.opensAt, closesAt: form.closesAt };
+    const changed = input.name !== studio.name || input.phone !== (studio.phone ?? "") || input.address !== (studio.address ?? "")
+      || input.opensAt !== (studio.opensAt ?? "") || input.closesAt !== (studio.closesAt ?? "");
+    if (changed) await save(input);
     onNext();
   }
 
@@ -169,6 +173,8 @@ function DetailsStep({ studio, onBack, onNext }: { studio: StudioRow; onBack: ()
         <FormField label={t("setup.field.studioName")} required minLength={2} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
         <FormField label={t("wizard.field.phone")} type="tel" value={form.phone} placeholder="+8801…" onChange={(e) => setForm({ ...form, phone: e.target.value })} />
         <FormField label={t("setup.field.address")} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+        <FormField label={t("wizard.field.opensAt")} type="time" value={form.opensAt} onChange={(e) => setForm({ ...form, opensAt: e.target.value })} />
+        <FormField label={t("wizard.field.closesAt")} type="time" value={form.closesAt} onChange={(e) => setForm({ ...form, closesAt: e.target.value })} />
       </div>
       {update.error ? <Alert tone="error">{String((update.error as Error).message)}</Alert> : null}
       <Nav onBack={onBack} onSkip={onNext} disabled={form.name.trim().length < 2} pending={update.isPending} />
@@ -249,6 +255,59 @@ function RoomsStep({ onBack, onNext }: { onBack: () => void; onNext: () => void 
       {capacityError ? <Alert tone="error">{capacityError}</Alert> : null}
       {create.error ? <Alert tone="error">{String((create.error as Error).message)}</Alert> : null}
       <Nav onBack={onBack} onSkip={onNext} disabled={rooms.length === 0} />
+    </form>
+  );
+}
+
+function PassStep({ businessType, onBack, onNext }: { businessType: string; onBack: () => void; onNext: () => void }) {
+  const { t } = useT();
+  const passes = (useRecords("passType").data ?? []).filter((row) => row.isActive !== false);
+  const { create } = useRecordMutations("passType");
+  const [form, setForm] = useState(defaultPass(businessType));
+  const [problem, setProblem] = useState<string | undefined>();
+
+  // With no pass yet, Next saves the one in the form; with passes already there, Next just moves on.
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (passes.length === 0) {
+      const reason = passProblem(form);
+      if (reason) { setProblem(t(reason as TranslationKey)); return; }
+      await create.mutateAsync({
+        ...form, name: form.name.trim(), visits: form.kind === "visits" ? form.visits : 0,
+        isIntroOffer: false, coversClasses: businessType === "studio", allowFreeze: form.kind === "time", maxFreezeDays: form.kind === "time" ? 15 : 0, isActive: true
+      });
+    }
+    onNext();
+  }
+
+  const number = (value: string) => (value === "" ? 0 : Math.round(Number(value)));
+  return (
+    <form onSubmit={submit} className="wizard-form">
+      <p className="muted-text">{t("wizard.pass.text")}</p>
+      {passes.length ? (
+        <ul className="wizard-list">
+          {passes.map((row) => (
+            <li key={row.itemId}><Ticket size={16} aria-hidden="true" /> <b>{row.name}</b> <span className="muted-text">৳{row.price.toLocaleString("en-IN")} · {row.kind === "visits" ? t("wizard.pass.visitsIn", { visits: row.visits, days: row.durationDays }) : t("wizard.pass.daysLong", { days: row.durationDays })}</span></li>
+          ))}
+        </ul>
+      ) : (
+        <div className="form-grid">
+          <FormField label={t("wizard.pass.name")} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <SelectField
+            label={t("wizard.pass.kind")} value={form.kind}
+            onChange={(e) => setForm({ ...form, kind: e.target.value as "time" | "visits", visits: e.target.value === "visits" ? form.visits || 8 : 0 })}
+            options={[{ value: "time", label: t("wizard.pass.kindTime") }, { value: "visits", label: t("wizard.pass.kindVisits") }]}
+          />
+          <FormField label={t("wizard.pass.days")} type="number" value={form.durationDays} onChange={(e) => setForm({ ...form, durationDays: number(e.target.value) })} />
+          {form.kind === "visits" ? <FormField label={t("wizard.pass.visits")} type="number" value={form.visits} onChange={(e) => setForm({ ...form, visits: number(e.target.value) })} /> : null}
+          <FormField label={t("wizard.pass.price")} type="number" value={form.price} onChange={(e) => setForm({ ...form, price: number(e.target.value) })} />
+          <FormField label={t("wizard.pass.admission")} type="number" value={form.admissionFee} onChange={(e) => setForm({ ...form, admissionFee: number(e.target.value) })} />
+        </div>
+      )}
+      <p className="muted-text small-text">{t("wizard.pass.more")}</p>
+      {problem ? <Alert tone="error">{problem}</Alert> : null}
+      {create.error ? <Alert tone="error">{String((create.error as Error).message)}</Alert> : null}
+      <Nav onBack={onBack} onSkip={onNext} nextLabel={passes.length ? undefined : t("wizard.pass.save")} pending={create.isPending} />
     </form>
   );
 }
