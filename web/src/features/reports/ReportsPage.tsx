@@ -61,8 +61,8 @@ export function ReportsPage() {
         members.map((m) => [m.memberNo, m.fullName, m.phone, m.email, m.gender, day(m.joinedOn), m.status])), members.length],
       ["passes", toCsv(["Member no", "Member", "Pass", "Starts", "Ends", "Visits left", "Price", "Paid", "Due", "Promised date", "Status"],
         passes.map((p) => [who(p.memberId)?.memberNo, who(p.memberId)?.fullName, passTypes.get(p.passTypeId)?.name, day(p.startDate), day(p.endDate), p.visitsLeft, p.price, p.paid, p.due, day(p.promisedDate), p.status])), passes.length],
-      ["payments", toCsv(["Receipt", "Received", "Member no", "Member", "Amount", "Kind", "Method", "Taken by", "Status", "Void reason", "Note", "Cash closed"],
-        payments.map((p) => [p.receiptNo, stamp(p.receivedAt), who(p.memberId)?.memberNo, who(p.memberId)?.fullName, p.amount, p.kind || "payment", p.method, staff.get(p.receivedByStaffId)?.fullName, p.status, p.voidReason, p.note, p.cashDayId ? "yes" : "no"])), payments.length],
+      ["payments", toCsv(["Receipt", "Received", "Member no", "Member", "Amount", "Kind", "Method", "Taken by", "Status", "Void reason", "Note", "Cash closed", "Entered later at"],
+        payments.map((p) => [p.receiptNo, stamp(p.receivedAt), who(p.memberId)?.memberNo, who(p.memberId)?.fullName, p.amount, p.kind || "payment", p.method, staff.get(p.receivedByStaffId)?.fullName, p.status, p.voidReason, p.note, p.cashDayId ? "yes" : "no", p.backdated ? stamp(p.enteredAt) : ""])), payments.length],
       ["visits", toCsv(["Time", "Member no", "Member", "Result", "Checked in by"],
         visits.map((v) => [stamp(v.at), who(v.memberId)?.memberNo, who(v.memberId)?.fullName, v.result, staff.get(v.byStaffId)?.fullName])), visits.length]
     ];

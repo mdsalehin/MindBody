@@ -8,6 +8,7 @@
 //        -> { paymentId, status: "voided" }
 // POST closeday { counted, note? }                   hand over the cash taken since the last close (FR-PAY-04, BR-13)
 //        -> { cashDayId, expected, counted, difference, payments }   a difference needs a note; closed payments can't be voided
+// sell, pay and checkin also take `at` (ISO): a paper record entered later, marked back-dated (FR-PAY-08)
 // POST upgrade { memberPassId, newPassTypeId, amount?, promisedDate? }   to a dearer time pass; only the difference for the days left (FR-PAS-04)
 // POST freeze { memberPassId, days }                 freeze a running pass; end date moves; fee charged (FR-PAS-04)
 // POST refund { memberPassId, amount, reason, endPass? }   owner only: money back, optionally ends the pass (FR-PAY-05)
@@ -139,6 +140,22 @@ export function priceUpgrade({ pass, oldType, newType, now }) {
   if (perDay(newType) <= perDay(oldType)) return { ok: false, error: "not_upgrade" };
   const daysLeft = Math.ceil((Date.parse(pass.endDate) - now) / DAY);
   return { ok: true, daysLeft, charge: Math.round((perDay(newType) - perDay(oldType)) * daysLeft) };
+}
+
+/**
+ * Back-dated entry (FR-PAY-08): a payment or check-in written on paper during an outage, entered
+ * later. Up to 3 days back for anyone, further (up to 60 days) only for the owner; never in the
+ * future. No `at` means "now", not back-dated.
+ */
+export function checkBackdate({ at, now, isOwner }) {
+  if (at == null || at === "") return { ok: true, at: now, backdated: false };
+  const stated = Date.parse(at);
+  if (!Number.isFinite(stated)) return { ok: false, error: "bad_date" };
+  if (stated > now + 60_000) return { ok: false, error: "future_date" };
+  if (now - stated <= 60_000) return { ok: true, at: now, backdated: false };
+  if (now - stated > 3 * DAY && !isOwner) return { ok: false, error: "backdate_owner_only" };
+  if (now - stated > 60 * DAY) return { ok: false, error: "too_old" };
+  return { ok: true, at: stated, backdated: true };
 }
 
 /** The local day "yyyy-mm-dd" and time "HH:MM" of an instant in the studio's time zone. */
@@ -298,7 +315,7 @@ export default async function handler(input, ctx) {
   // number, the later one moves to the next free number (checked after saving).
   async function takePayment(row) {
     let receiptNo = nextReceiptNo((await listAll(receiptRead, { studioId }, "Payments")).map((p) => p.receiptNo));
-    const paymentId = savedId(await payments.create({ ...row, studioId, receiptNo, method: "cash", receivedByStaffId: me.itemId, receivedAt: new Date().toISOString(), cashDayId: "", status: "paid", voidReason: "", voidedByStaffId: "", kind: row.kind ?? "payment", note: row.note ?? "" }));
+    const paymentId = savedId(await payments.create({ ...row, studioId, receiptNo, method: "cash", receivedByStaffId: me.itemId, receivedAt: row.receivedAt ?? new Date().toISOString(), cashDayId: "", status: "paid", voidReason: "", voidedByStaffId: "", kind: row.kind ?? "payment", note: row.note ?? "", backdated: Boolean(row.backdated), enteredAt: new Date().toISOString() }));
     if (!paymentId) return {};
     for (let attempt = 0; attempt < 3; attempt++) {
       const same = (await listAll(receiptRead, { studioId, receiptNo }, "Payments")).map((p) => p.itemId).sort();
@@ -309,9 +326,15 @@ export default async function handler(input, ctx) {
     return { paymentId, receiptNo };
   }
 
+  // FR-PAY-08: sell, pay and checkin take an optional `at` for a paper record entered later.
+  const when = (body) => checkBackdate({ at: body?.at, now: Date.now(), isOwner: me.role === "owner" });
+  const stamp = (w) => (w.backdated ? { receivedAt: new Date(w.at).toISOString(), backdated: true } : {});
+
   if (input.path === "sell") {
     const body = input.body ?? {};
-    const now = Date.now();
+    const w = when(body);
+    if (!w.ok) return answer(400, { error: w.error });
+    const now = w.at;
     const member = items(await read("Member", ["fullName", "phone", "status", "email"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(body.memberId ?? "") } }), "Members")[0];
     if (!member || member.studioId !== studioId || member.status === "archived") return answer(404, { error: "no_member" });
     const passType = items(await read("PassType", ["name", "kind", "durationDays", "visits", "price", "admissionFee", "isIntroOffer", "isActive"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(body.passTypeId ?? "") } }), "PassTypes")[0];
@@ -333,11 +356,11 @@ export default async function handler(input, ctx) {
     }));
     if (!memberPassId) return answer(500, { error: "pass_not_saved" });
 
-    const { paymentId, receiptNo } = await takePayment({ memberId: member.itemId, memberPassId, amount: Number(body.amount) });
+    const { paymentId, receiptNo } = await takePayment({ memberId: member.itemId, memberPassId, amount: Number(body.amount), ...stamp(w) });
     if (!paymentId) return answer(500, { error: "payment_not_saved", memberPassId });
 
     await log("pass.sold", "MemberPass", memberPassId, null, { member: member.fullName, pass: passType.name, total: price.total, paid: Number(body.amount), due: price.due, endDate: dates.endDate });
-    await log("payment.taken", "Payment", paymentId, null, { receiptNo, amount: Number(body.amount), method: "cash" });
+    await log("payment.taken", "Payment", paymentId, null, { receiptNo, amount: Number(body.amount), method: "cash", ...(w.backdated ? { statedAt: new Date(w.at).toISOString() } : {}) });
     if (price.waived) await log("fee.waived", "MemberPass", memberPassId, null, { fee: passType.admissionFee, reason: waiveReason });
     await sendReceipt({ member, passName: passType.name, receiptNo, amount: Number(body.amount), due: price.due, promisedDate: price.due > 0 ? body.promisedDate : null, endDate: dates.endDate, paymentId });
     return { memberPassId, paymentId, receiptNo, endDate: dates.endDate, total: price.total, paid: Number(body.amount), due: price.due };
@@ -347,14 +370,16 @@ export default async function handler(input, ctx) {
     const body = input.body ?? {};
     const pass = items(await read("MemberPass", passFields).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(body.memberPassId ?? "") } }), "MemberPasss")[0];
     if (!pass || pass.studioId !== studioId || pass.status === "archived" || pass.status === "voided") return answer(404, { error: "no_pass" });
+    const w = when(body);
+    if (!w.ok) return answer(400, { error: w.error });
     const check = checkInstalment({ due: pass.due, amount: Number(body.amount), promisedDate: body.promisedDate, now: Date.now() });
     if (!check.ok) return answer(400, { error: check.error, due: check.due });
 
-    const { paymentId, receiptNo } = await takePayment({ memberId: pass.memberId, memberPassId: pass.itemId, amount: Number(body.amount) });
+    const { paymentId, receiptNo } = await takePayment({ memberId: pass.memberId, memberPassId: pass.itemId, amount: Number(body.amount), ...stamp(w) });
     if (!paymentId) return answer(500, { error: "payment_not_saved" });
     const after = { paid: pass.paid + Number(body.amount), due: check.left, promisedDate: check.left > 0 ? new Date(body.promisedDate).toISOString() : null };
     await write("MemberPass").update(pass.itemId, after);
-    await log("payment.taken", "Payment", paymentId, null, { receiptNo, amount: Number(body.amount), method: "cash", memberPassId: pass.itemId });
+    await log("payment.taken", "Payment", paymentId, null, { receiptNo, amount: Number(body.amount), method: "cash", memberPassId: pass.itemId, ...(w.backdated ? { statedAt: new Date(w.at).toISOString() } : {}) });
     await log("due.changed", "MemberPass", pass.itemId, { paid: pass.paid, due: pass.due, promisedDate: pass.promisedDate ?? null }, after);
     const member = items(await read("Member", ["fullName", "email"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: pass.memberId } }), "Members")[0];
     const passType = items(await read("PassType", ["name"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: pass.passTypeId } }), "PassTypes")[0];
@@ -494,7 +519,9 @@ export default async function handler(input, ctx) {
   }
 
   if (input.path === "checkin") {
-    const now = Date.now();
+    const w = when(input.body ?? {});
+    if (!w.ok) return answer(400, { error: w.error });
+    const now = w.at;
     const nowIso = new Date(now).toISOString();
     const member = items(await read("Member", ["fullName", "status", "homeLocationId"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(input.body?.memberId ?? "") } }), "Members")[0];
     if (!member || member.studioId !== studioId || member.status === "archived") return answer(404, { error: "no_member" });
@@ -520,7 +547,7 @@ export default async function handler(input, ctx) {
     const pass = decision.pass;
     const checkInId = savedId(await write("CheckIn").create({
       studioId, memberId: member.itemId, memberPassId: pass?.itemId ?? "", locationId: member.homeLocationId ?? "",
-      at: nowIso, byStaffId: me.itemId, result: decision.result
+      at: nowIso, byStaffId: me.itemId, result: decision.result, backdated: w.backdated, enteredAt: new Date().toISOString()
     }));
     if (!checkInId) return answer(500, { error: "checkin_not_saved" });
     let visitsLeft = pass?.visitsLeft ?? 0;

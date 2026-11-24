@@ -807,5 +807,17 @@
   "shortcuts.payments": "Payments খুলুন (টাকা নেওয়া)",
   "shortcuts.newMember": "নতুন মেম্বার যোগ",
   "shortcuts.help": "এই তালিকা দেখুন",
-  "shortcuts.note": "কোনো ঘরে লেখার সময় shortcut কাজ করে না। প্রতিটা কাজের বোতাম আগের মতোই আছে। Check-in-এ: লিখুন, Enter চাপলে প্রথম জন, আবার Enter চাপলে পরের মেম্বার।"
+  "shortcuts.note": "কোনো ঘরে লেখার সময় shortcut কাজ করে না। প্রতিটা কাজের বোতাম আগের মতোই আছে। Check-in-এ: লিখুন, Enter চাপলে প্রথম জন, আবার Enter চাপলে পরের মেম্বার।",
+  "paper.tick": "আগে কাগজে লেখা হয়েছিল (এখন তুলছি)",
+  "paper.when": "আসলে কখন হয়েছিল (সর্বোচ্চ {days} দিন আগে)",
+  "paper.confirm": "{when}-এর হিসাব পরে তোলা হচ্ছে; \"পরে তোলা\" চিহ্ন থাকবে।",
+  "paper.checkinMode": "কাগজ মোড: চেক-ইন {when}-এর হিসাবে সেভ হবে। শেষ হলে টিক তুলে দিন।",
+  "paper.pill": "পরে তোলা",
+  "paper.enteredAt": "তোলা হয়েছে {when}",
+  "paper.cashLine": "এর মধ্যে {amount} কাগজ থেকে পরে তোলা।",
+  "paper.error.future": "এই সময়টা ভবিষ্যতের।",
+  "paper.error.ownerOnly": "৩ দিনের বেশি পুরনো হিসাব শুধু Owner তুলতে পারেন।",
+  "paper.error.tooOld": "৬০ দিনের বেশি পুরনো হিসাব তোলা যায় না।",
+  "paper.error.bad": "তারিখ আর সময় বাছুন।",
+  "activity.payment.takenLate": "{amount} নগদ, রসিদ {receipt}: {date}-এ কাগজে লেখা, পরে তোলা।"
 }

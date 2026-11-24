@@ -623,3 +623,9 @@ section.start { max-width: 980px; }
 .shortcut-list li { align-items: center; display: flex; gap: 12px; }
 kbd { background: hsl(var(--secondary)); border: 1px solid hsl(var(--border)); border-bottom-width: 2px; border-radius: 6px; font: 600 13px/1 ui-monospace, monospace; min-width: 28px; padding: 5px 8px; text-align: center; }
 .page-loading { padding: 24px; }
+
+/* Back-dated paper entries (FR-PAY-08). */
+.paper-date { display: grid; gap: 6px; }
+.paper-date .form-field { max-width: 260px; }
+.paper-note { background: hsl(var(--warning-bg)); border-radius: 8px; color: hsl(var(--warning-fg)); font-weight: 600; margin: 0; padding: 6px 10px; }
+.paper-row { display: grid; gap: 6px; }

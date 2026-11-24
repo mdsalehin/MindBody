@@ -38,6 +38,16 @@
       "name": "result",
       "type": "String",
       "isArray": false
+    },
+    {
+      "name": "backdated",
+      "type": "Boolean",
+      "isArray": false
+    },
+    {
+      "name": "enteredAt",
+      "type": "DateTime",
+      "isArray": false
     }
   ]
 }

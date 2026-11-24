@@ -16,6 +16,9 @@ import type { TranslationKey } from "../../lib/i18n/dictionary";
 import { maskPhone, matchesSearch } from "../members/memberRules";
 import { toDateInput } from "../schedule/scheduling";
 import { isFirstPass, saleTotal, sellable, taka } from "./saleRules";
+import { hasAnyRole } from "../../lib/auth/roles";
+import { useAppRoles } from "../../lib/auth/useAppRoles";
+import { PaperDateField } from "../../shared/ui/PaperDateField";
 
 type MemberRow = Member & WithId;
 type PassRow = PassType & WithId;
@@ -26,6 +29,10 @@ const ERRORS: Record<string, TranslationKey> = {
   bad_amount: "sell.error.amount",
   intro_not_allowed: "sell.error.intro",
   no_member: "sell.error.member",
+  future_date: "paper.error.future",
+  backdate_owner_only: "paper.error.ownerOnly",
+  too_old: "paper.error.tooOld",
+  bad_date: "paper.error.bad",
   no_pass: "sell.error.pass",
   network: "staff.error.network",
   pending: "ui.error.pending"
@@ -52,6 +59,8 @@ export function SellPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const [receipt, setReceipt] = useState<Receipt | undefined>();
+  const [paperAt, setPaperAt] = useState<string | undefined>();
+  const isOwner = hasAnyRole(useAppRoles().roles, ["owner"]);
 
   // From the check-in page's Renew button: /sell?member=<id> opens with that member chosen.
   const [wanted, setWanted] = useState(() => new URLSearchParams(window.location.search).get("member") ?? "");
@@ -98,7 +107,8 @@ export function SellPage() {
       const result = await callFunction<Receipt>(COUNTER_FUNCTION_ID, "sell", {
         memberId: member.itemId, passTypeId: pass.itemId, amount, method: "cash",
         promisedDate: due > 0 ? new Date(`${promisedDate}T12:00:00`).toISOString() : undefined,
-        waiveReason: waive ? waiveReason.trim() : undefined
+        waiveReason: waive ? waiveReason.trim() : undefined,
+        at: paperAt
       });
       await queryClient.invalidateQueries({ queryKey: ["records", studioId] });
       setReceipt(result);
@@ -114,7 +124,7 @@ export function SellPage() {
 
   function startOver() {
     setMember(undefined); setPass(undefined); setAmount(0); setPromisedDate(""); setWaive(false); setWaiveReason("");
-    setReceipt(undefined); setError(undefined); setQuery("");
+    setReceipt(undefined); setError(undefined); setQuery(""); setPaperAt(undefined);
   }
 
   if (receipt && member) {
@@ -191,6 +201,7 @@ export function SellPage() {
               <div className="form-grid">
                 <FormField label={t("sell.paidNow")} type="number" value={amount} onChange={(e) => setAmount(e.target.value === "" ? 0 : Number(e.target.value))} />
                 <label className="form-field"><span>{t("sell.method")}</span><input value={t("sell.cash")} readOnly aria-readonly="true" /></label>
+                <PaperDateField isOwner={isOwner} onChange={(at) => { setPaperAt(at); setConfirming(false); }} />
                 {due > 0 ? <FormField label={t("sell.promisedDate", { due: taka(due) })} type="date" required min={toDateInput(new Date())} value={promisedDate} onChange={(e) => setPromisedDate(e.target.value)} /> : null}
               </div>
               {error ? <Alert tone="error">{error}</Alert> : null}
@@ -198,6 +209,7 @@ export function SellPage() {
                 <div className="sell-confirm" role="alertdialog" aria-label={t("sell.confirmTitle")}>
                   <p>{t("sell.confirm", { amount: taka(amount), name: member.fullName, phone: maskPhone(member.phone), pass: pass.name })}</p>
                   {due > 0 ? <p>{t("sell.confirmDue", { due: taka(due) })}</p> : null}
+                  {paperAt ? <p className="paper-note">{t("paper.confirm", { when: new Date(paperAt).toLocaleString(dateLocale(language), { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) })}</p> : null}
                   <div className="form-actions">
                     <button type="button" className="icon-button" disabled={saving} onClick={() => setConfirming(false)}>{t("sell.edit")}</button>
                     <button type="button" className="primary-button" disabled={saving} onClick={() => void save()}>{saving ? t("sell.saving") : t("sell.yes")}</button>

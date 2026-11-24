@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cashClose, checkInstalment, counterText, decideCheckIn, planFreeze, planRefund, priceUpgrade, localDay, localTime, nextReceiptNo, outsideHours, passAfterVoid, passDates, priceSale, voidReasonOk } from "./index.js";
+import { cashClose, checkBackdate, checkInstalment, counterText, decideCheckIn, planFreeze, planRefund, priceUpgrade, localDay, localTime, nextReceiptNo, outsideHours, passAfterVoid, passDates, priceSale, voidReasonOk } from "./index.js";
 
 const NOW = Date.parse("2026-11-24T06:00:00Z");
 const monthly = { price: 1500, admissionFee: 1000, isIntroOffer: false, durationDays: 30 };
@@ -191,5 +191,22 @@ describe("upgrade (FR-PAS-04)", () => {
     expect(priceUpgrade({ pass, oldType: monthly, newType: { ...premium, isIntroOffer: true }, now: NOW })).toMatchObject({ error: "no_pass" });
     expect(priceUpgrade({ pass: { ...pass, frozenUntil: day(3) }, oldType: monthly, newType: premium, now: NOW })).toMatchObject({ error: "not_running" });
     expect(priceUpgrade({ pass: { ...pass, endDate: day(-1) }, oldType: monthly, newType: premium, now: NOW })).toMatchObject({ error: "not_running" });
+  });
+});
+
+describe("back-dated entry (FR-PAY-08)", () => {
+  const ago = (days) => new Date(NOW - days * 86_400_000).toISOString();
+
+  it("takes paper records up to 3 days back, marked back-dated", () => {
+    expect(checkBackdate({ at: undefined, now: NOW, isOwner: false })).toEqual({ ok: true, at: NOW, backdated: false });
+    expect(checkBackdate({ at: ago(2), now: NOW, isOwner: false })).toEqual({ ok: true, at: NOW - 2 * 86_400_000, backdated: true });
+  });
+
+  it("lets only the owner go further back, never into the future", () => {
+    expect(checkBackdate({ at: ago(5), now: NOW, isOwner: false })).toEqual({ ok: false, error: "backdate_owner_only" });
+    expect(checkBackdate({ at: ago(5), now: NOW, isOwner: true })).toMatchObject({ ok: true, backdated: true });
+    expect(checkBackdate({ at: ago(61), now: NOW, isOwner: true })).toEqual({ ok: false, error: "too_old" });
+    expect(checkBackdate({ at: ago(-1), now: NOW, isOwner: true })).toEqual({ ok: false, error: "future_date" });
+    expect(checkBackdate({ at: "yesterday", now: NOW, isOwner: true })).toEqual({ ok: false, error: "bad_date" });
   });
 });

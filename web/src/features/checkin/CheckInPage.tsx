@@ -14,6 +14,9 @@ import type { TranslationKey } from "../../lib/i18n/dictionary";
 import { maskPhone, matchesSearch } from "../members/memberRules";
 import { toDateInput } from "../schedule/scheduling";
 import { taka } from "../sell/saleRules";
+import { hasAnyRole } from "../../lib/auth/roles";
+import { useAppRoles } from "../../lib/auth/useAppRoles";
+import { PaperDateField } from "../../shared/ui/PaperDateField";
 
 type MemberRow = Member & WithId;
 /** What the counter function answers (functions/counter/index.js, path "checkin"). */
@@ -50,6 +53,8 @@ export function CheckInPage() {
   const [outcome, setOutcome] = useState<Outcome | undefined>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>();
+  const [paperAt, setPaperAt] = useState<string | undefined>();
+  const isOwner = hasAnyRole(useAppRoles().roles, ["owner"]);
 
   const matches = useMemo(() => (query.trim().length >= 2 ? members.filter((m) => matchesSearch(m, query)).slice(0, 8) : []), [members, query]);
   const todays = checkIns.filter((c) => toDateInput(new Date(c.at)) === today).sort((a, b) => b.at.localeCompare(a.at));
@@ -63,10 +68,12 @@ export function CheckInPage() {
     setError(undefined);
     setBusy(true);
     try {
-      setOutcome(await callFunction<Outcome>(COUNTER_FUNCTION_ID, "checkin", { memberId: next.itemId }));
+      setOutcome(await callFunction<Outcome>(COUNTER_FUNCTION_ID, "checkin", { memberId: next.itemId, at: paperAt }));
       await queryClient.invalidateQueries({ queryKey: ["records", studioId] });
     } catch (caught) {
       const code = caught instanceof FunctionError ? caught.code : "";
+      const paperErrors: Record<string, TranslationKey> = { future_date: "paper.error.future", backdate_owner_only: "paper.error.ownerOnly", too_old: "paper.error.tooOld", bad_date: "paper.error.bad" };
+      if (paperErrors[code]) { setError(t(paperErrors[code])); return; }
       setError(code === "holiday" ? t("checkin.error.holiday") : code === "network" ? t("staff.error.network") : code === "pending" ? t("ui.error.pending") : t("staff.error.unknown"));
     } finally {
       setBusy(false);
@@ -85,6 +92,10 @@ export function CheckInPage() {
 
       {!member ? (
         <div className="panel checkin-find">
+          <div className="paper-row">
+            <PaperDateField isOwner={isOwner} onChange={setPaperAt} />
+            {paperAt ? <p className="paper-note">{t("paper.checkinMode", { when: new Date(paperAt).toLocaleString(dateLocale(language), { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) })}</p> : null}
+          </div>
           <label className="search-box checkin-search">
             <Search size={20} aria-hidden="true" />
             <input ref={searchRef} type="search" autoFocus value={query} placeholder={t("checkin.searchPlaceholder")} aria-label={t("members.search")} onChange={(e) => setQuery(e.target.value)}
@@ -137,7 +148,7 @@ export function CheckInPage() {
               <li key={c.itemId}>
                 <span className="tabular">{time(c.at)}</span>
                 <span>{m?.fullName ?? "—"}</span>
-                <span className={`pill ${c.result === "ok" ? "pill-good" : c.result === "grace" ? "pill-warn" : "pill-bad"}`}>{t(`checkin.result.${c.result}` as TranslationKey)}</span>
+                <span className={`pill ${c.result === "ok" ? "pill-good" : c.result === "grace" ? "pill-warn" : "pill-bad"}`}>{t(`checkin.result.${c.result}` as TranslationKey)}{c.backdated ? ` · ${t("paper.pill")}` : ""}</span>
               </li>
             );
           })}

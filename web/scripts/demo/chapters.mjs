@@ -505,6 +505,63 @@ export const chapters = [
     }
   },
   {
+    name: "paper",
+    title: "নেট ছিল না? কাগজের হিসাব পরে তোলা",
+    async run(t) {
+      await prepareCash().catch(() => false);
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      const y = new Date(Date.now() - 86_400_000); y.setHours(18, 30, 0, 0);
+      const pad = (n) => String(n).padStart(2, "0");
+      const yLocal = `${y.getFullYear()}-${pad(y.getMonth() + 1)}-${pad(y.getDate())}T18:30`;
+      const yDay = yLocal.slice(0, 10);
+      const setPaper = async (scope) => {
+        await t.ev(`${scope}.querySelector('.paper-date input[type=checkbox]')?.click(), 1`); await t.sleep(500);
+        await t.ev(`(() => { const el = ${scope}.querySelector('.paper-date input[type=datetime-local]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(yLocal)}); el.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+        await t.sleep(600); await t.redraw();
+      };
+      const saved = async (doneExpr, label) => {
+        if (!(await t.waitFor(`(${doneExpr}) || !!document.querySelector('.alert-error')`, 150000))) throw new Error(`no answer from the server (${label})`);
+        const err = await t.ev(`document.querySelector('.alert-error')?.textContent ?? ""`);
+        if (err) throw new Error(`the app said (${label}): ${err}`);
+        await t.sleep(800); await t.redraw();
+      };
+
+      await t.caption("গতকাল নেট ছিল না, খাতায় লিখে রেখেছিলেন", "এখন তুলছি: \"আগে কাগজে লেখা\" টিক, আর আসল সময়টা বসান। সর্বোচ্চ ৩ দিন আগে (Owner আরো আগে)।");
+      await t.menu("Check-in", "/check-in"); await t.waitFor(`!!document.querySelector('.checkin-find')`);
+      await setPaper("document");
+      await t.glow(`document.querySelector('.paper-row')`); await t.pause(4500);
+      await t.type(`document.querySelector('.checkin-search input')`, "Sumaiya"); await t.sleep(900);
+      await t.press(`document.querySelector('.sell-matches button')`);
+      await saved(`!!document.querySelector('.checkin-result[class*="is-"]')`, "paper check-in");
+      await t.caption("গতকাল সন্ধ্যার চেক-ইন হিসেবে সেভ হলো", "পাস গতকালের তারিখ ধরে যাচাই হয়েছে; আজকের তালিকায় আসে না।", true); await t.pause(5000);
+      await t.ev(`document.querySelector('.paper-date input[type=checkbox]')?.click(), 1`);
+
+      await t.caption("কাগজে লেখা টাকাও পরে তোলা যায়", "Farhana গতকাল ৳200 দিয়েছিলেন।");
+      await t.menu("Payments", "/payments"); await t.waitFor(`!!document.querySelector('.payments-day')`);
+      // The due list loads after the page; wait for Farhana's "Take payment" button.
+      if (!(await t.waitFor(`!!${t.byText("button", "Take payment")}`, 90000))) throw new Error("the due list did not load");
+      await t.sleep(800);
+      await t.press(t.byText("button", "Take payment")); await t.waitFor(`!!document.querySelector('[role=dialog], .modal')`); await t.redraw();
+      await t.type(`${t.field("Paid now (৳)")}.querySelector('input')`, "200");
+      const promised = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+      await t.ev(`(() => { const el = document.querySelector('.modal input[type=date], [role=dialog] input[type=date]'); if (!el) return 0; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(promised)}); el.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+      await setPaper("document.querySelector('.modal, [role=dialog]')");
+      await t.press(t.byText(".modal button, [role=dialog] button", "Check and save")); await t.waitFor(`!!document.querySelector('.sell-confirm')`); await t.redraw();
+      await t.glow(`document.querySelector('.sell-confirm .paper-note')`); await t.pause(4000);
+      await t.press(t.byText(".sell-confirm button", "Yes, save"));
+      await saved(`document.body.innerText.includes('Receipt R-')`, "paper payment");
+      await t.press(t.byText(".modal button, [role=dialog] button", "Close")); await t.sleep(800);
+      await t.ev(`(() => { const el = document.querySelector('.payments-day-bar input[type=date]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(yDay)}); el.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+      await t.sleep(1200); await t.redraw();
+      await t.glow(t.byText(".payments-day .pill", "Entered later"));
+      await t.caption("গতকালের তালিকায়, \"পরে তোলা\" চিহ্নসহ", "কখন আসলে তোলা হলো, সেটাও লেখা থাকে; কাজের খাতাতেও দুটো সময়ই থাকে।", true); await t.pause(6000);
+
+      await t.menu("Cash", "/cash"); await t.waitFor(`!!document.querySelector('.cash-close')`); await t.sleep(1500); await t.redraw();
+      await t.glow(`document.querySelector('.cash-close .paper-note')`);
+      await t.caption("ক্যাশ জমায় আলাদা লাইনে দেখায়", "\"এর মধ্যে ৳200 কাগজ থেকে পরে তোলা\", যাতে গোনার সময় বোঝা যায়।", true); await t.pause(6000);
+    }
+  },
+  {
     name: "activity",
     title: "কাজের খাতা: কে কখন কী করলেন",
     async run(t) {

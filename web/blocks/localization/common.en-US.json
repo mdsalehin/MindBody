@@ -807,5 +807,17 @@
   "shortcuts.payments": "Open Payments (take a payment)",
   "shortcuts.newMember": "Add a new member",
   "shortcuts.help": "Show this list",
-  "shortcuts.note": "Shortcuts don't work while you are typing in a box. Every action still has its button. At Check-in: type, press Enter for the first match, then Enter again for the next member."
+  "shortcuts.note": "Shortcuts don't work while you are typing in a box. Every action still has its button. At Check-in: type, press Enter for the first match, then Enter again for the next member.",
+  "paper.tick": "Written on paper earlier (entering it later)",
+  "paper.when": "When it really happened (up to {days} days back)",
+  "paper.confirm": "Entered later for {when}; it will be marked \"Entered later\".",
+  "paper.checkinMode": "Paper mode: check-ins are saved for {when}. Untick when done.",
+  "paper.pill": "Entered later",
+  "paper.enteredAt": "Entered at {when}",
+  "paper.cashLine": "Includes {amount} added later from paper.",
+  "paper.error.future": "That time is in the future.",
+  "paper.error.ownerOnly": "Only the owner can enter records older than 3 days.",
+  "paper.error.tooOld": "Records older than 60 days can't be entered.",
+  "paper.error.bad": "Choose a date and time.",
+  "activity.payment.takenLate": "Took {amount} cash, receipt {receipt}, written on paper for {date} and entered later."
 }

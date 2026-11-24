@@ -92,6 +92,7 @@ export function CashPage() {
           <h3>{t("cash.mine")}</h3>
           <p className="cash-expected">{t("cash.expected")} <b className="tabular">{taka(open.expected)}</b></p>
           <p className="muted-text">{open.count ? t("cash.openCount", { count: open.count }) : t("cash.openNone")}</p>
+          {open.addedLater ? <p className="paper-note">{t("paper.cashLine", { amount: taka(open.addedLater) })}</p> : null}
           <div className="form-grid">
             <FormField label={t("cash.counted")} type="number" min={0} value={counted} onChange={(e) => { setCounted(e.target.value); setConfirming(false); }} />
             {counted !== "" && Number.isFinite(amount) ? (

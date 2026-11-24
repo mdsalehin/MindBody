@@ -167,15 +167,16 @@ const t = {
   pick: (label, value) => ev(`(() => { const el = ${t.field(label)}.querySelector('select'); const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set; set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`),
   async signIn(email) {
     // A second try covers the dev server reloading the page while it prepares files on a cold start.
-    for (let attempt = 1; attempt <= 2; attempt++) {
+    // Blocks sign-in can take 40 s or more when the platform is slow, so each try waits 75 s.
+    for (let attempt = 1; attempt <= 3; attempt++) {
       await t.go("/login", `!!document.querySelector("input[type=email]")`);
       await sleep(attempt === 1 ? 500 : 2500);
       await t.type(`document.querySelector('input[type=email]')`, email);
       await t.type(`document.querySelector('#login-password')`, env.DEMO_PASSWORD, true);
       await t.press(`document.querySelector('button[type=submit]')`);
-      if (await waitFor(`location.pathname !== "/login"`)) { await sleep(2500); await drawCaption(); return; }
+      if (await waitFor(`location.pathname !== "/login"`, 75000)) { await sleep(2500); await drawCaption(); return; }
       const message = await ev(`document.querySelector('.alert')?.innerText ?? ''`);
-      if (message || attempt === 2) throw new Error(`sign-in failed for ${email}${message ? `: ${message}` : ""}`);
+      if (message || attempt === 3) throw new Error(`sign-in failed for ${email}${message ? `: ${message}` : ""}`);
       console.log("    (sign-in got no answer, trying once more)");
     }
   },

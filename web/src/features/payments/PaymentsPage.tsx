@@ -22,6 +22,7 @@ import { maskPhone } from "../members/memberRules";
 import { toDateInput } from "../schedule/scheduling";
 import { taka } from "../sell/saleRules";
 import { daysOverdue, dueList, income } from "./dueRules";
+import { PaperDateField } from "../../shared/ui/PaperDateField";
 
 type PaymentRow = Payment & WithId;
 type PassRow = MemberPass & WithId;
@@ -34,6 +35,10 @@ const ERRORS: Record<string, TranslationKey> = {
   already_voided: "payments.error.alreadyVoided",
   day_closed: "payments.error.dayClosed",
   refund_no_void: "payments.error.refundNoVoid",
+  future_date: "paper.error.future",
+  backdate_owner_only: "paper.error.ownerOnly",
+  too_old: "paper.error.tooOld",
+  bad_date: "paper.error.bad",
   network: "staff.error.network",
   pending: "ui.error.pending"
 };
@@ -87,6 +92,7 @@ export function PaymentsPage() {
                 : p.kind === "freeze-fee" ? <span className="pill pill-info">{t("payments.freezeFee")}</span>
                 : p.kind === "upgrade" ? <span className="pill pill-good" title={p.note ?? ""}>{t("payments.upgrade")}</span>
                 : <span className="pill pill-good">{t("payments.paid")}</span> },
+              { key: "late", header: "", render: (p) => p.backdated ? <span className="pill pill-warn" title={p.enteredAt ? t("paper.enteredAt", { when: date(p.enteredAt) + " " + time(p.enteredAt) }) : ""}>{t("paper.pill")}</span> : null },
               ...(isOwner ? [{ key: "void", header: "", render: (p: PaymentRow) => p.status === "voided" || p.kind === "refund" ? null : p.cashDayId ? (
                 <span className="muted-text" title={t("payments.lockedHint")}><Lock size={14} aria-hidden="true" /> {t("payments.locked")}</span>
               ) : (
@@ -172,6 +178,8 @@ function CollectDialog({ pass, memberName, phone, onClose }: { pass: PassRow; me
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const [receipt, setReceipt] = useState<string | undefined>();
+  const [paperAt, setPaperAt] = useState<string | undefined>();
+  const { roles } = useAppRoles();
   const left = pass.due - amount;
 
   function review(event: FormEvent) {
@@ -186,7 +194,7 @@ function CollectDialog({ pass, memberName, phone, onClose }: { pass: PassRow; me
     setBusy(true);
     try {
       const result = await callFunction<{ receiptNo: string }>(COUNTER_FUNCTION_ID, "pay", {
-        memberPassId: pass.itemId, amount, promisedDate: left > 0 ? new Date(`${promisedDate}T12:00:00`).toISOString() : undefined
+        memberPassId: pass.itemId, amount, promisedDate: left > 0 ? new Date(`${promisedDate}T12:00:00`).toISOString() : undefined, at: paperAt
       });
       await queryClient.invalidateQueries({ queryKey: ["records", studioId] });
       setReceipt(result.receiptNo);
@@ -210,10 +218,12 @@ function CollectDialog({ pass, memberName, phone, onClose }: { pass: PassRow; me
           <p className="full">{t("payments.owes", { due: taka(pass.due) })}</p>
           <FormField label={t("sell.paidNow")} type="number" value={amount} onChange={(e) => setAmount(e.target.value === "" ? 0 : Number(e.target.value))} />
           {left > 0 ? <FormField label={t("sell.promisedDate", { due: taka(left) })} type="date" required min={toDateInput(new Date())} value={promisedDate} onChange={(e) => setPromisedDate(e.target.value)} /> : null}
+          <PaperDateField isOwner={hasAnyRole(roles, ["owner"])} onChange={(at) => { setPaperAt(at); setConfirming(false); }} />
           {error ? <Alert tone="error">{error}</Alert> : null}
           {confirming ? (
             <div className="sell-confirm full" role="alertdialog" aria-label={t("sell.confirmTitle")}>
               <p>{t("payments.confirm", { amount: taka(amount), name: memberName, phone: maskPhone(phone) })}</p>
+              {paperAt ? <p className="paper-note">{t("paper.confirm", { when: new Date(paperAt).toLocaleString() })}</p> : null}
               <div className="form-actions">
                 <button type="button" className="icon-button" disabled={busy} onClick={() => setConfirming(false)}>{t("sell.edit")}</button>
                 <button type="button" className="primary-button" disabled={busy} onClick={() => void save()}>{busy ? t("sell.saving") : t("sell.yes")}</button>

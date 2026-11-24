@@ -1,5 +1,24 @@
 # Mindbody — history (newest first)
 
+## 2026-11-24 — Milestone 1: back-dated paper entries (FR-PAY-08)
+- **Schema** (pushed with `data sync`): Payment and CheckIn gain `backdated` (Boolean) and `enteredAt` (DateTime).
+- **counter:**
+  - `sell`, `pay` and `checkin` take an optional `at`. Pure `checkBackdate` (2 tests): up to 3 days back for anyone, up to 60 days for the owner only (`backdate_owner_only`, `too_old`), never in the future (`future_date`); within a minute of now counts as "now".
+  - A back-dated payment keeps the stated time in `receivedAt`, sets `backdated` and records the real time in `enteredAt`. The log's `payment.taken` row carries `statedAt` alongside its own real time.
+  - A back-dated check-in is judged as of the stated time (pass validity, holiday, already-came-that-day) and stored the same way.
+- **App:**
+  - New `PaperDateField` ("Written on paper earlier" plus a date and time) on Sell, on taking an instalment, and on Check-in. On Check-in it's a "paper mode" that stays on for a batch until unticked.
+  - The confirm line says "entered later for …".
+  - Payments shows a "Entered later" pill with the real entry time on hover; the today list on Check-in tags them too.
+  - Cash shows "Includes ৳X added later from paper", from `openCash().addedLater`, with a test. This is the PRD's "separate added-later line": a paper payment entered after a close is open money and goes into the next close.
+  - Activity: "…written on paper for {date} and entered later". CSV payments gets an "Entered later at" column.
+- 12 keys added (821 in all), pushed. 124 tests pass.
+- **Demo:**
+  - Chapter `paper`: a paper check-in for yesterday 18:30, a paper ৳200 instalment from Farhana, yesterday's list with the pill, and the cash line.
+  - Fixes on the way: the runner's sign-in now waits 75 s, 3 tries (Blocks sign-in took 40 s+ today); the chapter waits for the due list's "Take payment" button.
+  - Played clean in a visible window. Blocks has R-000026 (stated 23 Nov 12:30Z, entered 24 Nov), the check-in stated 23 Nov, and the log has both times.
+- **The user asked whether an app was being built.** Answer: no; FR-OFF-02 only adds a manifest and icon, so the same website can be put on a phone's home screen. Offered to remove it if they don't want it.
+
 ## 2026-11-24 — Milestone 1: WhatsApp help, installable app, keyboard shortcuts
 - **Help on WhatsApp (FR-EASY-06):**
   - A top-bar "Help" button opens a small panel: today's support hours (09:00–21:00 Dhaka) and, outside them, when we'll reply.

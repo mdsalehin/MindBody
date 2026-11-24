@@ -26,7 +26,9 @@ export function describe(row: LogRow): Sentence {
   if (!KNOWN.has(row.action)) return { key: "activity.other", vars: { action: row.action } };
   switch (row.action) {
     case "pass.sold": return { key: "activity.pass.sold", vars: { member: str(after.member), pass: str(after.pass), total: num(after.total), paid: num(after.paid), due: num(after.due) } };
-    case "payment.taken": return { key: "activity.payment.taken", vars: { amount: num(after.amount), receipt: str(after.receiptNo) } };
+    case "payment.taken": return after.statedAt
+      ? { key: "activity.payment.takenLate", vars: { amount: num(after.amount), receipt: str(after.receiptNo), date: str(after.statedAt).slice(0, 16).replace("T", " ") } }
+      : { key: "activity.payment.taken", vars: { amount: num(after.amount), receipt: str(after.receiptNo) } };
     case "payment.voided": return { key: "activity.payment.voided", vars: { amount: num(before.amount), receipt: str(before.receiptNo), reason: str(after.reason) } };
     case "due.changed": return { key: "activity.due.changed", vars: { from: num(before.due), to: num(after.due) } };
     case "fee.waived": return { key: "activity.fee.waived", vars: { fee: num(after.fee), reason: str(after.reason) } };
