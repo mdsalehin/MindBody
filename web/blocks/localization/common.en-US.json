@@ -794,5 +794,18 @@
   "upgrade.error.amount": "Enter whole taka, up to {max}.",
   "payments.upgrade": "Upgrade",
   "activity.pass.upgraded": "Upgraded {from} to {to} for {days} days (difference {charge}).",
-  "ui.error.pending": "The server is busy and hasn't answered yet, but it may still save this. Wait a minute and check (for example on Payments) before trying again, so nothing is saved twice."
+  "ui.error.pending": "The server is busy and hasn't answered yet, but it may still save this. Wait a minute and check (for example on Payments) before trying again, so nothing is saved twice.",
+  "support.button": "Help",
+  "support.title": "Ask us on WhatsApp",
+  "support.text": "WhatsApp opens with your studio and this screen ({screen}) already written. Just add your question.",
+  "support.open": "We are answering now, until {closes}.",
+  "support.closed": "We answer from {opens} to {closes} (Dhaka). Send your message now and we will reply after {opens}.",
+  "support.go": "Open WhatsApp",
+  "shortcuts.title": "Keyboard shortcuts",
+  "shortcuts.search": "Jump to the search box",
+  "shortcuts.checkin": "Open Check-in",
+  "shortcuts.payments": "Open Payments (take a payment)",
+  "shortcuts.newMember": "Add a new member",
+  "shortcuts.help": "Show this list",
+  "shortcuts.note": "Shortcuts don't work while you are typing in a box. Every action still has its button. At Check-in: type, press Enter for the first match, then Enter again for the next member."
 }

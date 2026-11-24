@@ -33,7 +33,8 @@ export function MembersPage() {
   const members = useRecords("member");
   const branches = byId(useRecords("location").data);
   const [query, setQuery] = useState("");
-  const [editing, setEditing] = useState<Row | "new" | null>(null);
+  // "N" (FR-PRO-01) arrives as /members?new=1 and opens the add form.
+  const [editing, setEditing] = useState<Row | "new" | null>(() => (new URLSearchParams(window.location.search).get("new") === "1" ? "new" : null));
   const [importing, setImporting] = useState(false);
   const [passesOf, setPassesOf] = useState<Row | null>(null);
   const all = members.data ?? [];

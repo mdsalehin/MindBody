@@ -803,5 +803,18 @@ export const bnDictionary: Record<TranslationKey, string> = {
   "upgrade.error.amount": "পূর্ণ টাকায় লিখুন, সর্বোচ্চ {max}।",
   "payments.upgrade": "Upgrade",
   "activity.pass.upgraded": "{from} থেকে {to}-এ upgrade, {days} দিনের জন্য (পার্থক্য {charge})।",
-  "ui.error.pending": "Server এখন ব্যস্ত, উত্তর আসেনি, কিন্তু কাজটা পরে হয়ে যেতে পারে। আবার চেষ্টার আগে এক মিনিট অপেক্ষা করে দেখে নিন (যেমন Payments পাতায়), যাতে দুইবার না হয়।"
+  "ui.error.pending": "Server এখন ব্যস্ত, উত্তর আসেনি, কিন্তু কাজটা পরে হয়ে যেতে পারে। আবার চেষ্টার আগে এক মিনিট অপেক্ষা করে দেখে নিন (যেমন Payments পাতায়), যাতে দুইবার না হয়।",
+  "support.button": "সাহায্য",
+  "support.title": "WhatsApp-এ জিজ্ঞেস করুন",
+  "support.text": "WhatsApp খুললে আপনার স্টুডিও আর এই পাতার নাম ({screen}) লেখা থাকবে। শুধু প্রশ্নটা লিখুন।",
+  "support.open": "আমরা এখন উত্তর দিচ্ছি, {closes} পর্যন্ত।",
+  "support.closed": "আমরা {opens} থেকে {closes} পর্যন্ত উত্তর দিই (ঢাকার সময়)। এখনই লিখে রাখুন, {opens}-এর পর উত্তর দেব।",
+  "support.go": "WhatsApp খুলুন",
+  "shortcuts.title": "Keyboard shortcut",
+  "shortcuts.search": "খোঁজার ঘরে যান",
+  "shortcuts.checkin": "Check-in খুলুন",
+  "shortcuts.payments": "Payments খুলুন (টাকা নেওয়া)",
+  "shortcuts.newMember": "নতুন মেম্বার যোগ",
+  "shortcuts.help": "এই তালিকা দেখুন",
+  "shortcuts.note": "কোনো ঘরে লেখার সময় shortcut কাজ করে না। প্রতিটা কাজের বোতাম আগের মতোই আছে। Check-in-এ: লিখুন, Enter চাপলে প্রথম জন, আবার Enter চাপলে পরের মেম্বার।"
 };

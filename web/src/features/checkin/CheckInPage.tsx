@@ -87,7 +87,8 @@ export function CheckInPage() {
         <div className="panel checkin-find">
           <label className="search-box checkin-search">
             <Search size={20} aria-hidden="true" />
-            <input ref={searchRef} type="search" autoFocus value={query} placeholder={t("checkin.searchPlaceholder")} aria-label={t("members.search")} onChange={(e) => setQuery(e.target.value)} />
+            <input ref={searchRef} type="search" autoFocus value={query} placeholder={t("checkin.searchPlaceholder")} aria-label={t("members.search")} onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && matches[0]) { e.preventDefault(); void checkIn(matches[0]); } }} />
           </label>
           {matches.length ? (
             <ul className="sell-matches">
@@ -122,7 +123,7 @@ export function CheckInPage() {
                 {outcome.reason === "no_pass" ? t("checkin.sell") : t("checkin.renew")}
               </button>
             ) : null}
-            <button className={outcome?.result === "blocked" ? "icon-button" : "primary-button"} disabled={busy} onClick={nextMember}>{t("checkin.next")}</button>
+            <button className={outcome?.result === "blocked" ? "icon-button" : "primary-button"} disabled={busy} onClick={nextMember} autoFocus>{t("checkin.next")}</button>
           </div>
         </div>
       )}

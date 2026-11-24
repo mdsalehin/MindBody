@@ -149,6 +149,15 @@ const t = {
     for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x: p.x, y: p.y, button: "left", clickCount: 1 });
     return true;
   },
+  /** Presses one key on the keyboard ("?", "/", "c", "Enter", "Escape"), like a person. */
+  async key(name) {
+    const special = { Enter: { code: "Enter", windowsVirtualKeyCode: 13, text: "\r" }, Escape: { code: "Escape", windowsVirtualKeyCode: 27 } }[name];
+    const down = special ? { key: name, ...special } : { key: name, text: name };
+    await send("Input.dispatchKeyEvent", { type: special ? "rawKeyDown" : "keyDown", ...down });
+    if (special?.text) await send("Input.dispatchKeyEvent", { type: "char", key: name, text: special.text });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: name, ...(special ?? {}) });
+    await pause(700);
+  },
   /** Types like a person, one letter at a time. */
   async type(expr, text, secret = false) {
     await t.glow(expr); await ev(`(() => { const el = ${expr}; el.focus(); el.select?.(); return 1; })()`); await pause(350);

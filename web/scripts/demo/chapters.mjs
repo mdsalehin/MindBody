@@ -542,6 +542,42 @@ export const chapters = [
     }
   },
   {
+    name: "extras",
+    title: "WhatsApp-এ সাহায্য, ফোনে app, keyboard shortcut",
+    async run(t) {
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      await t.go("/payments", `!!document.querySelector('.payments-day')`);
+      await t.caption("ওপরে \"Help\": WhatsApp-এ আমাদের জিজ্ঞেস করুন", "স্টুডিও আর কোন পাতায় আছেন, সেটা আগে থেকেই লেখা থাকে। সাহায্যের সময়ও দেখায়।");
+      await t.press(`document.querySelector('.wa-help-button')`); await t.waitFor(`!!document.querySelector('.wa-help-panel')`); await t.redraw();
+      const link = await t.ev(`decodeURIComponent(document.querySelector('.wa-help-go')?.href ?? "")`);
+      console.log(`    WhatsApp link: ${String(link).replace(/\n/g, " | ")}`);
+      if (!String(link).includes("Screen: Payments")) throw new Error("the WhatsApp message doesn't name the screen");
+      await t.glow(`document.querySelector('.wa-help-panel')`); await t.pause(6000);
+      await t.key("Escape"); await t.sleep(600);
+
+      await t.caption("ফোনের হোম স্ক্রিনে app বসানো যায়", "Android Chrome-এ \"Add to home screen\" চাপলে আইকন বসে, খুললে পুরো পর্দায় খোলে।");
+      const manifest = await t.ev(`fetch("/manifest.webmanifest").then(r => r.json()).then(m => m.name + " · " + m.display + " · " + m.icons.length + " icons").catch(e => "missing: " + e)`);
+      console.log(`    manifest: ${manifest}`);
+      if (!String(manifest).includes("standalone")) throw new Error("the app manifest is missing");
+      await t.pause(4500);
+
+      await t.caption("অভিজ্ঞদের জন্য keyboard shortcut", "\"?\" চাপলে তালিকা: / খোঁজা, C চেক-ইন, P টাকা, N নতুন মেম্বার।");
+      await t.ev(`document.activeElement?.blur?.(), 1`);
+      await t.key("?"); await t.waitFor(`!!document.querySelector('.shortcut-list')`); await t.redraw();
+      await t.glow(`document.querySelector('.shortcut-list')`); await t.pause(6000);
+      await t.key("Escape"); await t.sleep(600);
+      await t.caption("C চাপলাম: সোজা Check-in", "মাউস ছাড়াই: নাম লিখে Enter, তারপর Enter চাপলে পরের মেম্বার।", true);
+      await t.ev(`document.activeElement?.blur?.(), 1`);
+      await t.key("c"); await t.waitFor(`location.pathname === "/check-in"`); await t.sleep(1200); await t.redraw();
+      await t.type(`document.querySelector('.checkin-search input')`, "Karim"); await t.sleep(900);
+      await t.key("Enter");
+      if (!(await t.waitFor(`!!document.querySelector('.checkin-result[class*="is-"]') || !!document.querySelector('.alert-error')`, 150000))) throw new Error("no answer from the server (check-in)");
+      await t.redraw(); await t.pause(4000);
+      await t.key("Enter"); await t.waitFor(`!!document.querySelector('.checkin-search input')`); await t.redraw();
+      await t.caption("আবার খোঁজার ঘরে, পরের মেম্বারের জন্য তৈরি", "", true); await t.pause(4000);
+    }
+  },
+  {
     name: "help",
     title: "প্রতিটা পাতায় \"?\" সাহায্য",
     async run(t) {

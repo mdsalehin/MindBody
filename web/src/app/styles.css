@@ -607,3 +607,19 @@ section.start { max-width: 980px; }
 .refund-amount { color: hsl(var(--danger-fg)); }
 @media (prefers-color-scheme: dark) { .pill-info { background: hsl(205 50% 20%); color: hsl(205 85% 78%); } }
 .upgrade-price { font-weight: 700; margin: 0; }
+
+/* Help on WhatsApp (FR-EASY-06). */
+.wa-help { position: relative; }
+.wa-help-button { gap: 6px; }
+.wa-help-panel { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; box-shadow: 0 12px 32px hsl(0 0% 0% / 0.15); display: grid; gap: 8px; padding: 14px; position: absolute; right: 0; top: calc(100% + 8px); width: min(300px, calc(100vw - 32px)); z-index: 40; }
+.wa-help-panel p { margin: 0; }
+.wa-open { color: hsl(var(--success-fg)); font-weight: 600; }
+.wa-closed { color: hsl(var(--warning-fg)); font-weight: 600; }
+.wa-help-go { justify-content: center; text-decoration: none; }
+@media (max-width: 640px) { .wa-help-button span { display: none; } }
+
+/* Keyboard shortcuts (FR-PRO-01). */
+.shortcut-list { display: grid; gap: 8px; list-style: none; margin: 0 0 10px; padding: 0; }
+.shortcut-list li { align-items: center; display: flex; gap: 12px; }
+kbd { background: hsl(var(--secondary)); border: 1px solid hsl(var(--border)); border-bottom-width: 2px; border-radius: 6px; font: 600 13px/1 ui-monospace, monospace; min-width: 28px; padding: 5px 8px; text-align: center; }
+.page-loading { padding: 24px; }

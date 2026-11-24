@@ -1,5 +1,26 @@
 # Mindbody — history (newest first)
 
+## 2026-11-24 — Milestone 1: WhatsApp help, installable app, keyboard shortcuts
+- **Help on WhatsApp (FR-EASY-06):**
+  - A top-bar "Help" button opens a small panel: today's support hours (09:00–21:00 Dhaka) and, outside them, when we'll reply.
+  - "Open WhatsApp" goes to `wa.me/<number>` with "Studio: … / Screen: … / My question:" filled in.
+  - The number comes from `VITE_SUPPORT_WHATSAPP`, with a sample `+8801700000000` until the user gives the real one.
+  - `supportRules.ts` has 2 tests.
+- **Installable app (FR-OFF-02):**
+  - `public/manifest.webmanifest`: standalone, theme `#0d785f`, icons 192/512 PNG plus SVG. The heartbeat-line icon was drawn as SVG and rendered with headless Chrome, since there's no PIL.
+  - `index.html` has the manifest, theme-color, icon and apple-touch-icon tags. No service worker (not needed to install; offline is M3).
+  - **Load size:** the non-counter pages (profile, schedule, start, studio setup, staff, class types, admin, setup wizard, passes, cash, activity, reports) now load on demand (`React.lazy` + `Suspense`). The first JS file went from 628 KB to 358 KB (179 → 112 KB gzip), towards NFR-14 (≤5 s on 3G).
+- **Keyboard shortcuts (FR-PRO-01):**
+  - `/` search, `C` Check-in, `P` Payments, `N` new member (`/members?new=1` opens the add form), `?` lists them.
+  - Quiet while typing or with Ctrl/Cmd/Alt, and only goes to pages the role may open.
+  - Check-in without a mouse: Enter checks in the first match, and the "Next member" button takes focus, so Enter again starts over.
+  - `shortcuts.ts` has 2 tests. The component file is `ShortcutKeys.tsx`, because the Mac's case-insensitive disk clashed `Shortcuts.tsx` with `shortcuts.ts`.
+- 20 keys added (809 in all), pushed. 122 tests pass.
+- **Demo:**
+  - The runner got `t.key()` for real key presses.
+  - New chapter `extras`: Help panel (checks the link names the screen), the manifest (checks `standalone`), `?` list, `C`, then name + Enter for check-in and Enter for the next member.
+  - Played clean in a visible window.
+
 ## 2026-11-24 — Phase 5 closed: the front desk can do the counter work
 - The user added `frontdesk` to the machine-key secret's access list (`blocks secrets access b86132fa… --roles owner,platform-admin,frontdesk`). It was owner and platform-admin only until now, so every front-desk money action failed (SecretUnresolved) and phase 5 was tested as the owner only.
   - Why the user had to run it: the session's safety check blocks me from changing secret or role access, even with the user's blanket OK.

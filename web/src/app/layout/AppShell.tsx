@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { visibleNav } from "./navItems";
+import { WhatsAppHelp } from "./WhatsAppHelp";
+import { Shortcuts } from "./ShortcutKeys";
 import { NotificationsMenu } from "./NotificationsMenu";
 import { UserMenu } from "./UserMenu";
 import { useT } from "../../lib/i18n/LocalizationProvider";
@@ -99,11 +101,13 @@ export function AppShell({ activePath, children, onNavigate }: { activePath: str
             </div>
           ) : null}
           <div className="topbar-spacer" />
+          <WhatsAppHelp studio={studioName ?? ""} screen={activeItem ? t(activeItem.labelKey) : activePath} />
           <LanguageSwitcher />
           <NotificationsMenu />
           <UserMenu onNavigate={onNavigate} />
         </header>
         <main>{children}</main>
+        <Shortcuts allowed={items.map((item) => item.href)} onNavigate={onNavigate} />
       </div>
     </div>
   );
