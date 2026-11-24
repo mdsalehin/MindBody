@@ -21,7 +21,8 @@ const ERRORS: Record<string, TranslationKey> = {
   reason_needed: "cash.error.reason",
   bad_amount: "cash.error.amount",
   nothing_to_close: "cash.error.nothing",
-  network: "staff.error.network"
+  network: "staff.error.network",
+  pending: "ui.error.pending"
 };
 
 type Closed = { expected: number; counted: number; difference: number; payments: number };

@@ -67,7 +67,7 @@ export function CheckInPage() {
       await queryClient.invalidateQueries({ queryKey: ["records", studioId] });
     } catch (caught) {
       const code = caught instanceof FunctionError ? caught.code : "";
-      setError(code === "holiday" ? t("checkin.error.holiday") : code === "network" ? t("staff.error.network") : t("staff.error.unknown"));
+      setError(code === "holiday" ? t("checkin.error.holiday") : code === "network" ? t("staff.error.network") : code === "pending" ? t("ui.error.pending") : t("staff.error.unknown"));
     } finally {
       setBusy(false);
     }

@@ -606,3 +606,4 @@ section.start { max-width: 980px; }
 .member-pass-actions { justify-content: flex-start; }
 .refund-amount { color: hsl(var(--danger-fg)); }
 @media (prefers-color-scheme: dark) { .pill-info { background: hsl(205 50% 20%); color: hsl(205 85% 78%); } }
+.upgrade-price { font-weight: 700; margin: 0; }

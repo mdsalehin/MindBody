@@ -8,6 +8,7 @@
 //        -> { paymentId, status: "voided" }
 // POST closeday { counted, note? }                   hand over the cash taken since the last close (FR-PAY-04, BR-13)
 //        -> { cashDayId, expected, counted, difference, payments }   a difference needs a note; closed payments can't be voided
+// POST upgrade { memberPassId, newPassTypeId, amount?, promisedDate? }   to a dearer time pass; only the difference for the days left (FR-PAS-04)
 // POST freeze { memberPassId, days }                 freeze a running pass; end date moves; fee charged (FR-PAS-04)
 // POST refund { memberPassId, amount, reason, endPass? }   owner only: money back, optionally ends the pass (FR-PAY-05)
 // POST exported { what: ["members"|"passes"|"payments"|"visits"], rows }   owner only: logs an export (FR-REP-02)
@@ -121,6 +122,23 @@ export function planRefund({ pass, amount, reason, endPass, now }) {
   const after = { paid: pass.paid - amount };
   if (endPass) Object.assign(after, { status: "cancelled", endDate: new Date(now).toISOString(), due: 0, promisedDate: null });
   return { ok: true, after };
+}
+
+/**
+ * An upgrade (FR-PAS-04): a running time pass moves to a dearer time pass type for the days it
+ * has left, keeping its end date. Only the difference for those days is charged:
+ * (new price per day − old price per day) × days left, rounded to whole taka.
+ */
+export function priceUpgrade({ pass, oldType, newType, now }) {
+  if (!newType || newType.isActive === false || newType.isIntroOffer) return { ok: false, error: "no_pass" };
+  if (oldType?.kind !== "time" || newType.kind !== "time") return { ok: false, error: "time_only" };
+  if (newType.itemId === pass.passTypeId) return { ok: false, error: "same_pass" };
+  if (pass.status === "cancelled" || (pass.frozenUntil && Date.parse(pass.frozenUntil) > now)) return { ok: false, error: "not_running" };
+  if (!(Date.parse(pass.startDate) <= now && Date.parse(pass.endDate) > now)) return { ok: false, error: "not_running" };
+  const perDay = (t) => t.price / t.durationDays;
+  if (perDay(newType) <= perDay(oldType)) return { ok: false, error: "not_upgrade" };
+  const daysLeft = Math.ceil((Date.parse(pass.endDate) - now) / DAY);
+  return { ok: true, daysLeft, charge: Math.round((perDay(newType) - perDay(oldType)) * daysLeft) };
 }
 
 /** The local day "yyyy-mm-dd" and time "HH:MM" of an instant in the studio's time zone. */
@@ -358,7 +376,7 @@ export default async function handler(input, ctx) {
 
     const reason = String(body.reason).trim();
     await payments.update(payment.itemId, { status: "voided", voidReason: reason, voidedByStaffId: me.itemId, voidedAt: new Date().toISOString() });
-    const pass = payment.memberPassId && (payment.kind ?? "payment") === "payment" ? items(await read("MemberPass", passFields).list({ pageNo: 1, pageSize: 1, filter: { ItemId: payment.memberPassId } }), "MemberPasss")[0] : undefined;
+    const pass = payment.memberPassId && ["payment", "upgrade"].includes(payment.kind || "payment") ? items(await read("MemberPass", passFields).list({ pageNo: 1, pageSize: 1, filter: { ItemId: payment.memberPassId } }), "MemberPasss")[0] : undefined;
     if (pass) {
       const after = passAfterVoid(pass, payment.amount);
       await write("MemberPass").update(pass.itemId, after);
@@ -369,6 +387,41 @@ export default async function handler(input, ctx) {
     await notify({ to: await ownerEmails(), kind: "void-alert", memberId: payment.memberId, refId: payment.itemId,
       text: counterText("void-alert", { studio: (await studioRow()).name ?? "", staff: me.fullName ?? "Staff", receiptNo: payment.receiptNo, amount: payment.amount, member: voidedFor?.fullName ?? "", reason }) });
     return { paymentId: payment.itemId, status: "voided" };
+  }
+
+  if (input.path === "upgrade") {
+    const body = input.body ?? {};
+    const now = Date.now();
+    const pass = items(await read("MemberPass", passFields).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(body.memberPassId ?? "") } }), "MemberPasss")[0];
+    if (!pass || pass.studioId !== studioId || pass.status === "archived" || pass.status === "voided") return answer(404, { error: "no_pass" });
+    const typeFields = ["name", "kind", "price", "durationDays", "isActive", "isIntroOffer"];
+    const getType = async (id) => items(await read("PassType", typeFields).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(id ?? "") } }), "PassTypes")[0];
+    const oldType = await getType(pass.passTypeId);
+    const newType = await getType(body.newPassTypeId);
+    if (newType && newType.studioId !== studioId) return answer(404, { error: "no_pass" });
+    const price = priceUpgrade({ pass, oldType, newType, now });
+    if (!price.ok) return answer(400, { error: price.error });
+    // Paid now: 0 .. the difference; anything left needs a promised date (FR-GROW-01).
+    const amount = Number(body.amount ?? price.charge);
+    if (!Number.isInteger(amount) || amount < 0 || amount > price.charge) return answer(400, { error: "bad_amount", charge: price.charge });
+    const left = price.charge - amount;
+    if (left > 0) {
+      const promised = Date.parse(body.promisedDate ?? "");
+      if (!Number.isFinite(promised) || promised < now - DAY) return answer(400, { error: "promise_needed", charge: price.charge });
+    }
+    let receipt = {};
+    if (amount > 0) {
+      receipt = await takePayment({ memberId: pass.memberId, memberPassId: pass.itemId, amount, kind: "upgrade", note: `Upgrade to ${newType.name}` });
+      if (!receipt.paymentId) return answer(500, { error: "payment_not_saved" });
+      await log("payment.taken", "Payment", receipt.paymentId, null, { receiptNo: receipt.receiptNo, amount, method: "cash", kind: "upgrade" });
+    }
+    const after = {
+      passTypeId: newType.itemId, price: pass.price + price.charge, paid: pass.paid + amount, due: pass.due + left,
+      promisedDate: left > 0 ? new Date(body.promisedDate).toISOString() : (pass.due > 0 ? pass.promisedDate ?? null : null)
+    };
+    await write("MemberPass").update(pass.itemId, after);
+    await log("pass.upgraded", "MemberPass", pass.itemId, { pass: oldType?.name ?? "", price: pass.price }, { pass: newType.name, daysLeft: price.daysLeft, charge: price.charge, paid: amount, due: left });
+    return { ...after, charge: price.charge, daysLeft: price.daysLeft, receiptNo: receipt.receiptNo ?? "", passName: newType.name };
   }
 
   if (input.path === "freeze") {

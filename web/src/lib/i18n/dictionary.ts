@@ -788,7 +788,20 @@ export const defaultDictionary = {
   "reports.tile.refunds": "after {count} refunds ({amount})",
   "activity.pass.frozen": "Froze {pass} for {days} days (fee {fee}).",
   "activity.payment.refunded": "Refunded {amount}, slip {receipt}. Reason: {reason}",
-  "activity.pass.cancelled": "Cancelled a pass. Reason: {reason}"
+  "activity.pass.cancelled": "Cancelled a pass. Reason: {reason}",
+  "upgrade.button": "Upgrade",
+  "upgrade.to": "Upgrade to",
+  "upgrade.price": "{days} days left: pay only the difference, {charge}.",
+  "upgrade.confirm": "Move {name} from {from} to {to} until {date}. {amount} cash now.",
+  "upgrade.yes": "Yes, upgrade",
+  "upgrade.done": "{name} is on {pass} now, until {date}.",
+  "upgrade.doneReceipt": "{amount}, receipt {receipt}.",
+  "upgrade.error.notUpgrade": "Pick a dearer pass: only upgrades are allowed.",
+  "upgrade.error.timeOnly": "Only a time pass can be upgraded to another time pass.",
+  "upgrade.error.amount": "Enter whole taka, up to {max}.",
+  "payments.upgrade": "Upgrade",
+  "activity.pass.upgraded": "Upgraded {from} to {to} for {days} days (difference {charge}).",
+  "ui.error.pending": "The server is busy and hasn't answered yet, but it may still save this. Wait a minute and check (for example on Payments) before trying again, so nothing is saved twice."
 } as const;
 
 export type TranslationKey = keyof typeof defaultDictionary;

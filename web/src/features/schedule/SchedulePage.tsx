@@ -45,7 +45,8 @@ const SCHEDULE_ERRORS: Record<string, TranslationKey> = {
   over_capacity: "schedule.error.serverCapacity",
   holiday: "schedule.error.holiday",
   already_started: "schedule.cannotRestoreStarted",
-  network: "staff.error.network"
+  network: "staff.error.network",
+  pending: "ui.error.pending"
 };
 
 function scheduleErrorText(t: (key: TranslationKey) => string, error: unknown): string {

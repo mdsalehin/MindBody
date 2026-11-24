@@ -27,7 +27,8 @@ const ERRORS: Record<string, TranslationKey> = {
   intro_not_allowed: "sell.error.intro",
   no_member: "sell.error.member",
   no_pass: "sell.error.pass",
-  network: "staff.error.network"
+  network: "staff.error.network",
+  pending: "ui.error.pending"
 };
 
 // Sell a pass for cash (FR-PAY-01, FR-GROW-01, FR-EASY-08). Find the member, pick a pass,

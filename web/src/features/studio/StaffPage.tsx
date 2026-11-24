@@ -27,7 +27,8 @@ const ERROR_TEXT: Record<string, TranslationKey> = {
   bad_email: "staff.error.badEmail",
   already_staff: "staff.error.alreadyStaff",
   email_taken: "staff.error.emailTaken",
-  network: "staff.error.network"
+  network: "staff.error.network",
+  pending: "ui.error.pending"
 };
 
 function errorText(t: (key: TranslationKey) => string, caught: unknown): string {

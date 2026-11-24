@@ -100,24 +100,29 @@ export async function prepareMessages() {
   return { nusrat: Boolean(nusrat), farhana: Boolean(owing) };
 }
 
-// The freeze and refund chapter: a fresh running monthly pass for Mehedi (to freeze) and for
-// Imran (to refund and cancel), so every run starts the same. Their earlier demo passes are
+// The freeze, upgrade and refund chapter: a fresh running monthly pass for Mehedi (to freeze),
+// Imran (to refund and cancel) and Sadia (to upgrade), so every run starts the same. Their earlier demo passes are
 // archived, and the monthly pass type is made freezable (up to 15 days, ৳200) if it isn't.
 export async function prepareFreezeRefund() {
   const blocks = await ownerClient();
   const col = (name, fields) => blocks.data.collection(name, { fields: ["studioId", ...fields] });
   const list = async (name, fields, plural) => (await col(name, fields).list({ pageNo: 1, pageSize: 200, filter: { studioId: STUDIO } })).data[`get${plural}`].items;
   const members = await list("Member", ["fullName", "status"], "Members");
-  const types = await list("PassType", ["kind", "price", "durationDays", "allowFreeze", "maxFreezeDays", "freezeFee", "isActive"], "PassTypes");
+  const types = await list("PassType", ["kind", "price", "durationDays", "allowFreeze", "maxFreezeDays", "freezeFee", "isActive", "isIntroOffer"], "PassTypes");
   const monthly = types.find((p) => p.kind === "time" && p.isActive !== false);
   if (!monthly) return [];
   if (!monthly.allowFreeze || (monthly.maxFreezeDays ?? 0) < 7) await col("PassType", []).update(monthly.ItemId, { allowFreeze: true, maxFreezeDays: 15, freezeFee: 200 });
+  // A dearer monthly pass to upgrade to (made once).
+  if (!types.some((p) => p.kind === "time" && p.isActive !== false && p.price / p.durationDays > monthly.price / monthly.durationDays && !p.isIntroOffer)) {
+    await col("PassType", []).create({ studioId: STUDIO, name: "Monthly Premium", kind: "time", durationDays: 30, visits: 0, price: 2400, admissionFee: 0,
+      isIntroOffer: false, coversClasses: false, allowFreeze: true, maxFreezeDays: 15, freezeFee: 200, isActive: true });
+  }
   const passes = col("MemberPass", []);
   for (const old of (await list("MemberPass", ["status", "soldByStaffId"], "MemberPasss")).filter((p) => p.soldByStaffId === "demo-freeze" && p.status !== "archived")) {
     await passes.update(old.ItemId, { status: "archived" });
   }
   const ready = [];
-  for (const first of ["Mehedi", "Imran"]) {
+  for (const first of ["Mehedi", "Imran", "Sadia"]) {
     const m = members.find((x) => x.fullName.startsWith(first) && x.status !== "archived");
     if (!m) continue;
     const start = Date.now() - 5 * DAY;

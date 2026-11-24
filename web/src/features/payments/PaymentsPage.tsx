@@ -34,7 +34,8 @@ const ERRORS: Record<string, TranslationKey> = {
   already_voided: "payments.error.alreadyVoided",
   day_closed: "payments.error.dayClosed",
   refund_no_void: "payments.error.refundNoVoid",
-  network: "staff.error.network"
+  network: "staff.error.network",
+  pending: "ui.error.pending"
 };
 const errorText = (t: (key: TranslationKey) => string, caught: unknown) => t(ERRORS[caught instanceof FunctionError ? caught.code : ""] ?? "staff.error.unknown");
 
@@ -84,6 +85,7 @@ export function PaymentsPage() {
                 ? <span className="pill pill-neutral" title={p.voidReason}>{t("payments.voided")}: {p.voidReason}</span>
                 : p.kind === "refund" ? <span className="pill pill-bad" title={p.note ?? ""}>{t("payments.refund")}: {p.note}</span>
                 : p.kind === "freeze-fee" ? <span className="pill pill-info">{t("payments.freezeFee")}</span>
+                : p.kind === "upgrade" ? <span className="pill pill-good" title={p.note ?? ""}>{t("payments.upgrade")}</span>
                 : <span className="pill pill-good">{t("payments.paid")}</span> },
               ...(isOwner ? [{ key: "void", header: "", render: (p: PaymentRow) => p.status === "voided" || p.kind === "refund" ? null : p.cashDayId ? (
                 <span className="muted-text" title={t("payments.lockedHint")}><Lock size={14} aria-hidden="true" /> {t("payments.locked")}</span>

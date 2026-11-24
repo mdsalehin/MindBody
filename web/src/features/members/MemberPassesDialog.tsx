@@ -1,4 +1,4 @@
-import { RotateCcw, Snowflake } from "lucide-react";
+import { ArrowUpCircle, RotateCcw, Snowflake } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -6,7 +6,7 @@ import { Modal } from "../../shared/ui/Modal";
 import { Alert } from "../../shared/ui/Alert";
 import { FormField } from "../../shared/ui/FormField";
 import { byId, useRecords, useStudioId } from "../studio/model";
-import type { Member, MemberPass } from "../studio/model";
+import type { Member, MemberPass, PassType } from "../studio/model";
 import type { WithId } from "../../lib/blocks/records";
 import { callFunction, COUNTER_FUNCTION_ID, FunctionError } from "../../lib/blocks/functions";
 import { hasAnyRole } from "../../lib/auth/roles";
@@ -15,9 +15,11 @@ import { useT } from "../../lib/i18n/LocalizationProvider";
 import { dateLocale } from "../../lib/i18n/format";
 import type { TranslationKey } from "../../lib/i18n/dictionary";
 import { taka } from "../sell/saleRules";
+import { toDateInput } from "../schedule/scheduling";
 
 type PassRow = MemberPass & WithId;
-type Action = { kind: "freeze" | "refund"; pass: PassRow };
+type Action = { kind: "freeze" | "refund" | "upgrade"; pass: PassRow };
+type TypeRow = PassType & WithId;
 
 const DAY = 86_400_000;
 const ERRORS: Record<string, TranslationKey> = {
@@ -28,8 +30,23 @@ const ERRORS: Record<string, TranslationKey> = {
   reason_needed: "refund.error.reason",
   bad_amount: "refund.error.amount",
   owner_only: "refund.error.ownerOnly",
-  network: "staff.error.network"
+  not_upgrade: "upgrade.error.notUpgrade",
+  time_only: "upgrade.error.timeOnly",
+  promise_needed: "sell.error.promise",
+  network: "staff.error.network",
+  pending: "ui.error.pending"
 };
+
+/** Dearer time passes a running time pass can move to, with the price for the days left (same rule as the server). */
+export function upgradeOptions(pass: MemberPass, from: PassType | undefined, all: readonly TypeRow[], now: number): { type: TypeRow; daysLeft: number; charge: number }[] {
+  if (!from || from.kind !== "time" || Date.parse(pass.endDate) <= now) return [];
+  const perDay = (t: PassType) => t.price / t.durationDays;
+  const daysLeft = Math.ceil((Date.parse(pass.endDate) - now) / DAY);
+  return all
+    .filter((t) => t.kind === "time" && t.isActive !== false && !t.isIntroOffer && perDay(t) > perDay(from))
+    .map((type) => ({ type, daysLeft, charge: Math.round((perDay(type) - perDay(from)) * daysLeft) }))
+    .sort((a, b) => a.charge - b.charge);
+}
 
 /** running | frozen | ended | cancelled, for the pill. */
 export function passState(p: MemberPass, now: number): "running" | "frozen" | "ended" | "cancelled" | "future" {
@@ -47,7 +64,8 @@ export function MemberPassesDialog({ member, onClose }: { member: Member & WithI
   const { t, language } = useT();
   const { roles } = useAppRoles();
   const isOwner = hasAnyRole(roles, ["owner"]);
-  const types = byId(useRecords("passType").data);
+  const typeRows = useRecords("passType").data ?? [];
+  const types = byId(typeRows);
   const passes = (useRecords("memberPass").data ?? [])
     .filter((p) => p.memberId === member.itemId && p.status !== "archived" && p.status !== "voided")
     .sort((a, b) => b.endDate.localeCompare(a.endDate));
@@ -67,6 +85,7 @@ export function MemberPassesDialog({ member, onClose }: { member: Member & WithI
               const state = passState(p, now);
               const canFreeze = Boolean(type?.allowFreeze) && state === "running";
               const canRefund = isOwner && p.paid > 0 && state !== "cancelled";
+              const upgrades = state === "running" ? upgradeOptions(p, type, typeRows, now) : [];
               return (
                 <li key={p.itemId} className={`member-pass is-${state}`}>
                   <div className="member-pass-head">
@@ -83,10 +102,14 @@ export function MemberPassesDialog({ member, onClose }: { member: Member & WithI
                     action.kind === "freeze"
                       ? <FreezeForm pass={p} maxDays={(type?.maxFreezeDays ?? 0) - (p.frozenDays ?? 0)} fee={type?.freezeFee ?? 0} memberName={member.fullName} passName={type?.name ?? ""} date={date}
                           onCancel={() => setAction(undefined)} onDone={(text) => { setAction(undefined); setDone(text); }} />
+                      : action.kind === "upgrade"
+                      ? <UpgradeForm pass={p} options={upgrades} memberName={member.fullName} fromName={type?.name ?? ""} date={date}
+                          onCancel={() => setAction(undefined)} onDone={(text) => { setAction(undefined); setDone(text); }} />
                       : <RefundForm pass={p} memberName={member.fullName} onCancel={() => setAction(undefined)} onDone={(text) => { setAction(undefined); setDone(text); }} />
-                  ) : (canFreeze || canRefund) ? (
+                  ) : (canFreeze || canRefund || upgrades.length > 0) ? (
                     <div className="form-actions member-pass-actions">
                       {canFreeze ? <button type="button" className="icon-button" onClick={() => { setDone(undefined); setAction({ kind: "freeze", pass: p }); }}><Snowflake size={14} aria-hidden="true" /> {t("freeze.button")}</button> : null}
+                      {upgrades.length ? <button type="button" className="icon-button" onClick={() => { setDone(undefined); setAction({ kind: "upgrade", pass: p }); }}><ArrowUpCircle size={14} aria-hidden="true" /> {t("upgrade.button")}</button> : null}
                       {canRefund ? <button type="button" className="icon-button" onClick={() => { setDone(undefined); setAction({ kind: "refund", pass: p }); }}><RotateCcw size={14} aria-hidden="true" /> {t("refund.button")}</button> : null}
                     </div>
                   ) : null}
@@ -207,6 +230,80 @@ function RefundForm({ pass, memberName, onCancel, onDone }: { pass: PassRow; mem
           <div className="form-actions">
             <button type="button" className="icon-button" disabled={busy} onClick={() => setConfirming(false)}>{t("sell.edit")}</button>
             <button type="button" className="primary-button danger" disabled={busy} onClick={() => void go()}>{busy ? t("sell.saving") : t("refund.yes")}</button>
+          </div>
+        </div>
+      ) : (
+        <div className="form-actions">
+          <button type="button" className="icon-button" onClick={onCancel}>{t("ui.cancel")}</button>
+          <button className="primary-button">{t("sell.review")}</button>
+        </div>
+      )}
+    </form>
+  );
+}
+
+function UpgradeForm({ pass, options, memberName, fromName, date, onCancel, onDone }: {
+  pass: PassRow; options: { type: TypeRow; daysLeft: number; charge: number }[]; memberName: string; fromName: string;
+  date: (iso: string) => string; onCancel: () => void; onDone: (text: string) => void;
+}) {
+  const { t } = useT();
+  const save = useSave();
+  const [typeId, setTypeId] = useState(options[0]?.type.itemId ?? "");
+  const chosen = options.find((o) => o.type.itemId === typeId) ?? options[0];
+  const [amount, setAmount] = useState(chosen?.charge ?? 0);
+  const [promisedDate, setPromisedDate] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | undefined>();
+  if (!chosen) return null;
+  const left = chosen.charge - amount;
+
+  function pick(id: string) {
+    setTypeId(id);
+    setAmount(options.find((o) => o.type.itemId === id)?.charge ?? 0);
+    setConfirming(false);
+  }
+
+  function review(event: FormEvent) {
+    event.preventDefault();
+    if (!Number.isInteger(amount) || amount < 0 || amount > chosen!.charge) { setError(t("upgrade.error.amount", { max: taka(chosen!.charge) })); return; }
+    if (left > 0 && !promisedDate) { setError(t("sell.error.promise")); return; }
+    setError(undefined);
+    setConfirming(true);
+  }
+
+  async function go() {
+    setBusy(true);
+    try {
+      const r = await save<{ receiptNo: string; passName: string }>("upgrade", {
+        memberPassId: pass.itemId, newPassTypeId: chosen!.type.itemId, amount,
+        promisedDate: left > 0 ? new Date(`${promisedDate}T12:00:00`).toISOString() : undefined
+      });
+      onDone(t("upgrade.done", { name: memberName, pass: r.passName, date: date(pass.endDate) }) + (r.receiptNo ? ` ${t("upgrade.doneReceipt", { amount: taka(amount), receipt: r.receiptNo })}` : ""));
+    } catch (caught) {
+      setError(t(ERRORS[caught instanceof FunctionError ? caught.code : ""] ?? "staff.error.unknown", { max: taka(chosen!.charge) }));
+      setConfirming(false);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="member-pass-form" onSubmit={review}>
+      <label className="form-field"><span>{t("upgrade.to")}</span>
+        <select value={chosen.type.itemId} onChange={(e) => pick(e.target.value)}>
+          {options.map((o) => <option key={o.type.itemId} value={o.type.itemId}>{o.type.name} ({taka(o.type.price)})</option>)}
+        </select>
+      </label>
+      <p className="upgrade-price">{t("upgrade.price", { days: chosen.daysLeft, charge: taka(chosen.charge) })}</p>
+      <FormField label={t("sell.paidNow")} type="number" min={0} max={chosen.charge} value={amount} onChange={(e) => { setAmount(e.target.value === "" ? 0 : Number(e.target.value)); setConfirming(false); }} />
+      {left > 0 ? <FormField label={t("sell.promisedDate", { due: taka(left) })} type="date" required min={toDateInput(new Date())} value={promisedDate} onChange={(e) => { setPromisedDate(e.target.value); setConfirming(false); }} /> : null}
+      {error ? <Alert tone="error">{error}</Alert> : null}
+      {confirming ? (
+        <div className="sell-confirm" role="alertdialog" aria-label={t("sell.confirmTitle")}>
+          <p>{t("upgrade.confirm", { name: memberName, from: fromName, to: chosen.type.name, date: date(pass.endDate), amount: taka(amount) })}{left > 0 ? ` ${t("sell.confirmDue", { due: taka(left) })}` : ""}</p>
+          <div className="form-actions">
+            <button type="button" className="icon-button" disabled={busy} onClick={() => setConfirming(false)}>{t("sell.edit")}</button>
+            <button type="button" className="primary-button" disabled={busy} onClick={() => void go()}>{busy ? t("sell.saving") : t("upgrade.yes")}</button>
           </div>
         </div>
       ) : (

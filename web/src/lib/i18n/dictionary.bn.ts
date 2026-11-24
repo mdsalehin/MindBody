@@ -790,5 +790,18 @@ export const bnDictionary: Record<TranslationKey, string> = {
   "reports.tile.refunds": "{count}টা ফেরত ({amount}) বাদে",
   "activity.pass.frozen": "{pass} {days} দিন বন্ধ রাখা হলো (ফি {fee})।",
   "activity.payment.refunded": "{amount} ফেরত, স্লিপ {receipt}। কারণ: {reason}",
-  "activity.pass.cancelled": "একটা পাস বাতিল। কারণ: {reason}"
+  "activity.pass.cancelled": "একটা পাস বাতিল। কারণ: {reason}",
+  "upgrade.button": "Upgrade",
+  "upgrade.to": "কোন পাসে যাবেন",
+  "upgrade.price": "আর {days} দিন বাকি: শুধু পার্থক্য দিতে হবে, {charge}।",
+  "upgrade.confirm": "{name}-কে {from} থেকে {to}-এ, {date} পর্যন্ত। এখন নগদ {amount}।",
+  "upgrade.yes": "হ্যাঁ, upgrade করুন",
+  "upgrade.done": "{name} এখন {pass}-এ, {date} পর্যন্ত।",
+  "upgrade.doneReceipt": "{amount}, রসিদ {receipt}।",
+  "upgrade.error.notUpgrade": "দামি পাস বাছুন: শুধু upgrade করা যায়।",
+  "upgrade.error.timeOnly": "শুধু সময়ের পাস থেকে আরেকটা সময়ের পাসে upgrade হয়।",
+  "upgrade.error.amount": "পূর্ণ টাকায় লিখুন, সর্বোচ্চ {max}।",
+  "payments.upgrade": "Upgrade",
+  "activity.pass.upgraded": "{from} থেকে {to}-এ upgrade, {days} দিনের জন্য (পার্থক্য {charge})।",
+  "ui.error.pending": "Server এখন ব্যস্ত, উত্তর আসেনি, কিন্তু কাজটা পরে হয়ে যেতে পারে। আবার চেষ্টার আগে এক মিনিট অপেক্ষা করে দেখে নিন (যেমন Payments পাতায়), যাতে দুইবার না হয়।"
 };

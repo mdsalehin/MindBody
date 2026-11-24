@@ -29,7 +29,8 @@ const ERROR_TEXT: Record<string, TranslationKey> = {
   bad_email: "staff.error.badEmail",
   studio_name_taken: "admin.error.nameTaken",
   email_taken: "staff.error.emailTaken",
-  network: "staff.error.network"
+  network: "staff.error.network",
+  pending: "ui.error.pending"
 };
 
 async function loadStudios() {

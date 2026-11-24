@@ -4,8 +4,8 @@
 export type LogRow = { actorStaffId: string; action: string; entity: string; entityId: string; before: string; after: string; at: string };
 export type Sentence = { key: string; vars: Record<string, string | number> };
 
-const KNOWN = new Set(["pass.sold", "payment.taken", "payment.voided", "due.changed", "fee.waived", "cash.closed", "staff.invited", "staff.enabled", "staff.disabled", "studio.created", "data.exported", "pass.frozen", "payment.refunded", "pass.cancelled"]);
-export const MONEY = new Set(["pass.sold", "payment.taken", "payment.voided", "due.changed", "fee.waived", "cash.closed", "pass.frozen", "payment.refunded", "pass.cancelled"]);
+const KNOWN = new Set(["pass.sold", "payment.taken", "payment.voided", "due.changed", "fee.waived", "cash.closed", "staff.invited", "staff.enabled", "staff.disabled", "studio.created", "data.exported", "pass.frozen", "payment.refunded", "pass.cancelled", "pass.upgraded"]);
+export const MONEY = new Set(["pass.sold", "payment.taken", "payment.voided", "due.changed", "fee.waived", "cash.closed", "pass.frozen", "payment.refunded", "pass.cancelled", "pass.upgraded"]);
 
 function parse(text: string): Record<string, unknown> {
   try {
@@ -33,6 +33,7 @@ export function describe(row: LogRow): Sentence {
     case "cash.closed": return { key: num(after.difference) === 0 ? "activity.cash.closed" : "activity.cash.closedDiff", vars: { expected: num(after.expected), counted: num(after.counted), difference: num(after.difference), reason: str(after.note) } };
     case "pass.frozen": return { key: "activity.pass.frozen", vars: { pass: str(after.pass), days: num(after.days), fee: num(after.fee) } };
     case "payment.refunded": return { key: "activity.payment.refunded", vars: { amount: num(after.amount), receipt: str(after.receiptNo), reason: str(after.reason) } };
+    case "pass.upgraded": return { key: "activity.pass.upgraded", vars: { from: str(before.pass), to: str(after.pass), days: num(after.daysLeft), charge: num(after.charge) } };
     case "pass.cancelled": return { key: "activity.pass.cancelled", vars: { reason: str(after.reason) } };
     case "data.exported": return { key: "activity.data.exported", vars: { what: Array.isArray(after.what) ? (after.what as unknown[]).join(", ") : "", rows: num(after.rows) } };
     case "staff.invited": return { key: "activity.staff.invited", vars: { email: str(after.email), role: str(after.role) } };

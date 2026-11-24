@@ -1,5 +1,26 @@
 # Mindbody — history (newest first)
 
+## 2026-11-24 — Pass upgrade; "still queued" is no longer shown as success
+- **Upgrade (FR-PAS-04):**
+  - counter `POST upgrade { memberPassId, newPassTypeId, amount?, promisedDate? }`, owner or front desk.
+  - Pure `priceUpgrade`: a running, not frozen or cancelled, time pass can move to a dearer active time type (not an intro offer). It keeps its end date and pays `(new per day − old per day) × days left`, rounded.
+  - Part-pay needs a promised date. Writes a Payment of kind `upgrade` with its own receipt; the pass gets the new type, `price += difference`, and paid/due adjusted. Logs `pass.upgraded`.
+  - Voiding an upgrade payment puts it back as due, like a normal payment.
+  - 2 tests.
+  - App: an "Upgrade" button in the member's Passes window shows only dearer types, the days left and the difference, then pay-now, a promised date if part-paid, and a one-line confirm. Payments shows an "Upgrade" pill; Activity has a sentence for it.
+- **Checked in Blocks:** Sadia moved from Monthly ৳1,500 to Monthly Premium with 25 days left. Difference ৳750 (25 × ৳30). Pass price ৳2,250, end date unchanged, receipts R-000017 and R-000020 (two runs), log rows right.
+- **Blocks Logic was slow all afternoon:**
+  - Accepting a call took about 46 s and runs sat QUEUED for 1–7 minutes. They all finished correctly later.
+  - Two problems found from this:
+    1. **App:** a run that Blocks still had queued could look like success. `callFunction` now treats Blocks' `{ runId, status: QUEUED/RUNNING }` answer (`isPendingRun`, in its own pure module `functionResult.ts` with a test) and the SDK's "still QUEUED; stopped waiting" error as code `pending`.
+       - Every page that calls a function shows the new `ui.error.pending`: "The server is busy … may still save this. Wait a minute and check before trying again, so nothing is saved twice."
+    2. **Demo:**
+       - The freeze chapter's save steps wait up to 2½ minutes and fail with the form's error text instead of moving on.
+       - The prep has a 60 s limit per try.
+       - The prep read pass types without `isIntroOffer`, mistook "Intro week" for a dearer pass, and skipped creating "Monthly Premium". Fixed; the type now exists in Flow Fitness (৳2,400 / 30 days).
+- 13 keys added (796 in all), pushed. 118 tests pass.
+- **Pending:** one clean visible run of the `freeze` chapter once Blocks answers at normal speed again (about 4 s per call).
+
 ## 2026-11-24 — Milestone 1: pass freeze and refund (FR-PAS-04, FR-PAY-05)
 - **Schema** (pushed with `data sync`):
   - MemberPass: `frozenFrom`, `frozenUntil`, `frozenDays`.

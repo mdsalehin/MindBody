@@ -33,7 +33,7 @@ export function MessagesPanel() {
       setResult(r.sent + r.noEmail + r.failed === 0 ? t("messages.nothingDue") : t("messages.ran", { sent: r.sent, noEmail: r.noEmail, failed: r.failed }));
       await queryClient.invalidateQueries({ queryKey: ["records", studioId] });
     } catch (caught) {
-      setResult(caught instanceof FunctionError && caught.code === "network" ? t("staff.error.network") : t("staff.error.unknown"));
+      setResult(caught instanceof FunctionError && caught.code === "network" ? t("staff.error.network") : caught instanceof FunctionError && caught.code === "pending" ? t("ui.error.pending") : t("staff.error.unknown"));
     } finally {
       setBusy(false);
     }

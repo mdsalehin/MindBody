@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cashClose, checkInstalment, counterText, decideCheckIn, planFreeze, planRefund, localDay, localTime, nextReceiptNo, outsideHours, passAfterVoid, passDates, priceSale, voidReasonOk } from "./index.js";
+import { cashClose, checkInstalment, counterText, decideCheckIn, planFreeze, planRefund, priceUpgrade, localDay, localTime, nextReceiptNo, outsideHours, passAfterVoid, passDates, priceSale, voidReasonOk } from "./index.js";
 
 const NOW = Date.parse("2026-11-24T06:00:00Z");
 const monthly = { price: 1500, admissionFee: 1000, isIntroOffer: false, durationDays: 30 };
@@ -171,5 +171,25 @@ describe("refund (FR-PAY-05)", () => {
     const plan = planRefund({ pass, amount: 1500, reason: "moving away", endPass: true, now: NOW });
     expect(plan.after).toEqual({ paid: 0, status: "cancelled", endDate: new Date(NOW).toISOString(), due: 0, promisedDate: null });
     expect(decideCheckIn({ passes: [{ ...pass, ...plan.after, kind: "time", startDate: "2026-11-01T00:00:00Z" }], visitsToday: [], graceDays: 3, now: NOW + 1000 })).toEqual({ result: "blocked", reason: "no_pass" });
+  });
+});
+
+describe("upgrade (FR-PAS-04)", () => {
+  const day = (n) => new Date(NOW + n * 86_400_000).toISOString();
+  const monthly = { itemId: "t1", kind: "time", price: 1500, durationDays: 30 };
+  const premium = { itemId: "t2", kind: "time", price: 2400, durationDays: 30 };
+  const pass = { passTypeId: "t1", startDate: day(-10), endDate: day(20), status: "active" };
+
+  it("charges only the difference for the days left", () => {
+    // (80 − 50) per day × 20 days = ৳600
+    expect(priceUpgrade({ pass, oldType: monthly, newType: premium, now: NOW })).toEqual({ ok: true, daysLeft: 20, charge: 600 });
+  });
+
+  it("only moves up, between running time passes", () => {
+    expect(priceUpgrade({ pass: { ...pass, passTypeId: "t2" }, oldType: premium, newType: monthly, now: NOW })).toMatchObject({ error: "not_upgrade" });
+    expect(priceUpgrade({ pass, oldType: monthly, newType: { ...premium, kind: "visits" }, now: NOW })).toMatchObject({ error: "time_only" });
+    expect(priceUpgrade({ pass, oldType: monthly, newType: { ...premium, isIntroOffer: true }, now: NOW })).toMatchObject({ error: "no_pass" });
+    expect(priceUpgrade({ pass: { ...pass, frozenUntil: day(3) }, oldType: monthly, newType: premium, now: NOW })).toMatchObject({ error: "not_running" });
+    expect(priceUpgrade({ pass: { ...pass, endDate: day(-1) }, oldType: monthly, newType: premium, now: NOW })).toMatchObject({ error: "not_running" });
   });
 });

@@ -334,10 +334,12 @@ export const chapters = [
   },
   {
     name: "freeze",
-    title: "পাস freeze আর টাকা ফেরত",
+    title: "পাস freeze, upgrade আর টাকা ফেরত",
     async run(t) {
       // Demo data first; one retry, and the reason printed if Blocks still refuses.
-      const ready = await prepareFreezeRefund().catch(() => prepareFreezeRefund()).catch((e) => { console.log(`    demo data not ready: ${e?.message ?? e}`); return []; });
+      // A Blocks call that never answers must not hang the demo: 60 s per try.
+      const limited = () => Promise.race([prepareFreezeRefund(), new Promise((_, no) => setTimeout(() => no(new Error("Blocks did not answer in 60 s")), 60000))]);
+      const ready = await limited().catch(() => limited()).catch((e) => { console.log(`    demo data not ready: ${e?.message ?? e}`); return []; });
       if (ready.length === 0) { await t.caption("Demo-র ডেটা তৈরি হয়নি", "Blocks থেকে সাড়া আসেনি; একটু পরে আবার চালান।", true); await t.pause(4000); return; }
       if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
       const openPasses = async (name) => {
@@ -353,7 +355,9 @@ export const chapters = [
         await t.press(t.byText(".member-pass button", "Freeze")); await t.waitFor(`!!document.querySelector('.member-pass-form')`); await t.redraw(); await t.pause(2500);
         await t.press(t.byText(".member-pass-form button", "Check and save")); await t.waitFor(`!!document.querySelector('.sell-confirm')`); await t.redraw();
         await t.caption("Save-এর আগে এক লাইনে: কবে শেষ হতো, এখন কবে হবে", "পাসের ধরনে যত দিন আর যত ফি ঠিক করা, তার বাইরে যাওয়া যায় না।", true); await t.pause(5500);
-        await t.press(t.byText(".sell-confirm button", "Yes, freeze")); await t.waitFor(`!!document.querySelector('.member-passes .alert')`, 40000); await t.sleep(1000); await t.redraw();
+        await t.press(t.byText(".sell-confirm button", "Yes, freeze")); if (!(await t.waitFor(`!!document.querySelector('.member-passes > .alert, .member-pass-form .alert-error')`, 150000))) throw new Error("no answer from the server in 2½ minutes");
+        await t.sleep(1000); await t.redraw();
+        { const err = await t.ev(`document.querySelector('.member-pass-form .alert-error')?.textContent ?? ""`); if (err) throw new Error(`the app said: ${err}`); }
         await t.glow(`document.querySelector('.member-pass.is-frozen')`);
         await t.caption("পাস এখন \"বন্ধ রাখা\", মেয়াদ বাড়ল", "ফি নগদে, আলাদা রসিদসহ।", true); await t.pause(5500);
         await t.press(t.byText(".modal button, [role=dialog] button", "Close")); await t.sleep(800);
@@ -365,6 +369,20 @@ export const chapters = [
         await t.caption("চেক-ইন হলো না: পাস বন্ধ রাখা", "freeze শেষ হলে নিজে থেকেই আবার চলবে।", true); await t.pause(5500);
       }
 
+      if (ready.includes("Sadia Islam")) {
+        await t.caption("বড় পাসে যেতে চান? Upgrade", "বাকি দিনগুলোর জন্য শুধু দামের পার্থক্যটুকু নেওয়া হয়; মেয়াদ একই থাকে।");
+        await openPasses("Sadia");
+        await t.press(t.byText(".member-pass button", "Upgrade")); await t.waitFor(`!!document.querySelector('.upgrade-price')`); await t.redraw();
+        await t.glow(`document.querySelector('.upgrade-price')`);
+        await t.caption("কত দিন বাকি, কত পার্থক্য", "Monthly ৳1,500 থেকে Premium ৳2,400: দিনে ৳30 বেশি × বাকি দিন।", true); await t.pause(5500);
+        await t.press(t.byText(".member-pass-form button", "Check and save")); await t.waitFor(`!!document.querySelector('.sell-confirm')`); await t.redraw(); await t.pause(3500);
+        await t.press(t.byText(".sell-confirm button", "Yes, upgrade")); if (!(await t.waitFor(`!!document.querySelector('.member-passes > .alert, .member-pass-form .alert-error')`, 150000))) throw new Error("no answer from the server in 2½ minutes");
+        await t.sleep(1000); await t.redraw();
+        { const err = await t.ev(`document.querySelector('.member-pass-form .alert-error')?.textContent ?? ""`); if (err) throw new Error(`the app said: ${err}`); }
+        await t.caption("Sadia এখন Premium-এ, রসিদসহ", "কাজের খাতায় লেখা: কোন পাস থেকে কোনটায়, কত দিনের পার্থক্য।", true); await t.pause(5500);
+        await t.press(t.byText(".modal button, [role=dialog] button", "Close")); await t.sleep(800);
+      }
+
       if (ready.includes("Imran Kabir")) {
         await t.caption("টাকা ফেরত: শুধু Owner, কারণ লিখে", "Imran অন্য শহরে চলে যাচ্ছেন। ৳500 ফেরত, আর পাসটা আজই বন্ধ।");
         await openPasses("Imran");
@@ -374,7 +392,9 @@ export const chapters = [
         await t.ev(`document.querySelector('.member-pass-form input[type=checkbox]')?.click(), 1`); await t.sleep(600); await t.redraw(); await t.pause(2000);
         await t.press(t.byText(".member-pass-form button", "Check and save")); await t.waitFor(`!!document.querySelector('.sell-confirm')`); await t.redraw();
         await t.caption("এক লাইনে মিলিয়ে নেওয়া", "কত টাকা, কাকে, কেন, আর পাস আজই শেষ।", true); await t.pause(5000);
-        await t.press(t.byText(".sell-confirm button", "Yes, refund")); await t.waitFor(`!!document.querySelector('.member-passes .alert')`, 40000); await t.sleep(1000); await t.redraw();
+        await t.press(t.byText(".sell-confirm button", "Yes, refund")); if (!(await t.waitFor(`!!document.querySelector('.member-passes > .alert, .member-pass-form .alert-error')`, 150000))) throw new Error("no answer from the server in 2½ minutes");
+        await t.sleep(1000); await t.redraw();
+        { const err = await t.ev(`document.querySelector('.member-pass-form .alert-error')?.textContent ?? ""`); if (err) throw new Error(`the app said: ${err}`); }
         await t.glow(`document.querySelector('.member-pass.is-cancelled')`);
         await t.caption("ফেরত হলো, পাস \"বাতিল\"", "ফেরতের আলাদা স্লিপ; কাজের খাতায় লেখা।", true); await t.pause(5000);
         await t.press(t.byText(".modal button, [role=dialog] button", "Close")); await t.sleep(800);
