@@ -575,3 +575,19 @@ section.start { max-width: 980px; }
 .messages-head { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
 .messages-head h2 { align-items: center; display: flex; font-size: 17px; gap: 8px; margin: 0; }
 .messages-result { font-weight: 600; margin: 0; }
+
+/* Reports (FR-REP-01/02). */
+.reports-bar { align-items: end; display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; }
+.segmented { border: 1px solid hsl(var(--border)); border-radius: 10px; display: inline-flex; overflow: hidden; }
+.segmented button { background: hsl(var(--card)); border: 0; color: hsl(var(--foreground)); cursor: pointer; font: inherit; padding: 9px 16px; }
+.segmented button + button { border-left: 1px solid hsl(var(--border)); }
+.segmented button.on { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); font-weight: 700; }
+.reports-range { font-weight: 600; margin: 0 0 10px; }
+.reports-tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom: 6px; }
+.reports-tile { display: grid; gap: 4px; }
+.reports-tile b { font-size: 26px; }
+.reports-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.reports-export { align-items: center; display: grid; gap: 10px; grid-template-columns: 1fr auto; margin-top: 18px; }
+.reports-export h2 { font-size: 17px; margin: 0 0 4px; }
+.reports-export .alert { grid-column: 1 / -1; }
+@media (max-width: 640px) { .reports-export { grid-template-columns: 1fr; } }

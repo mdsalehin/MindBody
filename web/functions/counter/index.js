@@ -8,6 +8,7 @@
 //        -> { paymentId, status: "voided" }
 // POST closeday { counted, note? }                   hand over the cash taken since the last close (FR-PAY-04, BR-13)
 //        -> { cashDayId, expected, counted, difference, payments }   a difference needs a note; closed payments can't be voided
+// POST exported { what: ["members"|"passes"|"payments"|"visits"], rows }   owner only: logs an export (FR-REP-02)
 // POST checkin { memberId }                         a visit at the desk: ok, grace, blocked or already (FR-CHK-01…04)
 //        -> { result, reason?, at, passName, endDate, visitsLeft, daysOver, graceLeft, renewPrice, due, outsideHours }
 //
@@ -329,6 +330,16 @@ export default async function handler(input, ctx) {
     await notify({ to: await ownerEmails(), kind: "void-alert", memberId: payment.memberId, refId: payment.itemId,
       text: counterText("void-alert", { studio: (await studioRow()).name ?? "", staff: me.fullName ?? "Staff", receiptNo: payment.receiptNo, amount: payment.amount, member: voidedFor?.fullName ?? "", reason }) });
     return { paymentId: payment.itemId, status: "voided" };
+  }
+
+  if (input.path === "exported") {
+    // FR-REP-02: the owner's data export is logged (the file itself is built in the browser).
+    if (me.role !== "owner") return answer(403, { error: "owner_only" });
+    const what = ["members", "passes", "payments", "visits"].filter((w) => (input.body?.what ?? []).includes(w));
+    if (what.length === 0) return answer(400, { error: "nothing_exported" });
+    const rows = Number(input.body?.rows ?? 0);
+    await log("data.exported", "Export", "", null, { what, rows: Number.isFinite(rows) ? rows : 0 });
+    return { logged: true };
   }
 
   if (input.path === "closeday") {

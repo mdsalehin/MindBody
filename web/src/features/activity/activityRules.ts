@@ -4,7 +4,7 @@
 export type LogRow = { actorStaffId: string; action: string; entity: string; entityId: string; before: string; after: string; at: string };
 export type Sentence = { key: string; vars: Record<string, string | number> };
 
-const KNOWN = new Set(["pass.sold", "payment.taken", "payment.voided", "due.changed", "fee.waived", "cash.closed", "staff.invited", "staff.enabled", "staff.disabled", "studio.created"]);
+const KNOWN = new Set(["pass.sold", "payment.taken", "payment.voided", "due.changed", "fee.waived", "cash.closed", "staff.invited", "staff.enabled", "staff.disabled", "studio.created", "data.exported"]);
 export const MONEY = new Set(["pass.sold", "payment.taken", "payment.voided", "due.changed", "fee.waived", "cash.closed"]);
 
 function parse(text: string): Record<string, unknown> {
@@ -31,6 +31,7 @@ export function describe(row: LogRow): Sentence {
     case "due.changed": return { key: "activity.due.changed", vars: { from: num(before.due), to: num(after.due) } };
     case "fee.waived": return { key: "activity.fee.waived", vars: { fee: num(after.fee), reason: str(after.reason) } };
     case "cash.closed": return { key: num(after.difference) === 0 ? "activity.cash.closed" : "activity.cash.closedDiff", vars: { expected: num(after.expected), counted: num(after.counted), difference: num(after.difference), reason: str(after.note) } };
+    case "data.exported": return { key: "activity.data.exported", vars: { what: Array.isArray(after.what) ? (after.what as unknown[]).join(", ") : "", rows: num(after.rows) } };
     case "staff.invited": return { key: "activity.staff.invited", vars: { email: str(after.email), role: str(after.role) } };
     default: return { key: `activity.${row.action}`, vars: {} };
   }

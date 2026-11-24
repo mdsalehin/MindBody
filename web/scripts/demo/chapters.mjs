@@ -403,6 +403,35 @@ export const chapters = [
     }
   },
   {
+    name: "reports",
+    title: "রিপোর্ট: আয়, চেক-ইন, ক্যাশ আর সব ডেটা নামানো",
+    async run(t) {
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      await t.caption("Reports: Owner-এর হিসাবের পাতা", "আজকের আয় (বাতিল বাদে), কতজন এলেন, চালু মেম্বার, এখন কত বকেয়া।");
+      await t.menu("Reports", "/reports"); await t.waitFor(`!!document.querySelector('.reports-tiles')`); await t.sleep(1500); await t.redraw();
+      await t.glow(`document.querySelector('.reports-tiles')`); await t.pause(6000);
+      await t.press(t.byText(".segmented button", "Week")); await t.sleep(1200); await t.redraw();
+      await t.caption("পুরো সপ্তাহ: শনি থেকে শুক্র", "নিচে দিন অনুযায়ী আয় আর চেক-ইন।", true);
+      await t.ev(`document.querySelectorAll('.payments-sub')[2]?.scrollIntoView({ block: "start", behavior: "smooth" }), 1`); await t.pause(5500);
+      await t.press(t.byText(".segmented button", "Month")); await t.sleep(1200); await t.redraw();
+      await t.ev(`document.querySelectorAll('.payments-sub')[1]?.scrollIntoView({ block: "center", behavior: "smooth" }), 1`);
+      await t.caption("কার কাছে কত ক্যাশ", "কে কত নিয়েছেন আর ক্যাশ জমায় কত দিয়েছেন; না মিললে লাল।", true);
+      await t.glow(`document.querySelectorAll('.reports-grid > div')[1]`); await t.pause(6000);
+
+      await t.ev(`document.querySelector('.reports-export')?.scrollIntoView({ block: "center", behavior: "smooth" }), 1`);
+      await t.caption("সব ডেটা নামানো: এক চাপে", "মেম্বার, পাস, টাকা আর ভিজিট: ৪টা CSV ফাইল, Excel-এ খোলে।"); await t.pause(2500);
+      await t.press(t.byText(".reports-export button", "Export all"));
+      await t.waitFor(`!!document.querySelector('.reports-export .alert')`, 40000); await t.sleep(1500); await t.redraw();
+      const files = fs.readdirSync(t.downloads).filter((f) => f.endsWith(".csv"));
+      console.log(`    downloaded: ${files.length} files (${files.join(", ")})`);
+      await t.glow(`document.querySelector('.reports-export .alert')`);
+      await t.caption(`${files.length}টা ফাইল নামানো হলো`, "আর প্রতিবার নামানো কাজের খাতায় লেখা থাকে।", true); await t.pause(5000);
+      await t.menu("Activity", "/activity"); await t.waitFor(`!!document.querySelector('.activity-filters')`); await t.sleep(1500); await t.redraw();
+      await t.glow(`[...document.querySelectorAll('.activity-what')].find(e => e.textContent.includes('Exported data'))`);
+      await t.caption("কাজের খাতায়: কে কখন ডেটা নামালেন", "", true); await t.pause(5500);
+    }
+  },
+  {
     name: "activity",
     title: "কাজের খাতা: কে কখন কী করলেন",
     async run(t) {

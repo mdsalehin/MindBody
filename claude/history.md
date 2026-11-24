@@ -1,5 +1,26 @@
 # Mindbody — history (newest first)
 
+## 2026-11-24 — Milestone 1: reports page and data export (FR-REP-01, FR-REP-02)
+- **`/reports`** (owner only, menu "Reports"): Day / Week / Month switch plus a date.
+  - A week runs Saturday to Friday; a month is the calendar month.
+  - Tiles:
+    - income without voided payments (with the voided count and amount beside it);
+    - check-ins (people, and how many were turned away);
+    - active members (a pass running at the end of the period, or now);
+    - money due now.
+  - Tables:
+    - income by method (cash only for now);
+    - cash per staff: what each person took against what their cash closes in the period counted, with a red pill for a difference;
+    - day by day, for week and month.
+- **Export all:** 4 CSV files (members, passes, payments, visits) built in the browser.
+  - UTF-8 byte-order mark so Excel shows Bangla. Cells starting with `= + - @` are made text, except plain numbers and phones.
+  - Each export is logged through the new counter action `POST exported` (owner only), as AuditLog `data.exported` with the list and row count. The Activity page reads it as "Exported data (...), N rows."
+- `reportRules.ts`: `periodOf`, `buildReport`, `toCsv`, with 6 tests. 110 tests pass in all. 34 keys added (738 in all), pushed. Counter redeployed.
+- **Demo:**
+  - Chapter `reports`.
+  - The runner now saves Chrome downloads to `$TMPDIR/pulse-demo-downloads-*` without asking (`Page.setDownloadBehavior`), and gives chapters `t.downloads`.
+- **Checked in a visible window:** 4 files downloaded; 42 + 13 + 10 + 6 = 71 rows, matching the logged count; the payments file's paid total is ৳6,500, with 3 voided rows marked.
+
 ## 2026-11-24 — Phase 5.7: the whole demo, start to end
 - **Full run** of all 20 chapters in a visible window. 13 chapters played clean, up to and including activity.
 - **Two problems, neither an app bug:**

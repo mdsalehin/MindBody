@@ -105,6 +105,9 @@ const send = (method, params = {}) => new Promise((resolve, reject) => {
 ws.onclose = () => { console.log("\nThe Chrome window was closed. Demo stopped."); finish(0); };
 chrome.on("exit", () => { console.log("\nChrome closed. Demo stopped."); finish(0); });
 await send("Runtime.enable"); await send("Page.enable");
+// Downloads (the reports chapter's "Export all") go to a temp folder, without asking.
+const downloads = fs.mkdtempSync(path.join(process.env.TMPDIR || "/tmp/", "pulse-demo-downloads-"));
+await send("Page.setDownloadBehavior", { behavior: "allow", downloadPath: downloads }).catch(() => {});
 
 // ---- helpers the chapters use ----
 const ev = async (expression) => (await send("Runtime.evaluate", { expression, awaitPromise: true })).result?.value;
@@ -123,6 +126,7 @@ const drawCaption = () => ev(`(() => {
 })()`);
 let stepNo = 0;
 const t = {
+  downloads,
   BASE, PASSWORD: env.DEMO_PASSWORD, ev, waitFor, pause, sleep,
   /** Shows a caption; `same` keeps the step number. */
   async caption(text, sub = "", same = false) { if (!same) stepNo += 1; current = { n: String(stepNo), text, sub }; console.log(`  [${stepNo}] ${text}`); await drawCaption(); },

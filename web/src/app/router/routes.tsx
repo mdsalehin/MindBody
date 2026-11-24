@@ -20,6 +20,7 @@ import { SellPage } from "../../features/sell/SellPage";
 import { CheckInPage } from "../../features/checkin/CheckInPage";
 import { CashPage } from "../../features/cash/CashPage";
 import { ActivityPage } from "../../features/activity/ActivityPage";
+import { ReportsPage } from "../../features/reports/ReportsPage";
 import { PaymentsPage } from "../../features/payments/PaymentsPage";
 import { comingSoon } from "../../features/soon/ComingSoonPage";
 import { RoleGate } from "./RoleGate";
@@ -36,6 +37,7 @@ const protectedRoutes = {
   "/cash": CashPage,
   "/passes": PassesPage,
   "/activity": ActivityPage,
+  "/reports": ReportsPage,
   "/admin/studios": AdminStudiosPage,
   "/setup/start": StartPage,
   "/setup/wizard": SetupWizardPage,
