@@ -453,7 +453,7 @@
     {
       "schemaName": "Studio",
       "policyName": "Studio-read",
-      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor",
+      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor, pulse-service",
       "policyType": 0,
       "operation": 0,
       "priority": 1,
@@ -492,6 +492,14 @@
             "rightSource": 2,
             "rightOperand": "instructor",
             "staticValue": "instructor"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
           }
         ],
         "nestedGroups": []
@@ -889,7 +897,7 @@
     {
       "schemaName": "PassType",
       "policyName": "PassType-read",
-      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor",
+      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor, pulse-service",
       "policyType": 0,
       "operation": 0,
       "priority": 1,
@@ -928,6 +936,14 @@
             "rightSource": 2,
             "rightOperand": "instructor",
             "staticValue": "instructor"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
           }
         ],
         "nestedGroups": []
@@ -1434,7 +1450,7 @@
     {
       "schemaName": "Member",
       "policyName": "Member-read",
-      "policyDescription": "read allowed for: owner, frontdesk, instructor",
+      "policyDescription": "read allowed for: owner, frontdesk, instructor, pulse-service",
       "policyType": 0,
       "operation": 0,
       "priority": 1,
@@ -1465,6 +1481,14 @@
             "rightSource": 2,
             "rightOperand": "instructor",
             "staticValue": "instructor"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
           }
         ],
         "nestedGroups": []
@@ -1535,7 +1559,7 @@
     {
       "schemaName": "MemberPass",
       "policyName": "MemberPass-read",
-      "policyDescription": "read allowed for: owner, frontdesk",
+      "policyDescription": "read allowed for: owner, frontdesk, pulse-service",
       "policyType": 0,
       "operation": 0,
       "priority": 1,
@@ -1558,6 +1582,14 @@
             "rightSource": 2,
             "rightOperand": "frontdesk",
             "staticValue": "frontdesk"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
           }
         ],
         "nestedGroups": []
@@ -1859,7 +1891,7 @@
     {
       "schemaName": "NoticeLog",
       "policyName": "NoticeLog-read",
-      "policyDescription": "read allowed for: owner, frontdesk",
+      "policyDescription": "read allowed for: owner, frontdesk, pulse-service",
       "policyType": 0,
       "operation": 0,
       "priority": 1,
@@ -1882,6 +1914,14 @@
             "rightSource": 2,
             "rightOperand": "frontdesk",
             "staticValue": "frontdesk"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
           }
         ],
         "nestedGroups": []

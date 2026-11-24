@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkInstalment, nextReceiptNo, passAfterVoid, passDates, priceSale, voidReasonOk } from "./index.js";
+import { cashClose, checkInstalment, counterText, decideCheckIn, localDay, localTime, nextReceiptNo, outsideHours, passAfterVoid, passDates, priceSale, voidReasonOk } from "./index.js";
 
 const NOW = Date.parse("2026-11-24T06:00:00Z");
 const monthly = { price: 1500, admissionFee: 1000, isIntroOffer: false, durationDays: 30 };
@@ -66,5 +66,70 @@ describe("voids (FR-SAFE-02, FR-PAY-05)", () => {
     expect(passAfterVoid({ paid: 1500, due: 1000 }, 1500)).toEqual({ paid: 0, due: 2500 });
     expect(voidReasonOk("Wrong member")).toBe(true);
     expect(voidReasonOk("  ")).toBe(false);
+  });
+});
+
+describe("check-in at the desk (FR-CHK-02, FR-CHK-04)", () => {
+  const day = (n) => new Date(NOW + n * 86_400_000).toISOString();
+  const monthlyPass = { itemId: "p1", kind: "time", startDate: day(-10), endDate: day(20), visitsLeft: 0, status: "active" };
+
+  it("lets a member with a running pass in, once a day", () => {
+    expect(decideCheckIn({ passes: [monthlyPass], visitsToday: [], graceDays: 3, now: NOW })).toMatchObject({ result: "ok", pass: { itemId: "p1" } });
+    expect(decideCheckIn({ passes: [monthlyPass], visitsToday: [{ at: day(-0.1) }, { at: day(-0.2) }], graceDays: 3, now: NOW })).toEqual({ result: "already", at: day(-0.2) });
+  });
+
+  it("lets them in with a warning inside the grace days, then blocks (BR-16)", () => {
+    const ended = { ...monthlyPass, startDate: day(-32), endDate: day(-2) };
+    expect(decideCheckIn({ passes: [ended], visitsToday: [], graceDays: 3, now: NOW })).toMatchObject({ result: "grace", daysOver: 2, graceLeft: 1 });
+    expect(decideCheckIn({ passes: [ended], visitsToday: [], graceDays: 1, now: NOW })).toMatchObject({ result: "blocked", reason: "expired", daysOver: 2 });
+  });
+
+  it("blocks a visits pass with no visits left, and someone with no pass", () => {
+    expect(decideCheckIn({ passes: [{ ...monthlyPass, kind: "visits", visitsLeft: 0 }], visitsToday: [], graceDays: 3, now: NOW })).toMatchObject({ result: "blocked", reason: "no_visits" });
+    expect(decideCheckIn({ passes: [{ ...monthlyPass, status: "voided" }], visitsToday: [], graceDays: 3, now: NOW })).toEqual({ result: "blocked", reason: "no_pass" });
+  });
+
+  it("knows the studio's opening hours", () => {
+    expect(localTime("2026-11-24T00:30:00Z", "Asia/Dhaka")).toBe("06:30");
+    expect(localDay("2026-11-24T20:00:00Z", "Asia/Dhaka")).toBe("2026-11-25");
+    expect(outsideHours("05:59", "06:00", "22:00")).toBe(true);
+    expect(outsideHours("06:00", "06:00", "22:00")).toBe(false);
+    expect(outsideHours("23:00", "", "")).toBe(false);
+  });
+});
+
+describe("closing the day's cash (FR-PAY-04, BR-13)", () => {
+  const payments = [
+    { itemId: "a", receivedByStaffId: "me", amount: 1500, status: "paid", cashDayId: "" },
+    { itemId: "b", receivedByStaffId: "me", amount: 500, status: "voided", cashDayId: "" },
+    { itemId: "c", receivedByStaffId: "me", amount: 700, status: "paid", cashDayId: "old" },
+    { itemId: "d", receivedByStaffId: "other", amount: 900, status: "paid", cashDayId: "" },
+    { itemId: "e", receivedByStaffId: "me", amount: 1000, status: "paid", cashDayId: "" }
+  ];
+
+  it("expects my paid, not yet closed payments only", () => {
+    const close = cashClose({ payments, staffId: "me", counted: 2500 });
+    expect(close).toMatchObject({ ok: true, expected: 2500, difference: 0 });
+    expect(close.open.map((p) => p.itemId)).toEqual(["a", "e"]);
+  });
+
+  it("needs a reason when the count doesn't match", () => {
+    expect(cashClose({ payments, staffId: "me", counted: 2000 })).toMatchObject({ ok: false, error: "reason_needed", difference: -500 });
+    expect(cashClose({ payments, staffId: "me", counted: 2000, note: "Gave change twice" })).toMatchObject({ ok: true, difference: -500 });
+    expect(cashClose({ payments, staffId: "me", counted: -1 })).toMatchObject({ ok: false, error: "bad_amount" });
+  });
+});
+
+describe("counter emails (FR-PAY-03, FR-SAFE-02, BR-13)", () => {
+  it("writes a receipt, with what is still due", () => {
+    const text = counterText("receipt", { studio: "Flow", member: "Farhana", pass: "Monthly", receiptNo: "R-000007", amount: 500, due: 500, promised: "3 December 2026", endDate: "23 December 2026" });
+    expect(text.subject).toBe("Flow: receipt R-000007");
+    expect(text.message).toBe("We received BDT 500 cash for your Monthly. Receipt R-000007. Still due: BDT 500, by 3 December 2026. Your pass runs until 23 December 2026.");
+    expect(counterText("receipt", { studio: "Flow", member: "K", pass: "Monthly", receiptNo: "R-1", amount: 1500, due: 0 }).message).toContain("Fully paid");
+  });
+
+  it("tells the owner about a void and a cash difference", () => {
+    expect(counterText("void-alert", { studio: "Flow", staff: "Rafi", receiptNo: "R-000004", amount: 500, member: "Farhana", reason: "typo" }).message).toBe("Rafi voided receipt R-000004 (BDT 500) for Farhana. Reason: typo");
+    expect(counterText("cash-alert", { studio: "Flow", staff: "Rafi", difference: -100, expected: 5000, counted: 4900, note: "change" }).message).toContain("short by BDT 100");
   });
 });

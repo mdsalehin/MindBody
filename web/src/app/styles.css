@@ -526,3 +526,52 @@ section.start { max-width: 980px; }
 .payments-sub { font-size: 20px; margin: 24px 0 12px; }
 .voided { color: hsl(var(--muted-foreground)); text-decoration: line-through; }
 .due-late { color: hsl(var(--danger-fg)); font-weight: 600; }
+
+/* Check-in (phase 5.3): tablet first, big photo, one colour per answer. */
+.pill-bad { background: hsl(var(--destructive) / 0.12); color: hsl(var(--danger-fg)); }
+.checkin-find { display: grid; gap: 12px; }
+.checkin-search { max-width: 520px; }
+.checkin-search input { font-size: 20px; height: 52px; }
+.checkin-result { display: grid; gap: 14px; justify-items: center; padding: 28px 20px; text-align: center; border: 3px solid transparent; }
+.checkin-result .photo, .checkin-result img { border-radius: 16px; }
+.checkin-who h2 { font-size: 26px; margin: 0; }
+.checkin-who p { margin: 4px 0 0; }
+.checkin-banner { align-items: center; border-radius: 14px; display: flex; font-size: 18px; gap: 12px; justify-content: center; margin: 0; padding: 14px 18px; text-align: left; width: min(100%, 560px); }
+.checkin-banner strong { font-size: 22px; }
+.checkin-banner p { margin: 2px 0 0; }
+.checkin-result.is-ok { border-color: hsl(var(--success-fg)); }
+.checkin-result.is-ok .checkin-banner { background: hsl(var(--success-bg)); color: hsl(var(--success-fg)); }
+.checkin-result.is-grace { border-color: hsl(var(--warning-fg)); }
+.checkin-result.is-grace .checkin-banner { background: hsl(var(--warning-bg)); color: hsl(var(--warning-fg)); }
+.checkin-result.is-blocked { border-color: hsl(var(--danger-fg)); }
+.checkin-result.is-blocked .checkin-banner { background: hsl(var(--destructive) / 0.12); color: hsl(var(--danger-fg)); }
+.checkin-result.is-already .checkin-banner { background: hsl(var(--secondary)); }
+.checkin-due { color: hsl(var(--danger-fg)); font-weight: 700; margin: 0; }
+.checkin-list { display: grid; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.checkin-list li { align-items: center; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 10px; display: grid; gap: 12px; grid-template-columns: 72px 1fr auto; padding: 8px 12px; }
+
+/* Cash close (phase 5.4). */
+.cash-close { display: grid; gap: 10px; }
+.cash-close h3 { margin: 0; }
+.cash-expected { font-size: 18px; margin: 0; }
+.cash-expected b { font-size: 26px; margin-left: 6px; }
+.cash-diff { align-self: end; font-weight: 700; margin: 0; padding: 10px 0; }
+.cash-diff.good { color: hsl(var(--success-fg)); }
+.cash-diff.bad { color: hsl(var(--danger-fg)); }
+
+/* Activity log (phase 5.5). */
+.activity-lock { align-items: center; color: hsl(var(--muted-foreground)); display: flex; gap: 6px; margin: 0 0 12px; }
+.activity-filters { align-items: end; display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.activity-filters .form-field { min-width: 180px; }
+.activity-list { display: grid; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.activity-list li { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-left-width: 4px; border-radius: 10px; display: grid; gap: 4px 12px; grid-template-columns: 110px 160px 1fr; padding: 10px 12px; }
+.activity-list li.money { border-left-color: hsl(var(--success-fg)); }
+.activity-list li.people { border-left-color: hsl(var(--primary)); }
+.activity-who { font-weight: 600; }
+@media (max-width: 640px) { .activity-list li { grid-template-columns: 1fr; } }
+
+/* Messages panel on Today (phase 5.6). */
+.messages { display: grid; gap: 8px; margin-top: 16px; }
+.messages-head { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
+.messages-head h2 { align-items: center; display: flex; font-size: 17px; gap: 8px; margin: 0; }
+.messages-result { font-weight: 600; margin: 0; }

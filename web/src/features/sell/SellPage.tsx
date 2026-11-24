@@ -1,5 +1,5 @@
 import { ArrowLeft, CheckCircle2, Search, Ticket } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { PageHeader } from "../../shared/ui/PageHeader";
@@ -51,6 +51,14 @@ export function SellPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const [receipt, setReceipt] = useState<Receipt | undefined>();
+
+  // From the check-in page's Renew button: /sell?member=<id> opens with that member chosen.
+  const [wanted, setWanted] = useState(() => new URLSearchParams(window.location.search).get("member") ?? "");
+  useEffect(() => {
+    if (!wanted) return;
+    const found = members.find((m) => m.itemId === wanted);
+    if (found) { setMember(found); setWanted(""); }
+  }, [wanted, members]);
 
   const matches = useMemo(() => (query.trim().length >= 2 ? members.filter((m) => matchesSearch(m, query)).slice(0, 8) : []), [members, query]);
   const held = member ? memberPasses.filter((p) => p.memberId === member.itemId) : [];

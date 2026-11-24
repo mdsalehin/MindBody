@@ -1,4 +1,4 @@
-// counter: the front desk's money actions, done on the server (phase 5).
+// counter: the front desk's money and door actions, done on the server (phase 5).
 //
 // POST sell { memberId, passTypeId, amount, method?, promisedDate?, waiveReason? }
 //        -> { memberPassId, paymentId, receiptNo, endDate, total, paid, due }
@@ -6,6 +6,14 @@
 //        -> { paymentId, receiptNo, paid, due }
 // POST void { paymentId, reason }                     owner only; never deleted, only voided (FR-SAFE-02, FR-PAY-05)
 //        -> { paymentId, status: "voided" }
+// POST closeday { counted, note? }                   hand over the cash taken since the last close (FR-PAY-04, BR-13)
+//        -> { cashDayId, expected, counted, difference, payments }   a difference needs a note; closed payments can't be voided
+// POST checkin { memberId }                         a visit at the desk: ok, grace, blocked or already (FR-CHK-01…04)
+//        -> { result, reason?, at, passName, endDate, visitsLeft, daysOver, graceLeft, renewPrice, due, outsideHours }
+//
+// Emails (phase 5.6): a receipt to the member after sell and pay; an alert to the owners after a
+// void and after a cash close that doesn't match. All through the "pulse-notice" mail template,
+// each written to NoticeLog; a failed email never undoes the money action.
 //
 // Reads use the caller's own token (owner or front desk). Every write uses the machine key
 // (role pulse-service), the only role the Data rules let write MemberPass, Payment and AuditLog,
@@ -79,6 +87,74 @@ export function passAfterVoid(pass, amount) {
 /** A void needs a reason of a few words. */
 export const voidReasonOk = (reason) => String(reason ?? "").trim().length >= 3;
 
+/** The local day "yyyy-mm-dd" and time "HH:MM" of an instant in the studio's time zone. */
+export const localDay = (iso, timeZone) => new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
+export const localTime = (iso, timeZone) => new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+
+/** True when opening hours are set and the time "HH:MM" is outside them. */
+export const outsideHours = (time, opensAt, closesAt) => Boolean(opensAt && closesAt) && (time < opensAt || time >= closesAt);
+
+/**
+ * What happens when a member comes in at the desk (FR-CHK-02, FR-CHK-04, BR-16).
+ * passes: the member's passes, each with `kind` ("time" | "visits") from its pass type.
+ * visitsToday: the member's check-ins today that let them in (ok or grace).
+ * - Already in today: "already", with the first time. Not counted again.
+ * - A pass running now (with visits left, for a visits pass): "ok".
+ * - The last pass ended no more than graceDays ago: "grace", let in with a warning.
+ * - Otherwise "blocked": expired, no_visits or no_pass.
+ */
+export function decideCheckIn({ passes, visitsToday, graceDays, now }) {
+  if (visitsToday.length) return { result: "already", at: visitsToday.map((v) => v.at).sort()[0] };
+  const live = livePasses(passes);
+  const usable = (p) => p.kind !== "visits" || p.visitsLeft > 0;
+  const current = live.filter((p) => Date.parse(p.startDate) <= now && Date.parse(p.endDate) >= now);
+  const running = current.find(usable);
+  if (running) return { result: "ok", pass: running };
+  if (current.length) return { result: "blocked", reason: "no_visits", pass: current[0] };
+  const ended = live.filter((p) => Date.parse(p.endDate) < now).sort((a, b) => Date.parse(b.endDate) - Date.parse(a.endDate))[0];
+  if (!ended) return { result: "blocked", reason: "no_pass" };
+  const daysOver = Math.ceil((now - Date.parse(ended.endDate)) / DAY);
+  if (daysOver <= (graceDays ?? 0) && usable(ended)) return { result: "grace", pass: ended, daysOver, graceLeft: graceDays - daysOver };
+  return { result: "blocked", reason: "expired", pass: ended, daysOver };
+}
+
+/**
+ * Closing a staff member's cash (FR-PAY-04, BR-13): the expected cash is every paid (not voided)
+ * payment they took that no close has covered yet. A difference needs a reason.
+ */
+export function cashClose({ payments, staffId, counted, note }) {
+  const open = payments.filter((p) => p.receivedByStaffId === staffId && p.status !== "voided" && !p.cashDayId);
+  const expected = open.reduce((sum, p) => sum + p.amount, 0);
+  if (!Number.isInteger(counted) || counted < 0) return { ok: false, error: "bad_amount", expected };
+  const difference = counted - expected;
+  if (difference !== 0 && String(note ?? "").trim().length < 3) return { ok: false, error: "reason_needed", expected, difference };
+  return { ok: true, open, expected, difference };
+}
+
+const takaText = (n) => `BDT ${Number(n ?? 0).toLocaleString("en-IN")}`;
+const dayText = (iso, timeZone) => new Intl.DateTimeFormat("en-GB", { timeZone, day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
+
+/** The words of the emails the counter sends (FR-PAY-03 receipt; FR-SAFE-02 and BR-13 owner alerts). */
+export function counterText(kind, d) {
+  if (kind === "receipt") return {
+    subject: `${d.studio}: receipt ${d.receiptNo}`,
+    heading: `Hello ${d.member},`,
+    message: [`We received ${takaText(d.amount)} cash for your ${d.pass}. Receipt ${d.receiptNo}.`,
+      d.due > 0 ? `Still due: ${takaText(d.due)}${d.promised ? `, by ${d.promised}` : ""}.` : "Fully paid, thank you.",
+      d.endDate ? `Your pass runs until ${d.endDate}.` : ""].filter(Boolean).join(" ")
+  };
+  if (kind === "void-alert") return {
+    subject: `${d.studio}: receipt ${d.receiptNo} was voided`,
+    heading: "Payment voided",
+    message: `${d.staff} voided receipt ${d.receiptNo} (${takaText(d.amount)}) for ${d.member}. Reason: ${d.reason}`
+  };
+  return {
+    subject: `${d.studio}: cash did not match`,
+    heading: "Cash close with a difference",
+    message: `${d.staff} closed their cash ${d.difference < 0 ? "short" : "over"} by ${takaText(Math.abs(d.difference))}: expected ${takaText(d.expected)}, counted ${takaText(d.counted)}. Reason: ${d.note}`
+  };
+}
+
 // ---- Blocks calls ----
 
 const answer = (statusCode, body) => ({ statusCode, body });
@@ -113,7 +189,7 @@ export default async function handler(input, ctx) {
 
   const asCaller = client(ctx, await ctx.blocks.getAccessToken());
   const read = (name, fields) => asCaller.data.collection(name, { fields: ["studioId", ...fields] });
-  const me = items(await read("StaffMember", ["userId", "role", "status", "isArchived"]).list({ pageNo: 1, pageSize: 10, filter: { userId: ctx.context.userId } }), "StaffMembers")
+  const me = items(await read("StaffMember", ["userId", "role", "status", "isArchived", "fullName"]).list({ pageNo: 1, pageSize: 10, filter: { userId: ctx.context.userId } }), "StaffMembers")
     .find((row) => row.studioId && row.studioId !== "rule-test" && ["owner", "frontdesk"].includes(row.role) && row.status === "active" && !row.isArchived);
   if (!me) return answer(403, { error: "no_studio" });
   const studioId = me.studioId;
@@ -124,6 +200,39 @@ export default async function handler(input, ctx) {
     studioId, actorStaffId: me.itemId, action, entity, entityId,
     before: before ? JSON.stringify(before) : "", after: after ? JSON.stringify(after) : "", at: new Date().toISOString()
   });
+  // Emails (phase 5.6). A failed email never undoes the money action; every one goes to NoticeLog.
+  let studioInfo;
+  const studioRow = async () => (studioInfo ??= items(await read("Studio", ["name", "timeZone"]).list({ pageNo: 1, pageSize: 1, filter: { studioId } }), "Studios")[0] ?? {});
+  async function notify({ to, kind, memberId, refId, text }) {
+    try {
+      const studio = await studioRow();
+      let status = "sent";
+      if (!to.length) status = "no_email";
+      else {
+        try {
+          const sentMail = await asService.mail.sendToAny({ to, purpose: "pulse-notice", language: "en-US", subjectDataContext: { subject: text.subject }, bodyDataContext: { ...text, studio: studio.name ?? "" } });
+          if (sentMail?.isSuccess === false) throw new Error("mail refused");
+        } catch {
+          status = "failed";
+        }
+      }
+      await write("NoticeLog").create({ studioId, memberId: memberId ?? "", kind, channel: "email", refId, sentAt: new Date().toISOString(), status });
+    } catch {
+      // Never let a notice break the counter.
+    }
+  }
+  async function ownerEmails() {
+    return (await listAll(read("StaffMember", ["role", "status", "isArchived", "email"]), { studioId, role: "owner" }, "StaffMembers"))
+      .filter((s) => s.status === "active" && !s.isArchived && s.email).map((s) => s.email);
+  }
+  async function sendReceipt({ member, passName, receiptNo, amount, due, promisedDate, endDate, paymentId }) {
+    const studio = await studioRow();
+    const tz = studio.timeZone || "Asia/Dhaka";
+    const text = counterText("receipt", { studio: studio.name ?? "", member: member.fullName, pass: passName, receiptNo, amount, due,
+      promised: promisedDate ? dayText(promisedDate, tz) : "", endDate: endDate ? dayText(endDate, tz) : "" });
+    await notify({ to: member.email ? [member.email] : [], kind: "receipt", memberId: member.itemId, refId: paymentId, text });
+  }
+
   const passFields = ["memberId", "passTypeId", "startDate", "endDate", "visitsLeft", "price", "paid", "due", "status", "promisedDate"];
   const payments = write("Payment");
   const receiptRead = read("Payment", ["receiptNo"]);
@@ -146,7 +255,7 @@ export default async function handler(input, ctx) {
   if (input.path === "sell") {
     const body = input.body ?? {};
     const now = Date.now();
-    const member = items(await read("Member", ["fullName", "phone", "status"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(body.memberId ?? "") } }), "Members")[0];
+    const member = items(await read("Member", ["fullName", "phone", "status", "email"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(body.memberId ?? "") } }), "Members")[0];
     if (!member || member.studioId !== studioId || member.status === "archived") return answer(404, { error: "no_member" });
     const passType = items(await read("PassType", ["name", "kind", "durationDays", "visits", "price", "admissionFee", "isIntroOffer", "isActive"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(body.passTypeId ?? "") } }), "PassTypes")[0];
     if (!passType || passType.studioId !== studioId || passType.isActive === false) return answer(404, { error: "no_pass" });
@@ -173,6 +282,7 @@ export default async function handler(input, ctx) {
     await log("pass.sold", "MemberPass", memberPassId, null, { member: member.fullName, pass: passType.name, total: price.total, paid: Number(body.amount), due: price.due, endDate: dates.endDate });
     await log("payment.taken", "Payment", paymentId, null, { receiptNo, amount: Number(body.amount), method: "cash" });
     if (price.waived) await log("fee.waived", "MemberPass", memberPassId, null, { fee: passType.admissionFee, reason: waiveReason });
+    await sendReceipt({ member, passName: passType.name, receiptNo, amount: Number(body.amount), due: price.due, promisedDate: price.due > 0 ? body.promisedDate : null, endDate: dates.endDate, paymentId });
     return { memberPassId, paymentId, receiptNo, endDate: dates.endDate, total: price.total, paid: Number(body.amount), due: price.due };
   }
 
@@ -189,6 +299,9 @@ export default async function handler(input, ctx) {
     await write("MemberPass").update(pass.itemId, after);
     await log("payment.taken", "Payment", paymentId, null, { receiptNo, amount: Number(body.amount), method: "cash", memberPassId: pass.itemId });
     await log("due.changed", "MemberPass", pass.itemId, { paid: pass.paid, due: pass.due, promisedDate: pass.promisedDate ?? null }, after);
+    const member = items(await read("Member", ["fullName", "email"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: pass.memberId } }), "Members")[0];
+    const passType = items(await read("PassType", ["name"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: pass.passTypeId } }), "PassTypes")[0];
+    if (member) await sendReceipt({ member, passName: passType?.name ?? "pass", receiptNo, amount: Number(body.amount), due: after.due, promisedDate: after.promisedDate, endDate: pass.endDate, paymentId });
     return { paymentId, receiptNo, paid: after.paid, due: after.due };
   }
 
@@ -197,9 +310,11 @@ export default async function handler(input, ctx) {
     if (me.role !== "owner") return answer(403, { error: "owner_only" });
     const body = input.body ?? {};
     if (!voidReasonOk(body.reason)) return answer(400, { error: "reason_needed" });
-    const payment = items(await read("Payment", ["memberPassId", "amount", "receiptNo", "status"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(body.paymentId ?? "") } }), "Payments")[0];
+    const payment = items(await read("Payment", ["memberPassId", "memberId", "amount", "receiptNo", "status", "cashDayId"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(body.paymentId ?? "") } }), "Payments")[0];
     if (!payment || payment.studioId !== studioId) return answer(404, { error: "no_payment" });
     if (payment.status === "voided") return answer(400, { error: "already_voided" });
+    // FR-PAY-04: once the day's cash is closed, its payments are locked.
+    if (payment.cashDayId) return answer(400, { error: "day_closed" });
 
     const reason = String(body.reason).trim();
     await payments.update(payment.itemId, { status: "voided", voidReason: reason, voidedByStaffId: me.itemId, voidedAt: new Date().toISOString() });
@@ -210,7 +325,77 @@ export default async function handler(input, ctx) {
       await log("due.changed", "MemberPass", pass.itemId, { paid: pass.paid, due: pass.due }, after);
     }
     await log("payment.voided", "Payment", payment.itemId, { status: payment.status, amount: payment.amount, receiptNo: payment.receiptNo }, { status: "voided", reason });
+    const voidedFor = items(await read("Member", ["fullName"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: payment.memberId ?? "" } }), "Members")[0];
+    await notify({ to: await ownerEmails(), kind: "void-alert", memberId: payment.memberId, refId: payment.itemId,
+      text: counterText("void-alert", { studio: (await studioRow()).name ?? "", staff: me.fullName ?? "Staff", receiptNo: payment.receiptNo, amount: payment.amount, member: voidedFor?.fullName ?? "", reason }) });
     return { paymentId: payment.itemId, status: "voided" };
+  }
+
+  if (input.path === "closeday") {
+    const body = input.body ?? {};
+    const all = await listAll(read("Payment", ["amount", "receivedByStaffId", "status", "cashDayId"]), { studioId, receivedByStaffId: me.itemId }, "Payments");
+    const close = cashClose({ payments: all, staffId: me.itemId, counted: Number(body.counted), note: body.note });
+    if (!close.ok) return answer(400, { error: close.error, expected: close.expected, difference: close.difference });
+    if (close.open.length === 0 && Number(body.counted) === 0) return answer(400, { error: "nothing_to_close" });
+    const nowIso = new Date().toISOString();
+    const note = String(body.note ?? "").trim();
+    const cashDayId = savedId(await write("CashDay").create({
+      studioId, locationId: "", staffId: me.itemId, date: nowIso, expected: close.expected, counted: Number(body.counted),
+      difference: close.difference, note, closedAt: nowIso
+    }));
+    if (!cashDayId) return answer(500, { error: "close_not_saved" });
+    for (const p of close.open) await payments.update(p.itemId, { cashDayId });
+    await log("cash.closed", "CashDay", cashDayId, null, { expected: close.expected, counted: Number(body.counted), difference: close.difference, note, payments: close.open.length });
+    if (close.difference !== 0) {
+      await notify({ to: await ownerEmails(), kind: "cash-alert", memberId: "", refId: cashDayId,
+        text: counterText("cash-alert", { studio: (await studioRow()).name ?? "", staff: me.fullName ?? "Staff", difference: close.difference, expected: close.expected, counted: Number(body.counted), note }) });
+    }
+    return { cashDayId, expected: close.expected, counted: Number(body.counted), difference: close.difference, payments: close.open.length };
+  }
+
+  if (input.path === "checkin") {
+    const now = Date.now();
+    const nowIso = new Date(now).toISOString();
+    const member = items(await read("Member", ["fullName", "status", "homeLocationId"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(input.body?.memberId ?? "") } }), "Members")[0];
+    if (!member || member.studioId !== studioId || member.status === "archived") return answer(404, { error: "no_member" });
+    const studio = items(await read("Studio", ["timeZone", "graceDays", "opensAt", "closesAt"]).list({ pageNo: 1, pageSize: 1, filter: { studioId } }), "Studios")[0] ?? {};
+    const timeZone = studio.timeZone || "Asia/Dhaka";
+    const today = localDay(nowIso, timeZone);
+
+    // FR-SET-06: closed on a holiday.
+    const holiday = (await listAll(read("Holiday", ["date", "reason", "isArchived"]), { studioId, date: today }, "Holidays")).find((h) => !h.isArchived);
+    if (holiday) return answer(400, { error: "holiday", reason: holiday.reason });
+
+    const types = new Map((await listAll(read("PassType", ["name", "kind", "price"]), { studioId }, "PassTypes")).map((t) => [t.itemId, t]));
+    const passes = (await listAll(read("MemberPass", passFields), { studioId, memberId: member.itemId }, "MemberPasss"))
+      .map((p) => ({ ...p, kind: types.get(p.passTypeId)?.kind ?? "time" }));
+    const visitsToday = (await listAll(read("CheckIn", ["memberId", "at", "result"]), { studioId, memberId: member.itemId }, "CheckIns"))
+      .filter((c) => c.result !== "blocked" && localDay(c.at, timeZone) === today);
+    const decision = decideCheckIn({ passes, visitsToday, graceDays: Number(studio.graceDays ?? 0), now });
+    const due = livePasses(passes).reduce((sum, p) => sum + (p.due > 0 ? p.due : 0), 0);
+    const promisedDate = livePasses(passes).filter((p) => p.due > 0 && p.promisedDate).map((p) => p.promisedDate).sort()[0] ?? null;
+    if (decision.result === "already") return { result: "already", at: decision.at, due, promisedDate };
+
+    // Blocked visits are kept too, so the owner can see who was turned away.
+    const pass = decision.pass;
+    const checkInId = savedId(await write("CheckIn").create({
+      studioId, memberId: member.itemId, memberPassId: pass?.itemId ?? "", locationId: member.homeLocationId ?? "",
+      at: nowIso, byStaffId: me.itemId, result: decision.result
+    }));
+    if (!checkInId) return answer(500, { error: "checkin_not_saved" });
+    let visitsLeft = pass?.visitsLeft ?? 0;
+    if (decision.result !== "blocked" && pass?.kind === "visits") {
+      visitsLeft = Math.max(0, pass.visitsLeft - 1);
+      await write("MemberPass").update(pass.itemId, { visitsLeft });
+    }
+    const type = pass ? types.get(pass.passTypeId) : undefined;
+    return {
+      result: decision.result, reason: decision.reason, checkInId, at: nowIso,
+      passName: type?.name ?? "", kind: pass?.kind ?? "", endDate: pass?.endDate ?? null, visitsLeft,
+      daysOver: decision.daysOver ?? 0, graceLeft: decision.graceLeft ?? 0, renewPrice: type?.price ?? 0,
+      due, promisedDate, outsideHours: outsideHours(localTime(nowIso, timeZone), studio.opensAt, studio.closesAt),
+      opensAt: studio.opensAt ?? "", closesAt: studio.closesAt ?? ""
+    };
   }
 
   return answer(404, { error: "unknown_path" });

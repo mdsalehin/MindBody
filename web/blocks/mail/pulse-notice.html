@@ -1,0 +1,13 @@
+<!-- Template "pulse-notice" (purpose), language en-US. Saved with:
+     blocks mail template save --name pulse-notice --language en-US --configuration-id <default mail config> --subject "{{subject}}" --template-body "$(cat blocks/mail/pulse-notice.html)"
+     The functions fill subject, heading, message and studio. -->
+<div style="background:#f6f4f1;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1f2933">
+  <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e6e1da">
+    <div style="background:#e8743b;color:#ffffff;padding:16px 20px;font-size:18px;font-weight:bold">{{studio}}</div>
+    <div style="padding:20px">
+      <p style="font-size:16px;font-weight:bold;margin:0 0 10px">{{heading}}</p>
+      <p style="font-size:15px;line-height:1.5;margin:0">{{message}}</p>
+    </div>
+    <div style="padding:12px 20px;background:#faf8f5;color:#7b8794;font-size:12px">Sent by Pulse Studio for {{studio}}. Please don't reply to this email.</div>
+  </div>
+</div>

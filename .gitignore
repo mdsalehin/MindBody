@@ -15,3 +15,6 @@ dist/
 
 # Read-only snapshot written by `blocks pull`; the source of truth is the Blocks project.
 /blocks/
+
+# Personal Claude Code permissions
+.claude/settings.local.json

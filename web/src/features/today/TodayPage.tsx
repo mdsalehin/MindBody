@@ -5,6 +5,7 @@ import { HelpButton } from "../../shared/ui/HelpButton";
 import { useRecords } from "../studio/model";
 import { isSetupDone } from "../setup/setupProgress";
 import { hasAnyRole } from "../../lib/auth/roles";
+import { MessagesPanel } from "./MessagesPanel";
 import { useAppRoles } from "../../lib/auth/useAppRoles";
 import type { AppRole } from "../../lib/auth/roles";
 import { useT } from "../../lib/i18n/LocalizationProvider";
@@ -77,6 +78,7 @@ export function TodayPage() {
           <a className="icon-button start-link" href="/setup/start" onClick={go("/setup/start")}>{t("today.setupCard.open")} →</a>
         </div>
       ) : null}
+      {isOwner ? <MessagesPanel /> : null}
       {hasAnyRole(roles, ["owner", "frontdesk"]) ? <p className="alert alert-info">{t("today.numbersLater")}</p> : null}
     </section>
   );

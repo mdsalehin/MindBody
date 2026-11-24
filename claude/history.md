@@ -1,5 +1,96 @@
 # Mindbody — history (newest first)
 
+## 2026-11-24 — Phase 5.6: emails and morning reminders (deployed and verified)
+- **The user granted `blocks-logic::mail::send-any` to `pulse-service`** themselves. Re-run results:
+  - the 2 reminders sent, and a second run sent nothing;
+  - demo `cash`: Farhana's receipt sent, and the owner's cash-mismatch alert sent;
+  - demo `messages`: Nusrat's new 3-day expiry reminder sent, Farhana's due reminder not repeated, and her yopmail inbox opened.
+- Commit still blocked by the session's safety check; the user was given the command.
+- **Deployed after the user ran `blocks login`:**
+  - data rules (64 security entries / 47 policies; the machine key now reads Studio, PassType, Member, MemberPass and NoticeLog);
+  - mail template **`pulse-notice`** (en-US, itemId `53ce884d-8730-4e3c-bd05-cec32eca6102`, default SES config `ee01ceae-…`; placeholders `{{subject}}` `{{heading}}` `{{message}}` `{{studio}}`, matching the built-in templates' `{{Name}}` style);
+  - counter (receipts and owner alerts);
+  - **new function `notices`** `743ecbe8-e014-455c-8520-5536e8a7bb2b` (token auth, owner, workflow enabled; same API_URL / SVC_CLIENT_ID / secret variables as counter), id in `.env` as `VITE_NOTICES_FUNCTION_ID`;
+  - **workflow "Pulse morning reminders"** `5cae33723dda407bb94f3b93ee082886`, published, cron `0 1 * * *` (07:00 Dhaka if the scheduler is UTC — check the first run);
+  - 704 translation keys pushed.
+- **Found while testing:**
+  - `mail.send` answers 400 "There is no recipient" for addresses that aren't Blocks users. Mail now goes through **`mail.sendToAny`**, which worked with the owner's token. A reply of `isSuccess: false` counts as failed.
+  - The machine key gets **403 on sendToAny**: role `pulse-service` lacks the built-in permission **`blocks-logic::mail::send-any`** ("Send Mail To Any Address"). The grant is dry-run only; the IAM skill requires the human to approve that specific change. Until then every email from the functions is logged `failed` and nothing is sent.
+  - Bug fixed: a `failed` NoticeLog row blocked that reminder forever. Failed sends are now retried on the next run (test added).
+  - The notices run result carries `error` (status and message of the last failed send) for diagnosis.
+- **Checked:** owner "run" found exactly the 2 reminders the demo set up (Nusrat ends in 3 days, Farhana due yesterday). A second run sent nothing new once they were logged.
+- **Pending:** check the first scheduled run (time zone, and whether the secret variable resolves with no caller).
+- **Built and tested locally:**
+  - counter: after `sell` and `pay`, a receipt to the member; after `void` and a mismatched `closeday`, an alert to every active owner. Everything goes to NoticeLog, and a failed email never undoes the money action.
+  - notices: `remindersFor()` (expiry exactly 3 days out on the Dhaka calendar unless renewed; due on or after the promised day, once per promise).
+  - Today page (owner): "Messages today" with a "Send reminders now" button.
+  - Demo chapter `messages` with `prepareMessages()`: yopmail inboxes on Karim, Farhana and Nusrat; a fresh pass for Nusrat ending in 3 days, tagged `demo-notice`; Farhana's promise moved to yesterday.
+  - 104 tests pass; production build passes.
+
+## 2026-11-24 — Phase 5.5: activity log page
+- **`/activity`** (owner only) replaces "coming soon" (FR-SAFE-01):
+  - One plain sentence per AuditLog row, with who and when.
+  - Filters: day (default today, or "Show every day"), person, and kind (everything / money / staff and studio).
+  - Green edge for money rows, blue for staff rows.
+  - A line says nobody can change or delete the log, the owner included. Already enforced by the Data rules since 5.0.
+- `activityRules.ts`:
+  - `describe()` reads the JSON before/after of every action written today: pass.sold, payment.taken, payment.voided, due.changed, fee.waived, cash.closed, staff.invited/enabled/disabled, studio.created. Unknown actions show the bare action name.
+  - `filterLog()` does the filtering.
+  - 2 tests.
+- `AuditLog` store added. 25 keys added (686 in all), pushed. Demo chapter `activity` added.
+- **5.4 re-checked in dev:**
+  - The cash demo closed ৳4,900 against ৳5,000 expected (−৳100, with a reason). R-000001/2/5/6 are locked.
+  - `void` on R-000006 → 400 `day_closed`.
+  - The first demo run missed the reason field by its label; the chapter now uses plain selectors.
+- **Not yet watched:** the `activity` chapter. Chrome stopped answering while the user's PC was locked. The Blocks API also went slow, and the CLI reports its project token expired.
+- Production build passes; 98/98 tests.
+
+## 2026-11-24 — Phase 5.4: end-of-day cash close
+- **counter v4** adds `POST closeday { counted, note? }` (FR-PAY-04, BR-13):
+  - Pure rule `cashClose` (2 new tests). Expected = the caller's paid, not-voided payments that no close has covered yet (`cashDayId` empty). It is "since my last close", so a person can close more than once a day and nothing is missed.
+  - A difference needs a note of 3+ characters (`reason_needed`). Nothing open and 0 counted gives `nothing_to_close`.
+  - Writes CashDay with the machine key, stamps `cashDayId` on the covered payments, and logs `cash.closed`.
+  - `void` now refuses a payment whose day is closed (`day_closed`).
+  - Checked in dev: owner expected ৳4,000; "no reason" and "bad amount" were refused without writing.
+- **`/cash` page:**
+  - Shows the expected total and how many payments are open.
+  - Counted input with a live "Matches" / "৳X short" / "৳X extra". A reason field appears on a mismatch.
+  - One-line confirm, then done.
+  - History: the owner sees everyone's closes, the front desk their own. A difference shows as a red pill.
+- **Payments page:** a closed payment shows "Locked" instead of Void.
+- Model: `Payment.cashDayId` and a `CashDay` store. 31 keys added (661 in all), pushed. `cashRules.ts` mirrors the server's sum for the preview (1 test).
+- **Demo:**
+  - Chapter `cash`: take ৳500 from Farhana, close ৳100 short with a reason, then see "Locked" on Payments.
+  - `prepareCash()` puts Farhana's due back to ৳1,000 first, because a closed instalment can't be voided.
+- Owner alert on a mismatch: comes with 5.6 notices. For now the AuditLog row and the red pill show it.
+- **Commits blocked:** git commit was refused by the session's safety check while the user was away, so 5.3 and 5.4 are uncommitted in the working tree.
+
+## 2026-11-24 — Phase 5.3: check-in at the door
+- **counter v3** adds `POST checkin { memberId }` (FR-CHK-01, 02, 04; BR-16):
+  - Pure rule `decideCheckIn` (4 new tests):
+    - **ok**: a pass running now, with visits left for a visits pass;
+    - **grace**: the last pass ended no more than the studio's `graceDays` ago, so the member is let in with a warning;
+    - **blocked**: expired, no_visits or no_pass;
+    - **already**: the member already came in today (studio time zone). Nothing is written and nothing is counted.
+  - Writes a CheckIn row with the machine key, blocked visits included. Takes one visit off a visits pass.
+  - Holiday today → 400 `holiday`, nothing written.
+  - Outside opening hours: allowed, with a note.
+  - Also returns the member's total due and promised date.
+  - Checked in dev: Karim ok → already; Rahim (no pass) blocked and kept.
+- **`/check-in` page** replaces "coming soon":
+  - Search by last 4 digits or name, then one tap.
+  - Large photo (FR-SAFE-05).
+  - Green, yellow or red banner, with due in red.
+  - "Renew now" / "Sell a pass" opens `/sell?member=<id>` with the member chosen. SellPage reads `?member=`.
+  - Today's list shows In, In (grace) and Turned away.
+  - A banner shows when today is a holiday.
+- CheckIn store added to `model.ts`. 28 keys added (630 in all), pushed to Blocks.
+- **Demo:**
+  - Chapter `checkin`.
+  - `scripts/demo/prepare.mjs` resets two demo passes on each run, tagged `soldByStaffId: "demo-checkin"`: Tanvir ended 10 days ago (red), Sumaiya ended yesterday (yellow when grace ≥ 1).
+- Not done: QR scan (FR-CHK-01 second criterion); photo consent prompt and women-only photo rule (FR-SAFE-05, M3).
+- Front desk check-ins still need the frontdesk role on the machine-key secret's access list.
+
 ## 2026-11-24 — 5.2 Payments, void, dues, instalments
 - **counter v2:**
   - Receipts come from one `takePayment` helper.

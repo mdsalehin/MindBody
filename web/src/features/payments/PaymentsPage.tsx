@@ -1,4 +1,4 @@
-import { Ban, Banknote, CheckCircle2 } from "lucide-react";
+import { Ban, Banknote, CheckCircle2, Lock } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -32,6 +32,7 @@ const ERRORS: Record<string, TranslationKey> = {
   reason_needed: "payments.error.reason",
   owner_only: "payments.error.ownerOnly",
   already_voided: "payments.error.alreadyVoided",
+  day_closed: "payments.error.dayClosed",
   network: "staff.error.network"
 };
 const errorText = (t: (key: TranslationKey) => string, caught: unknown) => t(ERRORS[caught instanceof FunctionError ? caught.code : ""] ?? "staff.error.unknown");
@@ -81,7 +82,9 @@ export function PaymentsPage() {
               { key: "status", header: t("staff.col.status"), render: (p) => p.status === "voided"
                 ? <span className="pill pill-neutral" title={p.voidReason}>{t("payments.voided")}: {p.voidReason}</span>
                 : <span className="pill pill-good">{t("payments.paid")}</span> },
-              ...(isOwner ? [{ key: "void", header: "", render: (p: PaymentRow) => p.status === "voided" ? null : (
+              ...(isOwner ? [{ key: "void", header: "", render: (p: PaymentRow) => p.status === "voided" ? null : p.cashDayId ? (
+                <span className="muted-text" title={t("payments.lockedHint")}><Lock size={14} aria-hidden="true" /> {t("payments.locked")}</span>
+              ) : (
                 <button className="link-button" onClick={() => setVoiding(p)}><Ban size={14} aria-hidden="true" /> {t("payments.void")}</button>
               ) }] : [])
             ]}

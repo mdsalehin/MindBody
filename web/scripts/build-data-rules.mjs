@@ -14,23 +14,24 @@ const SERVICE = ["pulse-service"];
 // table: [read, write+edit]. "Server only" tables are owner-writable until the
 // phase 5 Logic Functions exist; then their write role replaces OWNER here.
 const TABLES = {
-  Studio: [STAFF, OWNER],
+  // Phase 5.6: the morning reminders run with no user, so the machine key reads these too.
+  Studio: [[...STAFF, ...SERVICE], OWNER],
   Location: [STAFF, OWNER],
   Room: [STAFF, OWNER],
   StaffMember: [STAFF, OWNER],
-  PassType: [STAFF, OWNER],
+  PassType: [[...STAFF, ...SERVICE], OWNER],
   ClassType: [STAFF, OWNER],
   ScheduleRule: [STAFF, OWNER],
   ClassSession: [STAFF, OWNER],
   Holiday: [STAFF, OWNER],
-  Member: [["owner", "frontdesk", "instructor"], DESK],
+  Member: [["owner", "frontdesk", "instructor", ...SERVICE], DESK],
   // [read, write, edit]; edit defaults to write, and [] means nobody may edit.
   // MemberPass: the owner also writes (Excel import, adding a holiday to running passes).
-  MemberPass: [DESK, [...SERVICE, "owner"]],
+  MemberPass: [[...DESK, ...SERVICE], [...SERVICE, "owner"]],
   Payment: [DESK, SERVICE],
   CashDay: [DESK, SERVICE],
   CheckIn: [DESK, SERVICE],
-  NoticeLog: [DESK, SERVICE],
+  NoticeLog: [[...DESK, ...SERVICE], SERVICE],
   // FR-SAFE-01: only the server functions write the log (studio-admin, staff-access and the money
   // functions, with the machine key); only owners read it; nobody, not even the owner, can edit it.
   AuditLog: [["owner"], SERVICE, []],

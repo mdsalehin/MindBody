@@ -5,6 +5,7 @@ import { blocksClient } from "./client";
 // for a signed-in user with the roles its trigger demands.
 export const STAFF_ACCESS_FUNCTION_ID = (import.meta.env.VITE_STAFF_ACCESS_FUNCTION_ID as string | undefined) ?? "";
 export const COUNTER_FUNCTION_ID = (import.meta.env.VITE_COUNTER_FUNCTION_ID as string | undefined) ?? "";
+export const NOTICES_FUNCTION_ID = (import.meta.env.VITE_NOTICES_FUNCTION_ID as string | undefined) ?? "";
 export const SCHEDULE_FUNCTION_ID = (import.meta.env.VITE_SCHEDULE_FUNCTION_ID as string | undefined) ?? "";
 export const STUDIO_ADMIN_FUNCTION_ID = (import.meta.env.VITE_STUDIO_ADMIN_FUNCTION_ID as string | undefined) ?? "";
 

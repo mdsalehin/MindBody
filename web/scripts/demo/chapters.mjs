@@ -8,6 +8,8 @@ import path from "node:path";
 // Each chapter gets `t` (see run.mjs): caption, go, press, type, pick, glow, menu, signIn,
 // signOut, waitFor, pause, ev, byText, field.
 
+import { prepareCash, prepareCheckIn, prepareMessages } from "./prepare.mjs";
+
 const OWNER = "test-owner.pulse@example.com";
 const DESK = "test-frontdesk.pulse@example.com";
 const INSTRUCTOR = "test-instructor.pulse@example.com";
@@ -289,6 +291,43 @@ export const chapters = [
     }
   },
   {
+    name: "checkin",
+    title: "দরজায় চেক-ইন: সবুজ, হলুদ, লাল",
+    async run(t) {
+      const ready = await prepareCheckIn().catch(() => []);
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      const find = async (text) => {
+        if (await t.ev(`!!document.querySelector('.checkin-result')`)) { await t.press(t.byText(".checkin-result button", "Next member")); await t.sleep(600); }
+        await t.type(`document.querySelector('.checkin-search input')`, text); await t.sleep(900); await t.redraw(); await t.pause(1500);
+        await t.press(`document.querySelector('.sell-matches button')`);
+        await t.waitFor(`!!document.querySelector('.checkin-result[class*="is-"]')`, 40000); await t.redraw();
+        return t.ev(`[...document.querySelector('.checkin-result').classList].find(c => c.startsWith('is-'))`);
+      };
+      await t.caption("Check-in: ফোনের শেষ ৪ সংখ্যা দিয়ে এক চাপে", "মেম্বারের বড় ছবি দেখে মিলিয়ে নিন, যাতে কেউ অন্যের কার্ডে না ঢোকে।");
+      await t.menu("Check-in", "/check-in"); await t.waitFor(`!!document.querySelector('.checkin-find')`); await t.pause(3000);
+
+      let shown = await find("3420");
+      await t.caption(shown === "is-ok" ? "সবুজ ✓ চেক-ইন হয়েছে" : "আজ আগেই এসেছেন", "Karim-এর মাসিক পাস চালু। কবে পর্যন্ত চলবে সেটাও দেখায়।", true); await t.pause(5000);
+      shown = await find("3420");
+      await t.caption("একই দিনে আবার এলে?", "\"আজ …-এ এসেছেন\" দেখায়, ভিজিট দুইবার গোনে না।", true); await t.pause(5000);
+
+      if (ready.includes("Sumaiya Akter")) {
+        shown = await find("Sumaiya");
+        await t.caption(shown === "is-grace" ? "হলুদ: মেয়াদ গতকাল শেষ, কিন্তু ছাড়ের দিন চলছে" : "লাল: মেয়াদ শেষ", shown === "is-grace" ? "ঢুকতে দেওয়া হলো, সাথে সতর্কতা: নবায়ন করতে বলুন।" : "এই স্টুডিওতে ছাড়ের দিন নেই, তাই ঢোকা হলো না।", true); await t.pause(5500);
+      }
+      if (ready.includes("Tanvir Ahmed")) {
+        await find("Tanvir");
+        await t.caption("লাল: মেয়াদ শেষ ১০ দিন আগে", "ঢোকা হলো না, কিন্তু এই চেষ্টাও তালিকায় থাকে। পাশে \"এখনই নবায়ন\" বোতাম।", true);
+        await t.glow(t.byText(".checkin-result button", "Renew now")); await t.pause(5000);
+        await t.press(t.byText(".checkin-result button", "Renew now")); await t.waitFor(`!!document.querySelector('.sell-member')`, 20000); await t.redraw();
+        await t.caption("এক চাপে বিক্রির পাতায়, মেম্বার আগে থেকেই বাছা", "এখান থেকে পাস বেছে টাকা নিলেই নবায়ন হয়ে যায়।", true); await t.pause(5500);
+        await t.menu("Check-in", "/check-in"); await t.waitFor(`!!document.querySelector('.checkin-find')`);
+      }
+      await t.ev(`document.querySelector('.checkin-list, .payments-sub')?.scrollIntoView({ block: "center", behavior: "smooth" }), 1`);
+      await t.caption("আজকের তালিকা", "কে কখন এলেন: সবুজ ঢুকেছেন, হলুদ ছাড়ে, লাল ফেরত।", true); await t.pause(6000);
+    }
+  },
+  {
     name: "payments",
     title: "টাকার তালিকা, বকেয়া, কিস্তি আর বাতিল",
     async run(t) {
@@ -319,6 +358,80 @@ export const chapters = [
       await t.press(`[...document.querySelectorAll('.form-actions button.primary-button')].pop()`); await t.waitFor(`!document.querySelector('[role=dialog], .modal')`, 40000); await t.sleep(1500); await t.redraw();
       await t.caption("বাতিল টাকা তালিকায় থেকে গেল, কাটা দাগসহ", "আজকের মোট থেকে বাদ পড়েছে।", true);
       await t.glow(`document.querySelector('.voided')?.closest('tr')`); await t.pause(6000);
+    }
+  },
+  {
+    name: "cash",
+    title: "দিনের শেষে ক্যাশ জমা আর তালা",
+    async run(t) {
+      await prepareCash().catch(() => false);
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      await t.caption("দিনের মধ্যে টাকা নেওয়া হলো", "Farhana-র কাছ থেকে ৳500 কিস্তি নিচ্ছি, যাতে জমা দেওয়ার মতো কিছু থাকে।");
+      await t.menu("Payments", "/payments"); await t.waitFor(`!!document.querySelector('.payments-day')`); await t.pause(1500);
+      await t.press(t.byText("button", "Take payment")); await t.waitFor(`!!document.querySelector('[role=dialog], .modal')`); await t.redraw();
+      await t.type(`${t.field("Paid now (৳)")}.querySelector('input')`, "500");
+      if (await t.waitFor(`!!document.querySelector('.modal input[type=date], [role=dialog] input[type=date]')`, 3000)) {
+        const promised = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+        await t.ev(`(() => { const el = document.querySelector('.modal input[type=date], [role=dialog] input[type=date]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(promised)}); el.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+      }
+      await t.press(t.byText(".modal button, [role=dialog] button", "Check and save")); await t.waitFor(`!!document.querySelector('.sell-confirm')`); await t.redraw(); await t.pause(1500);
+      await t.press(t.byText(".sell-confirm button", "Yes, save")); await t.waitFor(`document.body.innerText.includes('Receipt R-')`, 40000); await t.redraw(); await t.pause(2500);
+      await t.press(t.byText(".modal button, [role=dialog] button", "Close")); await t.pause(1000);
+
+      await t.caption("Cash: দিনের শেষে হাতের টাকা গুনে জমা", "App দেখায় কত থাকার কথা: শেষ জমার পর যত নগদ নেওয়া হয়েছে, বাতিলগুলো বাদে।");
+      await t.menu("Cash", "/cash"); await t.waitFor(`!!document.querySelector('.cash-close')`); await t.sleep(1500); await t.redraw();
+      await t.glow(`document.querySelector('.cash-expected')`); await t.pause(5000);
+      const expected = Number(String(await t.ev(`document.querySelector('.cash-expected b')?.textContent ?? "0"`)).replace(/\D/g, ""));
+      await t.type(`document.querySelector('.cash-close input[type=number]')`, String(Math.max(0, expected - 100))); await t.sleep(800); await t.redraw();
+      await t.caption("গুনে ৳100 কম পাওয়া গেল", "সাথে সাথে লাল লেখা: কত কম। কারণ না লিখলে জমা হয় না (BR-13)।", true);
+      await t.glow(`document.querySelector('.cash-diff')`); await t.pause(5000);
+      await t.type(`document.querySelector('.cash-close input:not([type=number])')`, "Gave 100 taka extra change by mistake"); await t.pause(1500);
+      await t.press(`document.querySelector('.cash-close .form-actions .primary-button')`); await t.waitFor(`!!document.querySelector('.sell-confirm')`); await t.redraw();
+      await t.caption("জমার আগে এক লাইনে মিলিয়ে নেওয়া", "এরপর এই টাকাগুলো আর বদলানো বা বাতিল করা যাবে না।", true); await t.pause(5000);
+      await t.press(t.byText(".sell-confirm button", "Yes, close")); await t.waitFor(`document.body.innerText.includes('Cash closed')`, 40000); await t.redraw();
+      await t.caption("জমা হলো, পার্থক্যসহ", "Owner নিচের তালিকায় প্রতিটা জমা, পার্থক্য আর কারণ দেখেন।", true); await t.pause(4500);
+      await t.ev(`document.querySelector('.payments-sub')?.scrollIntoView({ block: "start", behavior: "smooth" }), 1`); await t.pause(4500);
+
+      await t.caption("জমা দেওয়া টাকা এখন তালাবদ্ধ", "Payments-এ \"Void\" বোতামের জায়গায় \"Locked\": এগুলো আর বাতিল করা যায় না।");
+      await t.menu("Payments", "/payments"); await t.waitFor(`!!document.querySelector('.payments-day')`); await t.sleep(1000); await t.redraw();
+      await t.glow(t.byText(".payments-day span", "Locked")); await t.pause(6000);
+    }
+  },
+  {
+    name: "activity",
+    title: "কাজের খাতা: কে কখন কী করলেন",
+    async run(t) {
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      await t.caption("Activity: কাজের খাতা, শুধু Owner দেখেন", "প্রতিটা বিক্রি, টাকা, বাতিল, ক্যাশ জমা আর স্টাফের বদল server নিজে লেখে।");
+      await t.menu("Activity", "/activity"); await t.waitFor(`!!document.querySelector('.activity-filters')`); await t.sleep(1500); await t.redraw(); await t.pause(4000);
+      await t.glow(`document.querySelector('.activity-lock')`);
+      await t.caption("এই খাতা কেউ বদলাতে বা মুছতে পারেন না", "Owner-ও না। Blocks-এর data rule-এ লেখার অনুমতি শুধু server-এর।", true); await t.pause(5000);
+      await t.pick("What", "money"); await t.sleep(800); await t.redraw();
+      await t.caption("শুধু টাকার কাজ", "রসিদ নম্বর, বাতিলের কারণ, ক্যাশ জমার পার্থক্য: সব এক জায়গায়।", true);
+      await t.glow(`[...document.querySelectorAll('.activity-what')].find(e => /Voided|Closed cash/.test(e.textContent))`); await t.pause(5500);
+      await t.pick("What", "staff"); await t.sleep(800); await t.press(t.byText(".activity-filters button", "Show every day")); await t.sleep(1200); await t.redraw();
+      await t.caption("স্টাফের বদল, সব দিনের", "কাকে invite করা হলো, কাকে বন্ধ বা চালু করা হলো।", true); await t.pause(5500);
+      await t.pick("What", "all");
+    }
+  },
+  {
+    name: "messages",
+    title: "রসিদ, মনে করানো আর Owner-কে খবর (email)",
+    async run(t) {
+      const ready = await prepareMessages().catch(() => ({}));
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      await t.go("/", `!!document.querySelector('.messages')`); await t.sleep(1000);
+      await t.glow(`document.querySelector('.messages')`);
+      await t.caption("Today পাতায় \"আজকের বার্তা\"", "টাকা নিলে রসিদ যায়; প্রতিদিন সকাল ৭টায় মনে করানো যায়; বাতিল বা ক্যাশ না মিললে Owner email পান।"); await t.pause(5500);
+      await t.caption("সকাল ৭টা পর্যন্ত অপেক্ষা না করে এখনই চালাই", ready.nusrat ? "Nusrat-এর পাস ৩ দিন পরে শেষ, Farhana-র বকেয়ার তারিখ গতকাল ছিল।" : "যাদের আজ মনে করানোর কথা, তাদের email যাবে।");
+      await t.press(t.byText(".messages button", "Send reminders now")); await t.waitFor(`!!document.querySelector('.messages-result')`, 40000); await t.sleep(1500); await t.redraw();
+      await t.glow(`document.querySelector('.messages-result')`);
+      await t.caption("কতজনকে গেল, কার email নেই", "প্রতিটা বার্তা NoticeLog-এ লেখা থাকে, তাই একই বার্তা দুইবার যায় না।", true); await t.pause(6000);
+      await t.ev(`document.querySelector('.messages ul')?.scrollIntoView({ block: "center", behavior: "smooth" }), 1`); await t.pause(4000);
+
+      await t.caption("মেম্বারের inbox-এ আসল email", "পরীক্ষার জন্য yopmail.com-এর খোলা inbox: pulse-nusrat@yopmail.com");
+      await t.ev(`(location.href = "https://yopmail.com/?pulse-nusrat", 1)`); await t.sleep(6000); await t.redraw(); await t.pause(7000);
+      await t.go("/", `!!document.querySelector('.messages')`); await t.pause(1500);
     }
   },
   {

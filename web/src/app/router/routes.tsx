@@ -17,6 +17,9 @@ import { SetupWizardPage } from "../../features/setup/SetupWizardPage";
 import { MembersPage } from "../../features/members/MembersPage";
 import { PassesPage } from "../../features/passes/PassesPage";
 import { SellPage } from "../../features/sell/SellPage";
+import { CheckInPage } from "../../features/checkin/CheckInPage";
+import { CashPage } from "../../features/cash/CashPage";
+import { ActivityPage } from "../../features/activity/ActivityPage";
 import { PaymentsPage } from "../../features/payments/PaymentsPage";
 import { comingSoon } from "../../features/soon/ComingSoonPage";
 import { RoleGate } from "./RoleGate";
@@ -26,13 +29,13 @@ import { StudioProvider } from "../../lib/studio/StudioProvider";
 // Every page; which roles may open each one is in app/layout/navItems.ts.
 const protectedRoutes = {
   "/": TodayPage,
-  "/check-in": comingSoon("nav.checkIn", "soon.about.checkIn", 5),
+  "/check-in": CheckInPage,
   "/sell": SellPage,
   "/members": MembersPage,
   "/payments": PaymentsPage,
-  "/cash": comingSoon("nav.cash", "soon.about.cash", 5),
+  "/cash": CashPage,
   "/passes": PassesPage,
-  "/activity": comingSoon("nav.activity", "soon.about.activity", 5),
+  "/activity": ActivityPage,
   "/admin/studios": AdminStudiosPage,
   "/setup/start": StartPage,
   "/setup/wizard": SetupWizardPage,
