@@ -13,6 +13,7 @@
 - Nothing is hard-deleted (data rules keep delete closed). "Purged after 30 days" means the item drops out of the bin and can't be restored from the app.
 - 19 keys added (840 in all), pushed. 126 tests pass.
 - **Demo:** chapter `undo`. Shakil removed → Undo → back on the list. Rakib removed → 8 s pass → found in the Bin → Restore → back on Members. Every step is checked; played clean in a visible window.
+- The `freeze` chapter (freeze, upgrade, refund), pending since Blocks was slow, played clean in a visible window with every save checked.
 - **Milestone 1's demo features are all done:** WhatsApp help, installable app, shortcuts, back-dated entries, Undo. What's left in M1 needs outside services (OTP, SMS, bKash) and stays out of the demo.
 
 ## 2026-11-24 — Milestone 1: back-dated paper entries (FR-PAY-08)
