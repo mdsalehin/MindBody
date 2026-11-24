@@ -8,7 +8,7 @@ import path from "node:path";
 // Each chapter gets `t` (see run.mjs): caption, go, press, type, pick, glow, menu, signIn,
 // signOut, waitFor, pause, ev, byText, field.
 
-import { prepareCash, prepareCheckIn, prepareMessages } from "./prepare.mjs";
+import { prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages } from "./prepare.mjs";
 
 const OWNER = "test-owner.pulse@example.com";
 const DESK = "test-frontdesk.pulse@example.com";
@@ -330,6 +330,59 @@ export const chapters = [
       }
       await t.ev(`document.querySelector('.checkin-list, .payments-sub')?.scrollIntoView({ block: "center", behavior: "smooth" }), 1`);
       await t.caption("আজকের তালিকা", "কে কখন এলেন: সবুজ ঢুকেছেন, হলুদ ছাড়ে, লাল ফেরত।", true); await t.pause(6000);
+    }
+  },
+  {
+    name: "freeze",
+    title: "পাস freeze আর টাকা ফেরত",
+    async run(t) {
+      // Demo data first; one retry, and the reason printed if Blocks still refuses.
+      const ready = await prepareFreezeRefund().catch(() => prepareFreezeRefund()).catch((e) => { console.log(`    demo data not ready: ${e?.message ?? e}`); return []; });
+      if (ready.length === 0) { await t.caption("Demo-র ডেটা তৈরি হয়নি", "Blocks থেকে সাড়া আসেনি; একটু পরে আবার চালান।", true); await t.pause(4000); return; }
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      const openPasses = async (name) => {
+        await t.menu("Members", "/members"); await t.waitFor(`!!document.querySelector('input[type=search]')`);
+        await t.type(`document.querySelector('input[type=search]')`, name); await t.sleep(900); await t.redraw();
+        await t.press(`[...document.querySelectorAll('tr')].find(r => r.textContent.includes(${JSON.stringify(name)}))?.querySelector('.row-actions button')`);
+        await t.waitFor(`!!document.querySelector('.member-pass-list')`, 20000); await t.sleep(800); await t.redraw();
+      };
+
+      if (ready.includes("Mehedi Hasan")) {
+        await t.caption("মেম্বার কিছুদিন আসতে পারবেন না? পাস freeze", "Members → মেম্বারের \"Passes\" → Freeze। যত দিন বন্ধ, মেয়াদ তত দিন বাড়ে।");
+        await openPasses("Mehedi");
+        await t.press(t.byText(".member-pass button", "Freeze")); await t.waitFor(`!!document.querySelector('.member-pass-form')`); await t.redraw(); await t.pause(2500);
+        await t.press(t.byText(".member-pass-form button", "Check and save")); await t.waitFor(`!!document.querySelector('.sell-confirm')`); await t.redraw();
+        await t.caption("Save-এর আগে এক লাইনে: কবে শেষ হতো, এখন কবে হবে", "পাসের ধরনে যত দিন আর যত ফি ঠিক করা, তার বাইরে যাওয়া যায় না।", true); await t.pause(5500);
+        await t.press(t.byText(".sell-confirm button", "Yes, freeze")); await t.waitFor(`!!document.querySelector('.member-passes .alert')`, 40000); await t.sleep(1000); await t.redraw();
+        await t.glow(`document.querySelector('.member-pass.is-frozen')`);
+        await t.caption("পাস এখন \"বন্ধ রাখা\", মেয়াদ বাড়ল", "ফি নগদে, আলাদা রসিদসহ।", true); await t.pause(5500);
+        await t.press(t.byText(".modal button, [role=dialog] button", "Close")); await t.sleep(800);
+
+        await t.caption("বন্ধ থাকার সময় চেক-ইন?", "দরজায় খুঁজলে বলে দেয় কবে পর্যন্ত বন্ধ।");
+        await t.menu("Check-in", "/check-in"); await t.waitFor(`!!document.querySelector('.checkin-find')`);
+        await t.type(`document.querySelector('.checkin-search input')`, "Mehedi"); await t.sleep(900); await t.redraw();
+        await t.press(`document.querySelector('.sell-matches button')`); await t.waitFor(`!!document.querySelector('.checkin-result[class*="is-"]')`, 40000); await t.redraw();
+        await t.caption("চেক-ইন হলো না: পাস বন্ধ রাখা", "freeze শেষ হলে নিজে থেকেই আবার চলবে।", true); await t.pause(5500);
+      }
+
+      if (ready.includes("Imran Kabir")) {
+        await t.caption("টাকা ফেরত: শুধু Owner, কারণ লিখে", "Imran অন্য শহরে চলে যাচ্ছেন। ৳500 ফেরত, আর পাসটা আজই বন্ধ।");
+        await openPasses("Imran");
+        await t.press(t.byText(".member-pass button", "Refund")); await t.waitFor(`!!document.querySelector('.member-pass-form')`); await t.redraw();
+        await t.type(`document.querySelector('.member-pass-form input[type=number]')`, "500");
+        await t.type(`document.querySelectorAll('.member-pass-form input:not([type=number]):not([type=checkbox])')[0]`, "Moving to Chattogram");
+        await t.ev(`document.querySelector('.member-pass-form input[type=checkbox]')?.click(), 1`); await t.sleep(600); await t.redraw(); await t.pause(2000);
+        await t.press(t.byText(".member-pass-form button", "Check and save")); await t.waitFor(`!!document.querySelector('.sell-confirm')`); await t.redraw();
+        await t.caption("এক লাইনে মিলিয়ে নেওয়া", "কত টাকা, কাকে, কেন, আর পাস আজই শেষ।", true); await t.pause(5000);
+        await t.press(t.byText(".sell-confirm button", "Yes, refund")); await t.waitFor(`!!document.querySelector('.member-passes .alert')`, 40000); await t.sleep(1000); await t.redraw();
+        await t.glow(`document.querySelector('.member-pass.is-cancelled')`);
+        await t.caption("ফেরত হলো, পাস \"বাতিল\"", "ফেরতের আলাদা স্লিপ; কাজের খাতায় লেখা।", true); await t.pause(5000);
+        await t.press(t.byText(".modal button, [role=dialog] button", "Close")); await t.sleep(800);
+
+        await t.caption("Payments-এ ফেরত লাল, বিয়োগ চিহ্নসহ", "দিনের আয় আর ক্যাশ জমার হিসাবে নিজে থেকেই বাদ যায়।");
+        await t.menu("Payments", "/payments"); await t.waitFor(`!!document.querySelector('.payments-day')`); await t.sleep(1000); await t.redraw();
+        await t.glow(`document.querySelector('.refund-amount')?.closest('tr')`); await t.pause(6000);
+      }
     }
   },
   {

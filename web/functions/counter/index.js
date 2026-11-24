@@ -8,6 +8,8 @@
 //        -> { paymentId, status: "voided" }
 // POST closeday { counted, note? }                   hand over the cash taken since the last close (FR-PAY-04, BR-13)
 //        -> { cashDayId, expected, counted, difference, payments }   a difference needs a note; closed payments can't be voided
+// POST freeze { memberPassId, days }                 freeze a running pass; end date moves; fee charged (FR-PAS-04)
+// POST refund { memberPassId, amount, reason, endPass? }   owner only: money back, optionally ends the pass (FR-PAY-05)
 // POST exported { what: ["members"|"passes"|"payments"|"visits"], rows }   owner only: logs an export (FR-REP-02)
 // POST checkin { memberId }                         a visit at the desk: ok, grace, blocked or already (FR-CHK-01…04)
 //        -> { result, reason?, at, passName, endDate, visitsLeft, daysOver, graceLeft, renewPrice, due, outsideHours }
@@ -88,6 +90,39 @@ export function passAfterVoid(pass, amount) {
 /** A void needs a reason of a few words. */
 export const voidReasonOk = (reason) => String(reason ?? "").trim().length >= 3;
 
+/**
+ * A freeze (FR-PAS-04): the pass type must allow it, the pass must be running now and not
+ * already frozen, and the days can't go past what the pass type allows in total. The end date
+ * moves by the frozen days, so no paid day is lost; the pass type's freeze fee is charged.
+ */
+export function planFreeze({ pass, passType, days, now }) {
+  if (!passType?.allowFreeze) return { ok: false, error: "freeze_not_allowed" };
+  if (pass.status === "cancelled") return { ok: false, error: "not_running" };
+  if (pass.frozenUntil && Date.parse(pass.frozenUntil) > now) return { ok: false, error: "already_frozen" };
+  if (!(Date.parse(pass.startDate) <= now && Date.parse(pass.endDate) >= now)) return { ok: false, error: "not_running" };
+  const left = (passType.maxFreezeDays ?? 0) - (pass.frozenDays ?? 0);
+  if (!Number.isInteger(days) || days < 1 || days > left) return { ok: false, error: "bad_days", left: Math.max(0, left) };
+  return {
+    ok: true, fee: passType.freezeFee > 0 ? passType.freezeFee : 0,
+    after: {
+      frozenFrom: new Date(now).toISOString(), frozenUntil: new Date(now + days * DAY).toISOString(),
+      endDate: new Date(Date.parse(pass.endDate) + days * DAY).toISOString(), frozenDays: (pass.frozenDays ?? 0) + days
+    }
+  };
+}
+
+/**
+ * A refund (FR-PAY-05, owner only): money paid back, with a reason, never more than the pass
+ * has been paid. "End the pass" also cancels it today and clears what was still due.
+ */
+export function planRefund({ pass, amount, reason, endPass, now }) {
+  if (!voidReasonOk(reason)) return { ok: false, error: "reason_needed" };
+  if (!Number.isInteger(amount) || amount <= 0 || amount > pass.paid) return { ok: false, error: "bad_amount", max: pass.paid };
+  const after = { paid: pass.paid - amount };
+  if (endPass) Object.assign(after, { status: "cancelled", endDate: new Date(now).toISOString(), due: 0, promisedDate: null });
+  return { ok: true, after };
+}
+
 /** The local day "yyyy-mm-dd" and time "HH:MM" of an instant in the studio's time zone. */
 export const localDay = (iso, timeZone) => new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
 export const localTime = (iso, timeZone) => new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
@@ -102,11 +137,14 @@ export const outsideHours = (time, opensAt, closesAt) => Boolean(opensAt && clos
  * - Already in today: "already", with the first time. Not counted again.
  * - A pass running now (with visits left, for a visits pass): "ok".
  * - The last pass ended no more than graceDays ago: "grace", let in with a warning.
- * - Otherwise "blocked": expired, no_visits or no_pass.
+ * - A frozen pass: "blocked" with reason "frozen" until the freeze ends (FR-PAS-04).
+ * - Otherwise "blocked": expired, no_visits or no_pass. Cancelled passes don't count.
  */
 export function decideCheckIn({ passes, visitsToday, graceDays, now }) {
   if (visitsToday.length) return { result: "already", at: visitsToday.map((v) => v.at).sort()[0] };
-  const live = livePasses(passes);
+  const live = livePasses(passes).filter((p) => p.status !== "cancelled");
+  const frozen = live.find((p) => p.frozenFrom && p.frozenUntil && Date.parse(p.frozenFrom) <= now && Date.parse(p.frozenUntil) > now);
+  if (frozen) return { result: "blocked", reason: "frozen", pass: frozen, frozenUntil: frozen.frozenUntil };
   const usable = (p) => p.kind !== "visits" || p.visitsLeft > 0;
   const current = live.filter((p) => Date.parse(p.startDate) <= now && Date.parse(p.endDate) >= now);
   const running = current.find(usable);
@@ -234,7 +272,7 @@ export default async function handler(input, ctx) {
     await notify({ to: member.email ? [member.email] : [], kind: "receipt", memberId: member.itemId, refId: paymentId, text });
   }
 
-  const passFields = ["memberId", "passTypeId", "startDate", "endDate", "visitsLeft", "price", "paid", "due", "status", "promisedDate"];
+  const passFields = ["memberId", "passTypeId", "startDate", "endDate", "visitsLeft", "price", "paid", "due", "status", "promisedDate", "frozenFrom", "frozenUntil", "frozenDays"];
   const payments = write("Payment");
   const receiptRead = read("Payment", ["receiptNo"]);
 
@@ -242,7 +280,7 @@ export default async function handler(input, ctx) {
   // number, the later one moves to the next free number (checked after saving).
   async function takePayment(row) {
     let receiptNo = nextReceiptNo((await listAll(receiptRead, { studioId }, "Payments")).map((p) => p.receiptNo));
-    const paymentId = savedId(await payments.create({ ...row, studioId, receiptNo, method: "cash", receivedByStaffId: me.itemId, receivedAt: new Date().toISOString(), cashDayId: "", status: "paid", voidReason: "", voidedByStaffId: "" }));
+    const paymentId = savedId(await payments.create({ ...row, studioId, receiptNo, method: "cash", receivedByStaffId: me.itemId, receivedAt: new Date().toISOString(), cashDayId: "", status: "paid", voidReason: "", voidedByStaffId: "", kind: row.kind ?? "payment", note: row.note ?? "" }));
     if (!paymentId) return {};
     for (let attempt = 0; attempt < 3; attempt++) {
       const same = (await listAll(receiptRead, { studioId, receiptNo }, "Payments")).map((p) => p.itemId).sort();
@@ -311,15 +349,16 @@ export default async function handler(input, ctx) {
     if (me.role !== "owner") return answer(403, { error: "owner_only" });
     const body = input.body ?? {};
     if (!voidReasonOk(body.reason)) return answer(400, { error: "reason_needed" });
-    const payment = items(await read("Payment", ["memberPassId", "memberId", "amount", "receiptNo", "status", "cashDayId"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(body.paymentId ?? "") } }), "Payments")[0];
+    const payment = items(await read("Payment", ["memberPassId", "memberId", "amount", "receiptNo", "status", "cashDayId", "kind"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(body.paymentId ?? "") } }), "Payments")[0];
     if (!payment || payment.studioId !== studioId) return answer(404, { error: "no_payment" });
     if (payment.status === "voided") return answer(400, { error: "already_voided" });
     // FR-PAY-04: once the day's cash is closed, its payments are locked.
     if (payment.cashDayId) return answer(400, { error: "day_closed" });
+    if (payment.kind === "refund" || payment.amount < 0) return answer(400, { error: "refund_no_void" });
 
     const reason = String(body.reason).trim();
     await payments.update(payment.itemId, { status: "voided", voidReason: reason, voidedByStaffId: me.itemId, voidedAt: new Date().toISOString() });
-    const pass = payment.memberPassId ? items(await read("MemberPass", passFields).list({ pageNo: 1, pageSize: 1, filter: { ItemId: payment.memberPassId } }), "MemberPasss")[0] : undefined;
+    const pass = payment.memberPassId && (payment.kind ?? "payment") === "payment" ? items(await read("MemberPass", passFields).list({ pageNo: 1, pageSize: 1, filter: { ItemId: payment.memberPassId } }), "MemberPasss")[0] : undefined;
     if (pass) {
       const after = passAfterVoid(pass, payment.amount);
       await write("MemberPass").update(pass.itemId, after);
@@ -330,6 +369,43 @@ export default async function handler(input, ctx) {
     await notify({ to: await ownerEmails(), kind: "void-alert", memberId: payment.memberId, refId: payment.itemId,
       text: counterText("void-alert", { studio: (await studioRow()).name ?? "", staff: me.fullName ?? "Staff", receiptNo: payment.receiptNo, amount: payment.amount, member: voidedFor?.fullName ?? "", reason }) });
     return { paymentId: payment.itemId, status: "voided" };
+  }
+
+  if (input.path === "freeze") {
+    const body = input.body ?? {};
+    const pass = items(await read("MemberPass", passFields).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(body.memberPassId ?? "") } }), "MemberPasss")[0];
+    if (!pass || pass.studioId !== studioId || pass.status === "archived" || pass.status === "voided") return answer(404, { error: "no_pass" });
+    const passType = items(await read("PassType", ["name", "allowFreeze", "maxFreezeDays", "freezeFee"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: pass.passTypeId } }), "PassTypes")[0];
+    const plan = planFreeze({ pass, passType, days: Number(body.days), now: Date.now() });
+    if (!plan.ok) return answer(400, { error: plan.error, left: plan.left });
+    let receiptNo = "";
+    if (plan.fee > 0) {
+      const taken = await takePayment({ memberId: pass.memberId, memberPassId: pass.itemId, amount: plan.fee, kind: "freeze-fee", note: `Freeze ${Number(body.days)} days` });
+      if (!taken.paymentId) return answer(500, { error: "payment_not_saved" });
+      receiptNo = taken.receiptNo;
+      await log("payment.taken", "Payment", taken.paymentId, null, { receiptNo, amount: plan.fee, method: "cash", kind: "freeze-fee" });
+    }
+    await write("MemberPass").update(pass.itemId, plan.after);
+    await log("pass.frozen", "MemberPass", pass.itemId, { endDate: pass.endDate, frozenDays: pass.frozenDays ?? 0 }, { days: Number(body.days), until: plan.after.frozenUntil, endDate: plan.after.endDate, fee: plan.fee, pass: passType?.name ?? "" });
+    return { ...plan.after, fee: plan.fee, receiptNo };
+  }
+
+  if (input.path === "refund") {
+    // FR-PAY-05: owner only; the front desk gets 403 here, not just a hidden button.
+    if (me.role !== "owner") return answer(403, { error: "owner_only" });
+    const body = input.body ?? {};
+    const pass = items(await read("MemberPass", passFields).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(body.memberPassId ?? "") } }), "MemberPasss")[0];
+    if (!pass || pass.studioId !== studioId || pass.status === "archived" || pass.status === "voided") return answer(404, { error: "no_pass" });
+    const amount = Number(body.amount);
+    const reason = String(body.reason ?? "").trim();
+    const plan = planRefund({ pass, amount, reason, endPass: Boolean(body.endPass), now: Date.now() });
+    if (!plan.ok) return answer(400, { error: plan.error, max: plan.max });
+    const { paymentId, receiptNo } = await takePayment({ memberId: pass.memberId, memberPassId: pass.itemId, amount: -amount, kind: "refund", note: reason });
+    if (!paymentId) return answer(500, { error: "payment_not_saved" });
+    await write("MemberPass").update(pass.itemId, plan.after);
+    await log("payment.refunded", "Payment", paymentId, { paid: pass.paid }, { receiptNo, amount, reason, endPass: Boolean(body.endPass) });
+    if (body.endPass) await log("pass.cancelled", "MemberPass", pass.itemId, { status: pass.status, endDate: pass.endDate, due: pass.due }, { status: "cancelled", endDate: plan.after.endDate, reason });
+    return { paymentId, receiptNo, paid: plan.after.paid, status: plan.after.status ?? pass.status };
   }
 
   if (input.path === "exported") {
@@ -405,7 +481,7 @@ export default async function handler(input, ctx) {
       passName: type?.name ?? "", kind: pass?.kind ?? "", endDate: pass?.endDate ?? null, visitsLeft,
       daysOver: decision.daysOver ?? 0, graceLeft: decision.graceLeft ?? 0, renewPrice: type?.price ?? 0,
       due, promisedDate, outsideHours: outsideHours(localTime(nowIso, timeZone), studio.opensAt, studio.closesAt),
-      opensAt: studio.opensAt ?? "", closesAt: studio.closesAt ?? ""
+      opensAt: studio.opensAt ?? "", closesAt: studio.closesAt ?? "", frozenUntil: decision.frozenUntil ?? null
     };
   }
 

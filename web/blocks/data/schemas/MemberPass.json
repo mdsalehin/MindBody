@@ -73,6 +73,16 @@
       "name": "soldByStaffId",
       "type": "String",
       "isArray": false
+    },
+    {
+      "name": "frozenUntil",
+      "type": "DateTime",
+      "isArray": false
+    },
+    {
+      "name": "frozenDays",
+      "type": "Int",
+      "isArray": false
     }
   ]
 }

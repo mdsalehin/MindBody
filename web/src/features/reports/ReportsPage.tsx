@@ -61,8 +61,8 @@ export function ReportsPage() {
         members.map((m) => [m.memberNo, m.fullName, m.phone, m.email, m.gender, day(m.joinedOn), m.status])), members.length],
       ["passes", toCsv(["Member no", "Member", "Pass", "Starts", "Ends", "Visits left", "Price", "Paid", "Due", "Promised date", "Status"],
         passes.map((p) => [who(p.memberId)?.memberNo, who(p.memberId)?.fullName, passTypes.get(p.passTypeId)?.name, day(p.startDate), day(p.endDate), p.visitsLeft, p.price, p.paid, p.due, day(p.promisedDate), p.status])), passes.length],
-      ["payments", toCsv(["Receipt", "Received", "Member no", "Member", "Amount", "Method", "Taken by", "Status", "Void reason", "Cash closed"],
-        payments.map((p) => [p.receiptNo, stamp(p.receivedAt), who(p.memberId)?.memberNo, who(p.memberId)?.fullName, p.amount, p.method, staff.get(p.receivedByStaffId)?.fullName, p.status, p.voidReason, p.cashDayId ? "yes" : "no"])), payments.length],
+      ["payments", toCsv(["Receipt", "Received", "Member no", "Member", "Amount", "Kind", "Method", "Taken by", "Status", "Void reason", "Note", "Cash closed"],
+        payments.map((p) => [p.receiptNo, stamp(p.receivedAt), who(p.memberId)?.memberNo, who(p.memberId)?.fullName, p.amount, p.kind || "payment", p.method, staff.get(p.receivedByStaffId)?.fullName, p.status, p.voidReason, p.note, p.cashDayId ? "yes" : "no"])), payments.length],
       ["visits", toCsv(["Time", "Member no", "Member", "Result", "Checked in by"],
         visits.map((v) => [stamp(v.at), who(v.memberId)?.memberNo, who(v.memberId)?.fullName, v.result, staff.get(v.byStaffId)?.fullName])), visits.length]
     ];
@@ -83,7 +83,10 @@ export function ReportsPage() {
   }
 
   const tiles: [TranslationKey, string, string?][] = [
-    ["reports.tile.income", taka(report.income), report.voided.count ? t("reports.tile.voided", { count: report.voided.count, amount: taka(report.voided.amount) }) : t("reports.tile.payments", { count: report.payments })],
+    ["reports.tile.income", taka(report.income), [
+      report.refunds.count ? t("reports.tile.refunds", { count: report.refunds.count, amount: taka(report.refunds.amount) }) : t("reports.tile.payments", { count: report.payments }),
+      report.voided.count ? t("reports.tile.voided", { count: report.voided.count, amount: taka(report.voided.amount) }) : ""
+    ].filter(Boolean).join(" · ")],
     ["reports.tile.visits", String(report.visits), t("reports.tile.visitors", { count: report.visitors, away: report.turnedAway })],
     ["reports.tile.active", String(report.activeMembers), t("reports.tile.activeAt", { date: fullDate(period.to) })],
     ["reports.tile.due", taka(report.dueNow), t("reports.tile.dueNote")]

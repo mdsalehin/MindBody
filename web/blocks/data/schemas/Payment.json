@@ -68,6 +68,16 @@
       "name": "voidedAt",
       "type": "DateTime",
       "isArray": false
+    },
+    {
+      "name": "kind",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "note",
+      "type": "String",
+      "isArray": false
     }
   ]
 }

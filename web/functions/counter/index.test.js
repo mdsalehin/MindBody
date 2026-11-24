@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cashClose, checkInstalment, counterText, decideCheckIn, localDay, localTime, nextReceiptNo, outsideHours, passAfterVoid, passDates, priceSale, voidReasonOk } from "./index.js";
+import { cashClose, checkInstalment, counterText, decideCheckIn, planFreeze, planRefund, localDay, localTime, nextReceiptNo, outsideHours, passAfterVoid, passDates, priceSale, voidReasonOk } from "./index.js";
 
 const NOW = Date.parse("2026-11-24T06:00:00Z");
 const monthly = { price: 1500, admissionFee: 1000, isIntroOffer: false, durationDays: 30 };
@@ -131,5 +131,45 @@ describe("counter emails (FR-PAY-03, FR-SAFE-02, BR-13)", () => {
   it("tells the owner about a void and a cash difference", () => {
     expect(counterText("void-alert", { studio: "Flow", staff: "Rafi", receiptNo: "R-000004", amount: 500, member: "Farhana", reason: "typo" }).message).toBe("Rafi voided receipt R-000004 (BDT 500) for Farhana. Reason: typo");
     expect(counterText("cash-alert", { studio: "Flow", staff: "Rafi", difference: -100, expected: 5000, counted: 4900, note: "change" }).message).toContain("short by BDT 100");
+  });
+});
+
+describe("freeze (FR-PAS-04)", () => {
+  const day = (n) => new Date(NOW + n * 86_400_000).toISOString();
+  const pass = { itemId: "p1", startDate: day(-10), endDate: day(20), status: "active", frozenDays: 0 };
+  const type = { allowFreeze: true, maxFreezeDays: 15, freezeFee: 200 };
+
+  it("moves the end date by the frozen days and charges the fee", () => {
+    const plan = planFreeze({ pass, passType: type, days: 10, now: NOW });
+    expect(plan).toMatchObject({ ok: true, fee: 200, after: { endDate: day(30), frozenUntil: day(10), frozenDays: 10 } });
+  });
+
+  it("keeps to the pass type's rules", () => {
+    expect(planFreeze({ pass, passType: { ...type, allowFreeze: false }, days: 5, now: NOW })).toMatchObject({ error: "freeze_not_allowed" });
+    expect(planFreeze({ pass: { ...pass, frozenDays: 10 }, passType: type, days: 6, now: NOW })).toMatchObject({ error: "bad_days", left: 5 });
+    expect(planFreeze({ pass: { ...pass, frozenUntil: day(2) }, passType: type, days: 2, now: NOW })).toMatchObject({ error: "already_frozen" });
+    expect(planFreeze({ pass: { ...pass, endDate: day(-1) }, passType: type, days: 2, now: NOW })).toMatchObject({ error: "not_running" });
+  });
+
+  it("blocks check-in during the freeze, and lets them in after it", () => {
+    const frozen = { ...pass, kind: "time", frozenFrom: day(-1), frozenUntil: day(3) };
+    expect(decideCheckIn({ passes: [frozen], visitsToday: [], graceDays: 3, now: NOW })).toMatchObject({ result: "blocked", reason: "frozen", frozenUntil: day(3) });
+    expect(decideCheckIn({ passes: [{ ...frozen, frozenUntil: day(-0.5) }], visitsToday: [], graceDays: 3, now: NOW })).toMatchObject({ result: "ok" });
+  });
+});
+
+describe("refund (FR-PAY-05)", () => {
+  const pass = { paid: 1500, due: 500, status: "active", endDate: "2026-12-24T00:00:00Z" };
+
+  it("needs a reason and never pays back more than was paid", () => {
+    expect(planRefund({ pass, amount: 500, reason: "", now: NOW })).toMatchObject({ ok: false, error: "reason_needed" });
+    expect(planRefund({ pass, amount: 2000, reason: "moving away", now: NOW })).toMatchObject({ ok: false, error: "bad_amount", max: 1500 });
+    expect(planRefund({ pass, amount: 500, reason: "moving away", now: NOW })).toEqual({ ok: true, after: { paid: 1000 } });
+  });
+
+  it("can end the pass today, clearing what was due; a cancelled pass doesn't let them in", () => {
+    const plan = planRefund({ pass, amount: 1500, reason: "moving away", endPass: true, now: NOW });
+    expect(plan.after).toEqual({ paid: 0, status: "cancelled", endDate: new Date(NOW).toISOString(), due: 0, promisedDate: null });
+    expect(decideCheckIn({ passes: [{ ...pass, ...plan.after, kind: "time", startDate: "2026-11-01T00:00:00Z" }], visitsToday: [], graceDays: 3, now: NOW + 1000 })).toEqual({ result: "blocked", reason: "no_pass" });
   });
 });

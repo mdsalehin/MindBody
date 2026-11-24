@@ -1,5 +1,36 @@
 # Mindbody — history (newest first)
 
+## 2026-11-24 — Milestone 1: pass freeze and refund (FR-PAS-04, FR-PAY-05)
+- **Schema** (pushed with `data sync`):
+  - MemberPass: `frozenFrom`, `frozenUntil`, `frozenDays`.
+  - Payment: `kind` ("payment" / "refund" / "freeze-fee"), `note`.
+- **counter:**
+  - `POST freeze { memberPassId, days }` (owner or front desk). Pure `planFreeze`: the pass type must allow it; the pass must be running and not already frozen; total days frozen stay within `maxFreezeDays`. The end date moves by the days, the type's `freezeFee` is taken in cash as kind `freeze-fee` with its own receipt, and `pass.frozen` is logged.
+  - `POST refund { memberPassId, amount, reason, endPass? }` (**owner only**, 403 otherwise). Pure `planRefund`: needs a reason; amount 1 to the paid amount. Writes a Payment with a **negative** amount, kind `refund`, the reason in `note`, and a receipt number. `paid` goes down. `endPass` sets the pass to `cancelled`, ends it today and clears what was due. Logs `payment.refunded` and `pass.cancelled`.
+  - Check-in: cancelled passes don't count; a pass inside its freeze gives `blocked`, reason `frozen`, with `frozenUntil`.
+  - `void` refuses refunds (`refund_no_void`), and voiding a freeze fee doesn't add it back to what the pass owes.
+  - 7 tests added (22 in all for counter).
+- **App:**
+  - Members: a new "Passes" button opens the member's passes with a state pill (Running / Frozen until … / Ended / Cancelled / Starts later).
+  - Freeze shows the days, the fee and a one-line confirm with the old and new end dates.
+  - Refund (owner only) shows the amount, the reason and "Also end this pass today", with a confirm.
+  - Payments: refunds show as a red "−৳500" with a "Refund: reason" pill and no Void; freeze fees get their own pill.
+  - Check-in: "{pass} is frozen until …", with no Renew button.
+  - Reports: income is net of refunds, and the tile notes the refunds.
+  - CSV payments: Kind and Note columns.
+  - Activity: sentences for freeze, refund and cancel.
+  - 45 keys added (783 in all), pushed. 115 tests pass.
+- Refunds and freeze fees go through the normal cash: the cash close's expected amount nets them. Checked: ৳200 fee − ৳500 refund + ৳500 instalment = ৳200.
+- **Demo:**
+  - Chapter `freeze`.
+  - `prepareFreezeRefund()` archives earlier passes tagged `demo-freeze`, gives Mehedi and Imran a fresh running monthly pass, and makes the monthly type freezable (15 days, ৳200) if it wasn't.
+  - The prep retries once and prints the reason if Blocks refuses. The first run's prep failed silently during a slow-network spell.
+- **Checked in a visible window and in Blocks:**
+  - Mehedi's end date went from 19 Dec to 26 Dec, frozen until 1 Dec, fee R-000011 ৳200, check-in blocked.
+  - Imran was refunded −৳500 (R-000012), the pass cancelled, ৳1,000 left as paid.
+  - All three log rows written; the payments and cash chapters re-played clean.
+- **Not done yet:** upgrading a pass (charge only the difference for the remaining days); unfreezing early.
+
 ## 2026-11-24 — Milestone 1: reports page and data export (FR-REP-01, FR-REP-02)
 - **`/reports`** (owner only, menu "Reports"): Day / Week / Month switch plus a date.
   - A week runs Saturday to Friday; a month is the calendar month.

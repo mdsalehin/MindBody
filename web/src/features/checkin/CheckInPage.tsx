@@ -19,7 +19,7 @@ type MemberRow = Member & WithId;
 /** What the counter function answers (functions/counter/index.js, path "checkin"). */
 type Outcome = {
   result: "ok" | "grace" | "blocked" | "already";
-  reason?: "expired" | "no_visits" | "no_pass";
+  reason?: "expired" | "no_visits" | "no_pass" | "frozen"; frozenUntil?: string | null;
   at: string; passName?: string; kind?: string; endDate?: string | null; visitsLeft?: number;
   daysOver?: number; graceLeft?: number; renewPrice?: number; due: number; promisedDate?: string | null;
   outsideHours?: boolean; opensAt?: string; closesAt?: string;
@@ -117,7 +117,7 @@ export function CheckInPage() {
           ) : null}
           {outcome?.outsideHours ? <p className="muted-text">{t("checkin.outsideHours", { opens: outcome.opensAt ?? "", closes: outcome.closesAt ?? "" })}</p> : null}
           <div className="form-actions">
-            {outcome && (outcome.result === "blocked" || outcome.result === "grace") ? (
+            {outcome && (outcome.result === "blocked" || outcome.result === "grace") && outcome.reason !== "frozen" ? (
               <button className={outcome.result === "blocked" ? "primary-button" : "icon-button"} onClick={() => go(`/sell?member=${member.itemId}`)}>
                 {outcome.reason === "no_pass" ? t("checkin.sell") : t("checkin.renew")}
               </button>
@@ -176,7 +176,9 @@ function OutcomeBanner({ outcome, time, date }: { outcome: Outcome; time: (iso: 
   }
   const text = outcome.reason === "expired"
     ? t("checkin.expired", { days: outcome.daysOver ?? 0, price: taka(outcome.renewPrice ?? 0) })
-    : outcome.reason === "no_visits" ? t("checkin.noVisits", { pass: outcome.passName ?? "" }) : t("checkin.noPass");
+    : outcome.reason === "no_visits" ? t("checkin.noVisits", { pass: outcome.passName ?? "" })
+    : outcome.reason === "frozen" ? t("checkin.frozen", { pass: outcome.passName ?? "", date: outcome.frozenUntil ? date(outcome.frozenUntil) : "" })
+    : t("checkin.noPass");
   return (
     <div className="checkin-banner">
       <XCircle size={32} aria-hidden="true" />

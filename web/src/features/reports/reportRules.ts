@@ -33,7 +33,7 @@ export function periodOf(kind: PeriodKind, anchor: string): Period {
   return { from, to, days };
 }
 
-type Pay = { amount: number; method: string; status: string; receivedAt: string; receivedByStaffId: string };
+type Pay = { amount: number; method: string; status: string; receivedAt: string; receivedByStaffId: string; kind?: string | null };
 type Visit = { memberId: string; at: string; result: string };
 type Pass = { memberId: string; startDate: string; endDate: string; status: string; due: number };
 type Close = { staffId: string; closedAt: string; expected: number; counted: number; difference: number };
@@ -43,6 +43,7 @@ export type Report = {
   byMethod: { method: string; amount: number; count: number }[];
   payments: number;
   voided: { count: number; amount: number };
+  refunds: { count: number; amount: number };
   visits: number;
   visitors: number;
   turnedAway: number;
@@ -95,7 +96,8 @@ export function buildReport({ period, payments, visits, passes, closes, now }: {
   return {
     income: paid.reduce((s, p) => s + p.amount, 0),
     byMethod: [...methods].map(([method, v]) => ({ method, ...v })).sort((a, b) => b.amount - a.amount),
-    payments: paid.length,
+    payments: paid.filter((p) => p.amount > 0).length,
+    refunds: { count: paid.filter((p) => p.amount < 0).length, amount: -paid.filter((p) => p.amount < 0).reduce((s, p) => s + p.amount, 0) },
     voided: { count: voided.length, amount: voided.reduce((s, p) => s + p.amount, 0) },
     visits: cameIn.length,
     visitors: new Set(cameIn.map((v) => v.memberId)).size,

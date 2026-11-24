@@ -25,6 +25,8 @@ export type Holiday = { date: string; reason: string; extendedPasses: boolean; i
 export type MemberPass = {
   memberId: string; passTypeId: string; startDate: string; endDate: string; visitsLeft: number;
   price: number; paid: number; due: number; status: string; soldByStaffId: string; promisedDate?: string | null;
+  /** A freeze (FR-PAS-04): the dates of the latest freeze and the days frozen so far. */
+  frozenFrom?: string | null; frozenUntil?: string | null; frozenDays?: number | null;
 };
 /** A cash payment. Never deleted: a mistake is voided with a reason (FR-SAFE-02). */
 export type Payment = {
@@ -32,6 +34,8 @@ export type Payment = {
   receivedAt: string; status: string; voidReason: string; voidedByStaffId: string; voidedAt: string;
   /** Set when the day's cash close covered this payment; it is locked from then on (FR-PAY-04). */
   cashDayId: string;
+  /** "payment" (default), "refund" (negative amount, FR-PAY-05) or "freeze-fee"; note holds a refund's reason. */
+  kind?: string | null; note?: string | null;
 };
 /** One staff member's cash handed over (FR-PAY-04). difference = counted - expected; a non-zero one has a note. */
 /** "Who did what" (FR-SAFE-01). Written only by the server's machine key; nobody can edit it. before/after are JSON text. */
@@ -75,9 +79,9 @@ export const stores = {
   member: recordStore<Member>("Member", "Members", ["memberNo", "fullName", "phone", "phoneLast4", "email", "gender", "photoFileId", "homeLocationId", "joinedOn", "notes", "status"]),
   // Blocks builds the plural by adding "s": MemberPass -> getMemberPasss (checked in dev).
   holiday: recordStore<Holiday>("Holiday", "Holidays", ["date", "reason", "extendedPasses", "isArchived"]),
-  memberPass: recordStore<MemberPass>("MemberPass", "MemberPasss", ["memberId", "passTypeId", "startDate", "endDate", "visitsLeft", "price", "paid", "due", "status", "soldByStaffId", "promisedDate"]),
+  memberPass: recordStore<MemberPass>("MemberPass", "MemberPasss", ["memberId", "passTypeId", "startDate", "endDate", "visitsLeft", "price", "paid", "due", "status", "soldByStaffId", "promisedDate", "frozenFrom", "frozenUntil", "frozenDays"]),
   checkIn: recordStore<CheckIn>("CheckIn", "CheckIns", ["memberId", "memberPassId", "locationId", "at", "byStaffId", "result"]),
-  payment: recordStore<Payment>("Payment", "Payments", ["memberId", "memberPassId", "amount", "method", "receiptNo", "receivedByStaffId", "receivedAt", "status", "voidReason", "voidedByStaffId", "voidedAt", "cashDayId"]),
+  payment: recordStore<Payment>("Payment", "Payments", ["memberId", "memberPassId", "amount", "method", "receiptNo", "receivedByStaffId", "receivedAt", "status", "voidReason", "voidedByStaffId", "voidedAt", "cashDayId", "kind", "note"]),
   auditLog: recordStore<AuditLog>("AuditLog", "AuditLogs", ["actorStaffId", "action", "entity", "entityId", "before", "after", "at"]),
   noticeLog: recordStore<NoticeLog>("NoticeLog", "NoticeLogs", ["memberId", "kind", "channel", "refId", "sentAt", "status"]),
   cashDay: recordStore<CashDay>("CashDay", "CashDays", ["staffId", "date", "expected", "counted", "difference", "note", "closedAt"]),

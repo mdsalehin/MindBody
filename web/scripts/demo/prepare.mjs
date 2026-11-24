@@ -99,3 +99,32 @@ export async function prepareMessages() {
   if (owing) await passes.update(owing.ItemId, { due: 1000, paid: owing.price - 1000, promisedDate: new Date(Date.now() - DAY).toISOString() });
   return { nusrat: Boolean(nusrat), farhana: Boolean(owing) };
 }
+
+// The freeze and refund chapter: a fresh running monthly pass for Mehedi (to freeze) and for
+// Imran (to refund and cancel), so every run starts the same. Their earlier demo passes are
+// archived, and the monthly pass type is made freezable (up to 15 days, ৳200) if it isn't.
+export async function prepareFreezeRefund() {
+  const blocks = await ownerClient();
+  const col = (name, fields) => blocks.data.collection(name, { fields: ["studioId", ...fields] });
+  const list = async (name, fields, plural) => (await col(name, fields).list({ pageNo: 1, pageSize: 200, filter: { studioId: STUDIO } })).data[`get${plural}`].items;
+  const members = await list("Member", ["fullName", "status"], "Members");
+  const types = await list("PassType", ["kind", "price", "durationDays", "allowFreeze", "maxFreezeDays", "freezeFee", "isActive"], "PassTypes");
+  const monthly = types.find((p) => p.kind === "time" && p.isActive !== false);
+  if (!monthly) return [];
+  if (!monthly.allowFreeze || (monthly.maxFreezeDays ?? 0) < 7) await col("PassType", []).update(monthly.ItemId, { allowFreeze: true, maxFreezeDays: 15, freezeFee: 200 });
+  const passes = col("MemberPass", []);
+  for (const old of (await list("MemberPass", ["status", "soldByStaffId"], "MemberPasss")).filter((p) => p.soldByStaffId === "demo-freeze" && p.status !== "archived")) {
+    await passes.update(old.ItemId, { status: "archived" });
+  }
+  const ready = [];
+  for (const first of ["Mehedi", "Imran"]) {
+    const m = members.find((x) => x.fullName.startsWith(first) && x.status !== "archived");
+    if (!m) continue;
+    const start = Date.now() - 5 * DAY;
+    await passes.create({ studioId: STUDIO, memberId: m.ItemId, passTypeId: monthly.ItemId, soldByStaffId: "demo-freeze",
+      startDate: new Date(start).toISOString(), endDate: new Date(start + monthly.durationDays * DAY).toISOString(),
+      visitsLeft: 0, price: monthly.price, paid: monthly.price, due: 0, status: "active", promisedDate: null, frozenFrom: null, frozenUntil: null, frozenDays: 0 });
+    ready.push(m.fullName);
+  }
+  return ready;
+}

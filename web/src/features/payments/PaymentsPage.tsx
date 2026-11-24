@@ -33,6 +33,7 @@ const ERRORS: Record<string, TranslationKey> = {
   owner_only: "payments.error.ownerOnly",
   already_voided: "payments.error.alreadyVoided",
   day_closed: "payments.error.dayClosed",
+  refund_no_void: "payments.error.refundNoVoid",
   network: "staff.error.network"
 };
 const errorText = (t: (key: TranslationKey) => string, caught: unknown) => t(ERRORS[caught instanceof FunctionError ? caught.code : ""] ?? "staff.error.unknown");
@@ -77,12 +78,14 @@ export function PaymentsPage() {
               { key: "receipt", header: t("payments.col.receipt"), render: (p) => <span className="tabular">{p.receiptNo}</span> },
               { key: "time", header: t("payments.col.time"), render: (p) => time(p.receivedAt) },
               { key: "member", header: t("members.col.name"), render: (p) => members.get(p.memberId)?.fullName ?? "—" },
-              { key: "amount", header: t("payments.col.amount"), render: (p) => <span className={`tabular ${p.status === "voided" ? "voided" : ""}`}>{taka(p.amount)}</span> },
+              { key: "amount", header: t("payments.col.amount"), render: (p) => <span className={`tabular ${p.status === "voided" ? "voided" : ""} ${p.amount < 0 ? "refund-amount" : ""}`}>{p.amount < 0 ? `−${taka(-p.amount)}` : taka(p.amount)}</span> },
               { key: "by", header: t("payments.col.by"), render: (p) => staff.get(p.receivedByStaffId)?.fullName ?? "—" },
               { key: "status", header: t("staff.col.status"), render: (p) => p.status === "voided"
                 ? <span className="pill pill-neutral" title={p.voidReason}>{t("payments.voided")}: {p.voidReason}</span>
+                : p.kind === "refund" ? <span className="pill pill-bad" title={p.note ?? ""}>{t("payments.refund")}: {p.note}</span>
+                : p.kind === "freeze-fee" ? <span className="pill pill-info">{t("payments.freezeFee")}</span>
                 : <span className="pill pill-good">{t("payments.paid")}</span> },
-              ...(isOwner ? [{ key: "void", header: "", render: (p: PaymentRow) => p.status === "voided" ? null : p.cashDayId ? (
+              ...(isOwner ? [{ key: "void", header: "", render: (p: PaymentRow) => p.status === "voided" || p.kind === "refund" ? null : p.cashDayId ? (
                 <span className="muted-text" title={t("payments.lockedHint")}><Lock size={14} aria-hidden="true" /> {t("payments.locked")}</span>
               ) : (
                 <button className="link-button" onClick={() => setVoiding(p)}><Ban size={14} aria-hidden="true" /> {t("payments.void")}</button>
