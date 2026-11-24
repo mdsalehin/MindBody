@@ -1,5 +1,21 @@
 # Mindbody — history (newest first)
 
+## 2026-11-24 — Phase 5 closed: the front desk can do the counter work
+- The user added `frontdesk` to the machine-key secret's access list (`blocks secrets access b86132fa… --roles owner,platform-admin,frontdesk`). It was owner and platform-admin only until now, so every front-desk money action failed (SecretUnresolved) and phase 5 was tested as the owner only.
+  - Why the user had to run it: the session's safety check blocks me from changing secret or role access, even with the user's blanket OK.
+- **API checks as test-frontdesk:**
+  - check-in Karim → `already` ✓;
+  - void → 403 `owner_only` ✓;
+  - refund → 403 `owner_only` ✓;
+  - close cash with nothing taken → `nothing_to_close` ✓.
+  - Blocks Logic was still queuing runs for about a minute; the results were read with `blocks logic function run <runId>`.
+- **New demo chapter `deskwork`:** Sakib (front desk) checks in Farhana, takes a ৳300 instalment and closes his cash exactly.
+  - Every save waits up to 2½ minutes and fails on any `.alert-error`.
+  - Played clean in a visible window.
+  - Blocks shows Sakib's R-000025 ৳300 closed, his cash close 300/300/0, and his check-in `ok`.
+- The `frontdesk` chapter's caption was out of date and now lists Payments in the front desk menu.
+- **Phase 5 is complete.** Still to check: the first scheduled 07:00 reminder run (tomorrow), and one clean visible run of the `freeze` chapter when Blocks is back to normal speed.
+
 ## 2026-11-24 — Pass upgrade; "still queued" is no longer shown as success
 - **Upgrade (FR-PAS-04):**
   - counter `POST upgrade { memberPassId, newPassTypeId, amount?, promisedDate? }`, owner or front desk.

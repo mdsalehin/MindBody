@@ -670,10 +670,56 @@ export const chapters = [
     async run(t) {
       await t.caption("এবার Front desk: Sakib Hasan", "একই লগইন পাতা, অন্য email।");
       await t.signIn(DESK);
-      await t.caption("Front desk-এর menu ছোট", "Check-in, Sell pass, Members, Cash। Staff, Payments, Studio setup নেই। Flow Fitness জিম, তাই রুটিনের menu-ও নেই।"); await t.pause(6500);
+      await t.caption("Front desk-এর menu ছোট", "Check-in, Sell pass, Members, Payments, Cash। Staff, Reports, Activity, Studio setup নেই। Flow Fitness জিম, তাই রুটিনের menu-ও নেই।"); await t.pause(6500);
       await t.caption("Front desk জোর করে Staff পাতার ঠিকানা খুললে?", "সোজা নিজের Today পাতায় ফেরত পাঠায়। Blocks-এর নিয়মও তথ্য আটকে রাখে।");
       await t.go("/staff"); await t.waitFor(`location.pathname === "/"`); await t.sleep(1500); await t.redraw(); await t.pause(5500);
       await t.signOut(); await t.pause(1500);
+    }
+  },
+  {
+    name: "deskwork",
+    title: "Front desk-এর আসল কাজ: চেক-ইন, কিস্তি, ক্যাশ জমা",
+    async run(t) {
+      await prepareCash().catch(() => false);
+      await t.caption("Front desk নিজেই টাকার কাজ করেন", "Sakib Hasan লগইন করছেন। Server নিজে যাচাই করে, তাই Front desk-ও নিরাপদে টাকা নিতে পারেন।");
+      if (await t.ev(`!!document.querySelector('.brand-studio')`)) await t.signOut();
+      await t.signIn(DESK);
+      const saved = async (doneExpr, label) => {
+        if (!(await t.waitFor(`(${doneExpr}) || !!document.querySelector('.alert-error')`, 150000))) throw new Error(`no answer from the server (${label})`);
+        const err = await t.ev(`document.querySelector('.alert-error')?.textContent ?? ""`);
+        if (err) throw new Error(`the app said (${label}): ${err}`);
+        await t.sleep(800); await t.redraw();
+      };
+
+      await t.menu("Check-in", "/check-in"); await t.waitFor(`!!document.querySelector('.checkin-find')`);
+      await t.type(`document.querySelector('.checkin-search input')`, "Farhana"); await t.sleep(900); await t.redraw();
+      await t.press(`document.querySelector('.sell-matches button')`);
+      await saved(`!!document.querySelector('.checkin-result[class*="is-"]')`, "check-in");
+      await t.caption("Front desk চেক-ইন করলেন", "সবুজ হলে ঢুকলেন; আজ আগে এসে থাকলে আবার গোনা হয় না। বকেয়া থাকলে লাল লেখায় দেখায়।", true); await t.pause(5500);
+
+      await t.caption("কিস্তি নেওয়া", "Farhana-র বকেয়া থেকে ৳300 নগদ, বাকিটার নতুন তারিখ।");
+      await t.menu("Payments", "/payments"); await t.waitFor(`!!document.querySelector('.payments-day')`); await t.sleep(1000);
+      await t.press(t.byText("button", "Take payment")); await t.waitFor(`!!document.querySelector('[role=dialog], .modal')`); await t.redraw();
+      await t.type(`${t.field("Paid now (৳)")}.querySelector('input')`, "300");
+      if (await t.waitFor(`!!document.querySelector('.modal input[type=date], [role=dialog] input[type=date]')`, 3000)) {
+        const promised = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+        await t.ev(`(() => { const el = document.querySelector('.modal input[type=date], [role=dialog] input[type=date]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(promised)}); el.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+      }
+      await t.press(t.byText(".modal button, [role=dialog] button", "Check and save")); await t.waitFor(`!!document.querySelector('.sell-confirm')`); await t.redraw(); await t.pause(2000);
+      await t.press(t.byText(".sell-confirm button", "Yes, save"));
+      await saved(`document.body.innerText.includes('Receipt R-')`, "instalment");
+      await t.caption("রসিদ হলো; Front desk দেখেন শুধু নিজের নেওয়া টাকা", "বাতিলের বোতাম নেই: বাতিল শুধু Owner পারেন।", true); await t.pause(5000);
+      await t.press(t.byText(".modal button, [role=dialog] button", "Close")); await t.sleep(800);
+
+      await t.caption("দিনের শেষে নিজের ক্যাশ জমা", "App যা বলছে, হাতে ঠিক ততই আছে: মিলে গেল।");
+      await t.menu("Cash", "/cash"); await t.waitFor(`!!document.querySelector('.cash-close')`); await t.sleep(1500); await t.redraw();
+      const expected = Number(String(await t.ev(`document.querySelector('.cash-expected b')?.textContent ?? "0"`)).replace(/\D/g, ""));
+      await t.type(`document.querySelector('.cash-close input[type=number]')`, String(expected)); await t.sleep(800); await t.redraw(); await t.pause(2500);
+      await t.press(`document.querySelector('.cash-close .form-actions .primary-button')`); await t.waitFor(`!!document.querySelector('.sell-confirm')`); await t.redraw(); await t.pause(2000);
+      await t.press(t.byText(".sell-confirm button", "Yes, close"));
+      await saved(`document.body.innerText.includes('Cash closed')`, "cash close");
+      await t.caption("ক্যাশ জমা হলো, মিলে গেছে", "Owner রিপোর্টে দেখবেন: Sakib কত নিলেন, কত জমা দিলেন।", true); await t.pause(5500);
+      await t.signOut(); await t.pause(1000);
     }
   },
   {
