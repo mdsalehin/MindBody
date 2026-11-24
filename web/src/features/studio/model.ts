@@ -18,9 +18,11 @@ export type Studio = {
 export type Member = {
   memberNo: string; fullName: string; phone: string; phoneLast4: string; email: string; gender: string;
   photoFileId: string; homeLocationId: string; joinedOn: string; notes: string; status: string;
+  /** When it was removed (status "archived"); restorable from the bin for 30 days (FR-EASY-04). */
+  archivedAt?: string | null;
 };
 /** A day the studio is closed (FR-SET-06); date is the local day "yyyy-mm-dd". */
-export type Holiday = { date: string; reason: string; extendedPasses: boolean; isArchived: boolean };
+export type Holiday = { date: string; reason: string; extendedPasses: boolean; isArchived: boolean; archivedAt?: string | null };
 /** A pass a member bought (or brought in by import). Money in whole taka; dates ISO. */
 export type MemberPass = {
   memberId: string; passTypeId: string; startDate: string; endDate: string; visitsLeft: number;
@@ -52,14 +54,14 @@ export type PassType = {
   name: string; kind: "time" | "visits"; durationDays: number; visits: number; price: number; admissionFee: number;
   isIntroOffer: boolean; coversClasses: boolean; allowFreeze: boolean; maxFreezeDays: number; freezeFee: number; isActive: boolean;
 };
-export type Location = { name: string; address: string; isArchived: boolean };
-export type Room = { locationId: string; name: string; capacity: number; isArchived: boolean };
+export type Location = { name: string; address: string; isArchived: boolean; archivedAt?: string | null };
+export type Room = { locationId: string; name: string; capacity: number; isArchived: boolean; archivedAt?: string | null };
 /** Same slugs as the Blocks IAM roles. */
 export type StaffRole = "owner" | "frontdesk" | "instructor";
 /** "disabled" when the owner switched the person off (their login is off too). */
 export type StaffStatus = "active" | "disabled";
 export type StaffMember = { fullName: string; email: string; phone: string; role: StaffRole; canTeach: boolean; isArchived: boolean; status: StaffStatus; userId: string };
-export type ClassType = { name: string; description: string; durationMinutes: number; defaultCapacity: number; color: string; isArchived: boolean };
+export type ClassType = { name: string; description: string; durationMinutes: number; defaultCapacity: number; color: string; isArchived: boolean; archivedAt?: string | null };
 export type ScheduleRule = {
   classTypeId: string; roomId: string; instructorId: string;
   /** 0 = Sunday ... 6 = Saturday (JavaScript Date.getDay()). */
@@ -78,9 +80,9 @@ export type ClassSession = {
 
 export const stores = {
   studio: recordStore<Studio>("Studio", "Studios", ["name", "currencyCode", "timeZone", "primaryColor", "logoUrl", "freeCancelHours", "businessType", "phone", "address", "graceDays", "opensAt", "closesAt", "logoFileId"]),
-  member: recordStore<Member>("Member", "Members", ["memberNo", "fullName", "phone", "phoneLast4", "email", "gender", "photoFileId", "homeLocationId", "joinedOn", "notes", "status"]),
+  member: recordStore<Member>("Member", "Members", ["memberNo", "fullName", "phone", "phoneLast4", "email", "gender", "photoFileId", "homeLocationId", "joinedOn", "notes", "status", "archivedAt"]),
   // Blocks builds the plural by adding "s": MemberPass -> getMemberPasss (checked in dev).
-  holiday: recordStore<Holiday>("Holiday", "Holidays", ["date", "reason", "extendedPasses", "isArchived"]),
+  holiday: recordStore<Holiday>("Holiday", "Holidays", ["date", "reason", "extendedPasses", "isArchived", "archivedAt"]),
   memberPass: recordStore<MemberPass>("MemberPass", "MemberPasss", ["memberId", "passTypeId", "startDate", "endDate", "visitsLeft", "price", "paid", "due", "status", "soldByStaffId", "promisedDate", "frozenFrom", "frozenUntil", "frozenDays"]),
   checkIn: recordStore<CheckIn>("CheckIn", "CheckIns", ["memberId", "memberPassId", "locationId", "at", "byStaffId", "result", "backdated", "enteredAt"]),
   payment: recordStore<Payment>("Payment", "Payments", ["memberId", "memberPassId", "amount", "method", "receiptNo", "receivedByStaffId", "receivedAt", "status", "voidReason", "voidedByStaffId", "voidedAt", "cashDayId", "kind", "note", "backdated", "enteredAt"]),
@@ -88,10 +90,10 @@ export const stores = {
   noticeLog: recordStore<NoticeLog>("NoticeLog", "NoticeLogs", ["memberId", "kind", "channel", "refId", "sentAt", "status"]),
   cashDay: recordStore<CashDay>("CashDay", "CashDays", ["staffId", "date", "expected", "counted", "difference", "note", "closedAt"]),
   passType: recordStore<PassType>("PassType", "PassTypes", ["name", "kind", "durationDays", "visits", "price", "admissionFee", "isIntroOffer", "coversClasses", "allowFreeze", "maxFreezeDays", "freezeFee", "isActive"]),
-  location: recordStore<Location>("Location", "Locations", ["name", "address", "isArchived"]),
-  room: recordStore<Room>("Room", "Rooms", ["locationId", "name", "capacity", "isArchived"]),
+  location: recordStore<Location>("Location", "Locations", ["name", "address", "isArchived", "archivedAt"]),
+  room: recordStore<Room>("Room", "Rooms", ["locationId", "name", "capacity", "isArchived", "archivedAt"]),
   staff: recordStore<StaffMember>("StaffMember", "StaffMembers", ["fullName", "email", "phone", "role", "canTeach", "isArchived", "status", "userId"]),
-  classType: recordStore<ClassType>("ClassType", "ClassTypes", ["name", "description", "durationMinutes", "defaultCapacity", "color", "isArchived"]),
+  classType: recordStore<ClassType>("ClassType", "ClassTypes", ["name", "description", "durationMinutes", "defaultCapacity", "color", "isArchived", "archivedAt"]),
   rule: recordStore<ScheduleRule>("ScheduleRule", "ScheduleRules", ["classTypeId", "roomId", "instructorId", "daysOfWeek", "startTime", "startDate", "weeks", "capacity"]),
   session: recordStore<ClassSession>("ClassSession", "ClassSessions", ["ruleId", "classTypeId", "roomId", "instructorId", "startAt", "endAt", "capacity", "status"])
 };

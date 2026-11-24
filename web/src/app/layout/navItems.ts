@@ -1,4 +1,4 @@
-import { Activity, Banknote, BarChart3, Building2, CalendarDays, ClipboardList, CreditCard, Dumbbell, Home, Landmark, ScanLine, Ticket, UserRound, Users, UsersRound } from "lucide-react";
+import { Activity, Banknote, BarChart3, Building2, CalendarDays, ClipboardList, CreditCard, Dumbbell, Home, Landmark, ScanLine, Ticket, UserRound, Users, UsersRound, Trash2 } from "lucide-react";
 import type { AppRole } from "../../lib/auth/roles";
 import type { TranslationKey } from "../../lib/i18n/dictionary";
 
@@ -25,6 +25,7 @@ export const navItems: readonly NavItem[] = [
   { href: "/staff", labelKey: "nav.staff", icon: Users, roles: OWNER, section: "studio" },
   { href: "/setup", labelKey: "nav.setup", icon: Building2, roles: OWNER, section: "studio" },
   { href: "/reports", labelKey: "nav.reports", icon: BarChart3, roles: OWNER, section: "studio" },
+  { href: "/bin", labelKey: "nav.bin", icon: Trash2, roles: OWNER, section: "studio" },
   { href: "/activity", labelKey: "nav.activity", icon: Activity, roles: OWNER, section: "studio" },
   { href: "/admin/studios", labelKey: "nav.studios", icon: Landmark, roles: ["platform-admin"], section: "admin" },
   { href: "/profile", labelKey: "nav.profile", icon: UserRound, roles: EVERYONE, section: "account" }

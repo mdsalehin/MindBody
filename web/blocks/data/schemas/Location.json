@@ -23,6 +23,11 @@
       "name": "studioId",
       "type": "String",
       "isArray": false
+    },
+    {
+      "name": "archivedAt",
+      "type": "DateTime",
+      "isArray": false
     }
   ]
 }

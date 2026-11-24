@@ -635,6 +635,47 @@ export const chapters = [
     }
   },
   {
+    name: "undo",
+    title: "ভুল করে সরালে? ৮ সেকেন্ডের Undo আর ৩০ দিনের ঝুড়ি",
+    async run(t) {
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      const removeMember = async (name) => {
+        await t.menu("Members", "/members"); await t.waitFor(`!!document.querySelector('input[type=search]')`);
+        await t.type(`document.querySelector('input[type=search]')`, name); await t.sleep(900); await t.redraw();
+        await t.press(`[...document.querySelectorAll('tr')].find(r => r.textContent.includes(${JSON.stringify(name)}))?.querySelector('.row-actions button:last-child')`);
+        await t.waitFor(`!!document.querySelector('.remove-button')`); await t.redraw(); await t.pause(1500);
+        await t.press(`document.querySelector('.remove-button')`);
+        if (!(await t.waitFor(`!!document.querySelector('.undo-bar')`, 60000))) throw new Error("the Undo bar did not appear");
+        await t.redraw();
+      };
+      const listed = (name) => t.ev(`[...document.querySelectorAll('tr')].some(r => r.textContent.includes(${JSON.stringify(name)}))`);
+
+      await t.caption("ভুল করে মেম্বার সরিয়ে ফেললেন?", "\"সরান (ফেরানো যায়)\": কিছুই মুছে যায় না।");
+      await removeMember("Shakil");
+      await t.glow(`document.querySelector('.undo-bar')`);
+      await t.caption("নিচে ৮ সেকেন্ড: \"ফিরিয়ে আনুন\"", "এক চাপে আগের মতো।", true); await t.pause(2500);
+      await t.press(`document.querySelector('.undo-bar .undo-button')`);
+      if (!(await t.waitFor(`!document.querySelector('.undo-bar')`, 60000))) throw new Error("Undo did not finish");
+      await t.sleep(1500); await t.redraw();
+      if (!(await listed("Shakil"))) throw new Error("Shakil is not back in the list after Undo");
+      await t.caption("Shakil তালিকায় ফিরে এলেন", "", true); await t.pause(4000);
+
+      await t.caption("৮ সেকেন্ড পেরিয়ে গেলেও ভয় নেই", "Rakib-কে সরাই, Undo চাপি না।");
+      await removeMember("Rakib");
+      await t.pause(9000); await t.redraw();
+      await t.caption("সরানো জিনিস ৩০ দিন ঝুড়িতে থাকে", "Owner-এর menu-তে \"Bin\": কী, কবে সরানো, আর কত দিন ফেরানো যাবে।");
+      await t.menu("Bin", "/bin"); await t.waitFor(`[...document.querySelectorAll('tr')].some(r => r.textContent.includes('Rakib'))`, 30000); await t.sleep(800); await t.redraw();
+      await t.glow(`[...document.querySelectorAll('tr')].find(r => r.textContent.includes('Rakib'))`); await t.pause(5000);
+      await t.press(`[...document.querySelectorAll('tr')].find(r => r.textContent.includes('Rakib'))?.querySelector('button')`);
+      if (!(await t.waitFor(`![...document.querySelectorAll('tr')].some(r => r.textContent.includes('Rakib'))`, 60000))) throw new Error("Rakib was not restored");
+      await t.sleep(800); await t.redraw();
+      await t.menu("Members", "/members"); await t.waitFor(`!!document.querySelector('input[type=search]')`);
+      await t.type(`document.querySelector('input[type=search]')`, "Rakib"); await t.sleep(900); await t.redraw();
+      if (!(await listed("Rakib"))) throw new Error("Rakib is not back in Members");
+      await t.caption("Rakib ফিরে এলেন", "টাকা কখনো ঝুড়িতে আসে না: টাকা সরানো যায় না, শুধু Owner কারণ লিখে বাতিল করেন।", true); await t.pause(6000);
+    }
+  },
+  {
     name: "help",
     title: "প্রতিটা পাতায় \"?\" সাহায্য",
     async run(t) {

@@ -11,6 +11,7 @@ import { byId, useRecordMutations, useRecords, useStudioId } from "./model";
 import { useT } from "../../lib/i18n/LocalizationProvider";
 import type { Studio } from "./model";
 import { CAPACITY_MAX, CAPACITY_MIN, GRACE_MAX, GRACE_MIN, isCapacityValid, isGraceValid } from "../setup/setupProgress";
+import { useRemove } from "./removal";
 
 const EMPTY_STUDIO: Studio = {
   name: "", currencyCode: "BDT", timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -102,6 +103,7 @@ function Locations() {
   const { t } = useT();
   const locations = useRecords("location");
   const { create, update } = useRecordMutations("location");
+  const remove = useRemove();
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
   const active = (locations.data ?? []).filter((l) => !l.isArchived);
@@ -120,7 +122,7 @@ function Locations() {
           {active.map((l) => (
             <li key={l.itemId}>
               <div><strong>{l.name}</strong><small>{l.address}</small></div>
-              <button className="icon-button" aria-label={t("ui.archive", { name: l.name })} onClick={() => update.mutate({ itemId: l.itemId, input: { isArchived: true } })}><Trash2 size={16} /></button>
+              <button className="icon-button" aria-label={t("ui.archive", { name: l.name })} title={t("ui.archive", { name: l.name })} onClick={() => void remove("location", l.itemId, l.name)}><Trash2 size={16} /></button>
             </li>
           ))}
         </ul>
@@ -139,6 +141,7 @@ function Rooms() {
   const locations = useRecords("location");
   const rooms = useRecords("room");
   const { create, update } = useRecordMutations("room");
+  const remove = useRemove();
   const [locationId, setLocationId] = useState("");
   const [name, setName] = useState("");
   const [capacity, setCapacity] = useState(15);
@@ -163,7 +166,7 @@ function Rooms() {
           {active.map((r) => (
             <li key={r.itemId}>
               <div><strong>{r.name}</strong><small>{locationMap.get(r.locationId)?.name ?? t("setup.rooms.unknownBranch")} · {t("setup.rooms.upTo", { count: r.capacity })}</small></div>
-              <button className="icon-button" aria-label={t("ui.archive", { name: r.name })} onClick={() => update.mutate({ itemId: r.itemId, input: { isArchived: true } })}><Trash2 size={16} /></button>
+              <button className="icon-button" aria-label={t("ui.archive", { name: r.name })} title={t("ui.archive", { name: r.name })} onClick={() => void remove("room", r.itemId, r.name)}><Trash2 size={16} /></button>
             </li>
           ))}
         </ul>

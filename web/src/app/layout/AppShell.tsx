@@ -5,6 +5,7 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { visibleNav } from "./navItems";
 import { WhatsAppHelp } from "./WhatsAppHelp";
 import { Shortcuts } from "./ShortcutKeys";
+import { UndoProvider } from "../../shared/undo/UndoProvider";
 import { NotificationsMenu } from "./NotificationsMenu";
 import { UserMenu } from "./UserMenu";
 import { useT } from "../../lib/i18n/LocalizationProvider";
@@ -50,6 +51,7 @@ export function AppShell({ activePath, children, onNavigate }: { activePath: str
   }, [collapsedPref]);
 
   return (
+    <UndoProvider>
     <div className="shell">
       <aside className={collapsed ? "collapsed" : ""}>
         <div className="sidebar-header">
@@ -110,5 +112,6 @@ export function AppShell({ activePath, children, onNavigate }: { activePath: str
         <Shortcuts allowed={items.map((item) => item.href)} onNavigate={onNavigate} />
       </div>
     </div>
+    </UndoProvider>
   );
 }

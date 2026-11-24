@@ -1,5 +1,20 @@
 # Mindbody — history (newest first)
 
+## 2026-11-24 — Milestone 1: 8-second Undo and the 30-day bin (FR-EASY-04)
+- **Schema** (pushed with `data sync`): `archivedAt` on Member, ClassType, Location, Room and Holiday.
+- `src/shared/undo/`:
+  - `UndoProvider`, mounted in AppShell: a bottom bar "Removed X. … [Undo]" with an 8-second countdown and a shrinking line. A new removal replaces it.
+  - `binRules.ts`: `BIN_DAYS = 30`, `daysLeft`, `inBin`; 2 tests. Things removed before this change have no `archivedAt` and stay out of the bin.
+- `src/features/studio/removal.ts`: `useRemove()` marks the thing archived (member: `status: "archived"`) with `archivedAt` and offers Undo. `useRestore()` brings it back.
+  - Used by the class type, branch, room and holiday remove buttons, which were plain `isArchived: true` with no way back.
+  - Used by a new **"Remove (can restore)"** button in the member edit form; members couldn't be removed before.
+  - Labels now say "Remove {name} (can restore)".
+- **`/bin`** (owner, menu "Bin"): everything removed in the last 30 days, newest first, with type, when, days left and Restore. Payments never appear: they can't be removed, only voided (FR-SAFE-02).
+- Nothing is hard-deleted (data rules keep delete closed). "Purged after 30 days" means the item drops out of the bin and can't be restored from the app.
+- 19 keys added (840 in all), pushed. 126 tests pass.
+- **Demo:** chapter `undo`. Shakil removed → Undo → back on the list. Rakib removed → 8 s pass → found in the Bin → Restore → back on Members. Every step is checked; played clean in a visible window.
+- **Milestone 1's demo features are all done:** WhatsApp help, installable app, shortcuts, back-dated entries, Undo. What's left in M1 needs outside services (OTP, SMS, bKash) and stays out of the demo.
+
 ## 2026-11-24 — Milestone 1: back-dated paper entries (FR-PAY-08)
 - **Schema** (pushed with `data sync`): Payment and CheckIn gain `backdated` (Boolean) and `enteredAt` (DateTime).
 - **counter:**

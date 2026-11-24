@@ -11,13 +11,14 @@ import { useRecordMutations, useRecords } from "./model";
 import type { ClassType } from "./model";
 import type { WithId } from "../../lib/blocks/records";
 import { useT } from "../../lib/i18n/LocalizationProvider";
+import { useRemove } from "./removal";
 
 const NEW_TYPE: ClassType = { name: "", description: "", durationMinutes: 60, defaultCapacity: 15, color: "#0d7a62", isArchived: false };
 
 export function ClassTypesPage() {
   const { t } = useT();
   const types = useRecords("classType");
-  const { update } = useRecordMutations("classType");
+  const remove = useRemove();
   const [editing, setEditing] = useState<(ClassType & Partial<WithId>) | null>(null);
   const rows = (types.data ?? []).filter((t) => !t.isArchived);
 
@@ -44,7 +45,7 @@ export function ClassTypesPage() {
               key: "actions", header: "", render: (type) => (
                 <div className="row-actions">
                   <button className="icon-button" aria-label={t("ui.edit", { name: type.name })} onClick={() => setEditing(type)}><Pencil size={16} /></button>
-                  <button className="icon-button" aria-label={t("ui.archive", { name: type.name })} onClick={() => update.mutate({ itemId: type.itemId, input: { isArchived: true } })}><Trash2 size={16} /></button>
+                  <button className="icon-button" aria-label={t("ui.archive", { name: type.name })} title={t("ui.archive", { name: type.name })} onClick={() => void remove("classType", type.itemId, type.name)}><Trash2 size={16} /></button>
                 </div>
               )
             }

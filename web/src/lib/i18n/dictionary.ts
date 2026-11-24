@@ -51,7 +51,7 @@ export const defaultDictionary = {
   "ui.delete": "Delete",
   "ui.add": "Add",
   "ui.edit": "Edit {name}",
-  "ui.archive": "Archive {name}",
+  "ui.archive": "Remove {name} (can restore)",
   "ui.choose": "Choose…",
   "ui.yes": "Yes",
   "ui.no": "No",
@@ -826,7 +826,26 @@ export const defaultDictionary = {
   "paper.error.ownerOnly": "Only the owner can enter records older than 3 days.",
   "paper.error.tooOld": "Records older than 60 days can't be entered.",
   "paper.error.bad": "Choose a date and time.",
-  "activity.payment.takenLate": "Took {amount} cash, receipt {receipt}, written on paper for {date} and entered later."
+  "activity.payment.takenLate": "Took {amount} cash, receipt {receipt}, written on paper for {date} and entered later.",
+  "undo.button": "Undo",
+  "undo.removed": "Removed {name}. You can undo now, or restore it from the bin for 30 days.",
+  "ui.removeRestorable": "Remove (can restore)",
+  "nav.bin": "Bin",
+  "bin.subtitle": "Things removed in the last 30 days. Restore any of them with one tap.",
+  "bin.empty": "The bin is empty",
+  "bin.emptyText": "Removed members, branches, rooms, class types and holidays wait here for 30 days.",
+  "bin.col.kind": "What",
+  "bin.col.name": "Name",
+  "bin.col.removed": "Removed",
+  "bin.col.left": "Restorable",
+  "bin.daysLeft": "{days} days left",
+  "bin.restore": "Restore",
+  "bin.kind.member": "Member",
+  "bin.kind.classType": "Class type",
+  "bin.kind.location": "Branch",
+  "bin.kind.room": "Room",
+  "bin.kind.holiday": "Holiday",
+  "help.bin": "Nothing in Pulse Studio is deleted by mistake. When something is removed, an Undo button shows for 8 seconds; after that it waits here in the bin for 30 days and the owner can restore it. Payments never come here: they can't be removed, only voided with a reason."
 } as const;
 
 export type TranslationKey = keyof typeof defaultDictionary;

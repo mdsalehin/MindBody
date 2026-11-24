@@ -63,6 +63,11 @@
       "name": "status",
       "type": "String",
       "isArray": false
+    },
+    {
+      "name": "archivedAt",
+      "type": "DateTime",
+      "isArray": false
     }
   ]
 }

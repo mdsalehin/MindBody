@@ -8,6 +8,7 @@ import { useMyStudio } from "../../lib/studio/StudioProvider";
 import { useT } from "../../lib/i18n/LocalizationProvider";
 import { dateLocale } from "../../lib/i18n/format";
 import { toDateInput } from "../schedule/scheduling";
+import { useRemove } from "./removal";
 
 // Days the studio is closed (FR-SET-06). New classes skip them and the server refuses classes on them.
 // A gym can also add the closed day to every running pass, so members don't lose a paid day.
@@ -16,7 +17,8 @@ export function HolidaysPanel() {
   const studioId = useStudioId() ?? "";
   const isGym = useMyStudio()?.businessType === "gym";
   const holidays = (useRecords("holiday").data ?? []).filter((h) => !h.isArchived && h.date >= toDateInput(new Date())).sort((a, b) => a.date.localeCompare(b.date));
-  const { create, update } = useRecordMutations("holiday");
+  const { create } = useRecordMutations("holiday");
+  const remove = useRemove();
   const [form, setForm] = useState({ date: "", reason: "", extendPasses: isGym });
   const [note, setNote] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
@@ -55,7 +57,7 @@ export function HolidaysPanel() {
           {holidays.map((h) => (
             <li key={h.itemId}>
               <div><strong>{show(h.date)}</strong><small>{h.reason || t("schedule.holiday")}{h.extendedPasses ? ` · ${t("holidays.passesExtended")}` : ""}</small></div>
-              <button className="icon-button" aria-label={t("holidays.remove", { date: show(h.date) })} onClick={() => update.mutate({ itemId: h.itemId, input: { isArchived: true } })}><Trash2 size={16} /></button>
+              <button className="icon-button" aria-label={t("holidays.remove", { date: show(h.date) })} title={t("holidays.remove", { date: show(h.date) })} onClick={() => void remove("holiday", h.itemId, show(h.date))}><Trash2 size={16} /></button>
             </li>
           ))}
         </ul>

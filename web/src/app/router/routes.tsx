@@ -28,6 +28,7 @@ const SetupWizardPage = lazy(() => import("../../features/setup/SetupWizardPage"
 const PassesPage = lazy(() => import("../../features/passes/PassesPage").then((m) => ({ default: m.PassesPage })));
 const CashPage = lazy(() => import("../../features/cash/CashPage").then((m) => ({ default: m.CashPage })));
 const ActivityPage = lazy(() => import("../../features/activity/ActivityPage").then((m) => ({ default: m.ActivityPage })));
+const BinPage = lazy(() => import("../../features/bin/BinPage").then((m) => ({ default: m.BinPage })));
 const ReportsPage = lazy(() => import("../../features/reports/ReportsPage").then((m) => ({ default: m.ReportsPage })));
 
 // Every page; which roles may open each one is in app/layout/navItems.ts.
@@ -41,6 +42,7 @@ const protectedRoutes = {
   "/passes": PassesPage,
   "/activity": ActivityPage,
   "/reports": ReportsPage,
+  "/bin": BinPage,
   "/admin/studios": AdminStudiosPage,
   "/setup/start": StartPage,
   "/setup/wizard": SetupWizardPage,

@@ -13,6 +13,7 @@ import { PhotoPicker } from "../../shared/ui/PhotoPicker";
 import { useMyStudio } from "../../lib/studio/StudioProvider";
 import { ImportMembersDialog } from "./ImportMembersDialog";
 import { MemberPassesDialog } from "./MemberPassesDialog";
+import { useRemove } from "../studio/removal";
 import { byId, useRecordMutations, useRecords } from "../studio/model";
 import type { Member } from "../studio/model";
 import type { WithId } from "../../lib/blocks/records";
@@ -98,6 +99,7 @@ const GENDERS = ["", "female", "male", "other"] as const;
 function MemberDialog({ initial, members, onOpen, onClose }: { initial?: Row; members: Row[]; onOpen: (m: Row) => void; onClose: () => void }) {
   const { t } = useT();
   const { create, update } = useRecordMutations("member");
+  const remove = useRemove();
   const branches = (useRecords("location").data ?? []).filter((b) => !b.isArchived);
   const [form, setForm] = useState({
     fullName: initial?.fullName ?? "", phone: initial ? displayPhone(initial.phone ?? "") : "", email: initial?.email ?? "",
@@ -149,6 +151,7 @@ function MemberDialog({ initial, members, onOpen, onClose }: { initial?: Row; me
         ) : null}
         {error ? <Alert tone="error">{String((error as Error).message)}</Alert> : null}
         <div className="form-actions">
+          {initial ? <button type="button" className="icon-button remove-button" onClick={() => { void remove("member", initial.itemId, initial.fullName); onClose(); }}>{t("ui.removeRestorable")}</button> : null}
           <button type="button" className="icon-button" onClick={onClose}>{t("ui.cancel")}</button>
           <button className="primary-button" disabled={create.isPending || update.isPending}>{t("ui.save")}</button>
         </div>

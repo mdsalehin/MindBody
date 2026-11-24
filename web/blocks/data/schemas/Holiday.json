@@ -4,10 +4,35 @@
   "schemaType": 1,
   "description": "Days a studio is closed (FR-SET-06). date is the local day, yyyy-mm-dd.",
   "fields": [
-    { "name": "studioId", "type": "String", "isArray": false },
-    { "name": "date", "type": "String", "isArray": false },
-    { "name": "reason", "type": "String", "isArray": false },
-    { "name": "extendedPasses", "type": "Boolean", "isArray": false },
-    { "name": "isArchived", "type": "Boolean", "isArray": false }
+    {
+      "name": "studioId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "date",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "reason",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "extendedPasses",
+      "type": "Boolean",
+      "isArray": false
+    },
+    {
+      "name": "isArchived",
+      "type": "Boolean",
+      "isArray": false
+    },
+    {
+      "name": "archivedAt",
+      "type": "DateTime",
+      "isArray": false
+    }
   ]
 }

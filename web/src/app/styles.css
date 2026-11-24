@@ -629,3 +629,13 @@ kbd { background: hsl(var(--secondary)); border: 1px solid hsl(var(--border)); b
 .paper-date .form-field { max-width: 260px; }
 .paper-note { background: hsl(var(--warning-bg)); border-radius: 8px; color: hsl(var(--warning-fg)); font-weight: 600; margin: 0; padding: 6px 10px; }
 .paper-row { display: grid; gap: 6px; }
+
+/* Undo bar and bin (FR-EASY-04). */
+.undo-bar { align-items: center; background: hsl(var(--foreground)); border-radius: 12px; bottom: 20px; box-shadow: 0 12px 32px hsl(0 0% 0% / 0.25); color: hsl(var(--background)); display: flex; gap: 12px; left: 50%; max-width: calc(100vw - 32px); overflow: hidden; padding: 10px 12px 12px 16px; position: fixed; transform: translateX(-50%); z-index: 60; }
+.undo-bar .undo-button { align-items: center; background: transparent; border: 1px solid currentColor; border-radius: 8px; color: inherit; cursor: pointer; display: inline-flex; font: inherit; font-weight: 700; gap: 6px; padding: 6px 10px; }
+.undo-left { font-weight: 700; min-width: 1.2em; opacity: 0.8; }
+.undo-close { background: transparent; border-color: transparent; color: inherit; }
+.undo-track { animation: undo-shrink linear forwards; background: hsl(var(--primary)); bottom: 0; height: 3px; left: 0; position: absolute; width: 100%; }
+@keyframes undo-shrink { from { width: 100%; } to { width: 0; } }
+@media (prefers-reduced-motion: reduce) { .undo-track { animation: none; } }
+.remove-button { color: hsl(var(--danger-fg)); margin-right: auto; }
