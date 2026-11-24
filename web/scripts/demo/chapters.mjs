@@ -313,7 +313,12 @@ export const chapters = [
 
       if (ready.includes("Sumaiya Akter")) {
         shown = await find("Sumaiya");
-        await t.caption(shown === "is-grace" ? "হলুদ: মেয়াদ গতকাল শেষ, কিন্তু ছাড়ের দিন চলছে" : "লাল: মেয়াদ শেষ", shown === "is-grace" ? "ঢুকতে দেওয়া হলো, সাথে সতর্কতা: নবায়ন করতে বলুন।" : "এই স্টুডিওতে ছাড়ের দিন নেই, তাই ঢোকা হলো না।", true); await t.pause(5500);
+        const said = {
+          "is-grace": ["হলুদ: মেয়াদ গতকাল শেষ, কিন্তু ছাড়ের দিন চলছে", "ঢুকতে দেওয়া হলো, সাথে সতর্কতা: নবায়ন করতে বলুন।"],
+          "is-already": ["Sumaiya আজ আগেই এসেছিলেন (ছাড়ের দিনে)", "তাই আবার গোনা হলো না। নতুন দিনে আবার চালালে হলুদ দেখাবে।"],
+          "is-blocked": ["লাল: মেয়াদ শেষ", "এই স্টুডিওর ছাড়ের দিন পেরিয়ে গেছে, তাই ঢোকা হলো না।"]
+        }[shown] ?? ["চেক-ইনের ফল", ""];
+        await t.caption(said[0], said[1], true); await t.pause(5500);
       }
       if (ready.includes("Tanvir Ahmed")) {
         await find("Tanvir");

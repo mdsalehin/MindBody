@@ -3,12 +3,14 @@
 //   npm run demo                  every chapter, at a slow pace
 //   npm run demo -- --fast        quicker pace
 //   npm run demo -- --only staff  one chapter (see chapters.mjs for the names)
+//   npm run demo -- --from cash   from that chapter to the end
 //   npm run demo -- --list        list the chapters
 //
 // Needs web/.env (Blocks settings) and web/.env.demo with DEMO_PASSWORD=<the test users' password>.
 // Starts the dev server if it is not running, and stops it again at the end.
 // Each run of the "staff" chapter invites one real demo instructor (a yopmail address).
 import fs from "node:fs";
+import path from "node:path";
 import https from "node:https";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -35,8 +37,10 @@ const port = env.VITE_BLOCKS_DEV_PORT && env.VITE_BLOCKS_DEV_PORT !== "443" ? `:
 const BASE = `https://${host}${port}`;
 const SLOW = args.includes("--fast") ? 1 : Number(env.DEMO_SLOW || 1.8);
 const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : undefined;
-const picked = only ? chapters.filter((c) => c.name === only) : chapters;
-if (only && picked.length === 0) { console.error(`No chapter "${only}". Try --list.`); process.exit(1); }
+const from = args.includes("--from") ? args[args.indexOf("--from") + 1] : undefined;
+const start = from ? chapters.findIndex((c) => c.name === from) : 0;
+const picked = only ? chapters.filter((c) => c.name === only) : chapters.slice(Math.max(start, 0));
+if ((only && picked.length === 0) || (from && start < 0)) { console.error(`No chapter "${only ?? from}". Try --list.`); process.exit(1); }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // The local dev certificate is self-signed, so only this check skips certificate verification.
@@ -47,13 +51,20 @@ const isUp = () => new Promise((resolve) => {
 });
 
 // ---- dev server ----
+// Its output goes to a log file in the temp folder, so a crash can be read afterwards.
+// If the app stops answering during a run (for example a dev server started elsewhere was
+// closed), ensureServer() starts our own again and the chapter carries on.
 let server;
-if (!(await isUp())) {
-  console.log("Starting the app...");
-  server = spawn("npx", ["vite"], { cwd: WEB, stdio: "ignore", detached: true });
+const serverLog = path.join(process.env.TMPDIR || "/tmp/", "pulse-demo-vite.log");
+async function ensureServer() {
+  if (await isUp()) return true;
+  console.log(server ? "  (the app stopped answering; starting it again)" : "Starting the app...");
+  const out = fs.openSync(serverLog, "a");
+  server = spawn("npx", ["vite"], { cwd: WEB, stdio: ["ignore", out, out], detached: true });
   for (let i = 0; i < 60 && !(await isUp()); i++) await sleep(1000);
-  if (!(await isUp())) { console.error(`The app did not start at ${BASE}.`); process.exit(1); }
+  return isUp();
 }
+if (!(await ensureServer())) { console.error(`The app did not start at ${BASE}. See ${serverLog}`); process.exit(1); }
 
 // ---- Chrome ----
 const CHROME = env.DEMO_CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -115,13 +126,16 @@ const t = {
   BASE, PASSWORD: env.DEMO_PASSWORD, ev, waitFor, pause, sleep,
   /** Shows a caption; `same` keeps the step number. */
   async caption(text, sub = "", same = false) { if (!same) stepNo += 1; current = { n: String(stepNo), text, sub }; console.log(`  [${stepNo}] ${text}`); await drawCaption(); },
-  async go(path, readyExpr) { await send("Page.navigate", { url: `${BASE}${path}` }); await waitFor(readyExpr ?? "document.readyState === 'complete'"); await sleep(800); await drawCaption(); },
+  async go(path, readyExpr) { await ensureServer(); await send("Page.navigate", { url: `${BASE}${path}` }); await waitFor(readyExpr ?? "document.readyState === 'complete'"); await sleep(800); await drawCaption(); },
   redraw: drawCaption,
   byText: (selector, text) => `[...document.querySelectorAll(${JSON.stringify(selector)})].find(e => e.textContent.trim().includes(${JSON.stringify(text)}))`,
   field: (label) => `[...document.querySelectorAll('label.form-field')].find(l => l.querySelector('span')?.textContent.trim() === ${JSON.stringify(label)})`,
   glow: (expr) => ev(`(() => { const el = ${expr}; if (!el) return 0; el.scrollIntoView({ block: "center", behavior: "smooth" }); const old = el.style.boxShadow; el.style.transition = "box-shadow .2s"; el.style.boxShadow = "0 0 0 4px #f4a46a, 0 0 24px 8px rgba(244,164,106,.85)"; setTimeout(() => (el.style.boxShadow = old), 1600); return 1; })()`),
   /** Lights an element up, then clicks it with the mouse. */
   async press(expr) {
+    if (!(await t.glow(expr)) && (await ev("document.body.innerText.includes('refused to connect') || document.body.innerText.includes('can’t be reached')"))) {
+      await ensureServer(); await send("Page.reload"); await waitFor("document.readyState === 'complete'"); await sleep(2500); await drawCaption();
+    }
     if (!(await t.glow(expr))) {
       console.log(`    (could not find what to click on ${await ev("location.pathname")}: ${(await ev("document.body.innerText.slice(0, 120).replace(/\\n+/g, ' / ')")) ?? ""})`);
       return false;
@@ -175,6 +189,7 @@ console.log(`Pulse Studio demo · ${picked.length} chapter(s) · ${BASE}`);
 let failed = false;
 for (const chapter of picked) {
   console.log(`\n${chapter.title}`);
+  await ensureServer();
   try { await chapter.run(t); }
   catch (error) { failed = true; console.log(`  stopped: ${error.message}`); await t.caption("এখানে আটকে গেছে", error.message, true); await pause(5000); break; }
 }

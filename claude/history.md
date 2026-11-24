@@ -1,5 +1,19 @@
 # Mindbody — history (newest first)
 
+## 2026-11-24 — Phase 5.7: the whole demo, start to end
+- **Full run** of all 20 chapters in a visible window. 13 chapters played clean, up to and including activity.
+- **Two problems, neither an app bug:**
+  - **Check-in, Sumaiya shown "red":** she had already checked in (grace) earlier that Dhaka day, so the app rightly answered "already". The chapter's caption treated every non-yellow answer as red. It now has separate captions for grace, already and blocked.
+  - **"refused to connect" in the messages chapter:** the run reused a dev server started in the background by an earlier Claude session, which was shut down when that session ended. The Chrome window then closed.
+- **Runner fixes (`scripts/demo/run.mjs`):**
+  - `ensureServer()` starts the app again if it stops answering. It runs before every chapter and in `go()`, and `press()` reloads once when Chrome shows its "can't be reached" page.
+  - The dev server's output goes to `$TMPDIR/pulse-demo-vite.log` (it was discarded).
+  - New `--from <chapter>` plays from that chapter to the end.
+- **Re-run:** `--from messages` played all 7 remaining chapters clean, and `--only checkin` played clean with the right Sumaiya caption.
+  - One cold-start sign-in timeout happened once, on the first page load while Vite was compiling; the retry also timed out.
+  - The next run started cold too and signed in fine. Noted, not changed.
+- **Phase 5 is done:** 5.0–5.7.
+
 ## 2026-11-24 — Phase 5.6: emails and morning reminders (deployed and verified)
 - **The user granted `blocks-logic::mail::send-any` to `pulse-service`** themselves. Re-run results:
   - the 2 reminders sent, and a second run sent nothing;
