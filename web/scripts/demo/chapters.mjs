@@ -8,7 +8,7 @@ import path from "node:path";
 // Each chapter gets `t` (see run.mjs): caption, go, press, type, pick, glow, menu, signIn,
 // signOut, waitFor, pause, ev, byText, field.
 
-import { MEMBER, prepareAttendance, prepareBooking, prepareMemberPortal, prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages, prepareQr, prepareRoad, setStudioType } from "./prepare.mjs";
+import { MEMBER, prepareAttendance, prepareBooking, prepareMemberPortal, prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages, prepareNoShow, bookingsOf, prepareQr, prepareRoad, setStudioType } from "./prepare.mjs";
 
 const OWNER = "test-owner.pulse@example.com";
 const DESK = "test-frontdesk.pulse@example.com";
@@ -1068,6 +1068,60 @@ export const chapters = [
       await t.press(`document.querySelector('.view-switch')`); await t.sleep(900); await t.redraw();
       if ((await mode()) !== "simple" || (await headers()) !== simpleCols) throw new Error("back to Simple failed");
       await t.caption("আবার \"সহজ\"-এ ফেরা: এক চাপে", "নতুন স্টাফের জন্য এটাই ভালো।"); await t.pause(4500);
+    }
+  },
+  {
+    name: "noshow",
+    title: "ক্লাসে না এলে: নিজে থেকেই \"আসেননি\"",
+    async run(t) {
+      const prep = await prepareNoShow();
+      await setStudioType("studio");
+      try {
+        if (await t.ev(`!!document.querySelector('.portal')`)) await t.signOut();
+        if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+        for (let i = 0; i < 4; i++) {
+          await t.go("/", `!!document.querySelector('.today')`); await t.sleep(1500);
+          if (await t.ev(`!![...document.querySelectorAll('aside a')].find(a => a.getAttribute('href') === '/schedule')`)) break;
+          await t.sleep(3000);
+        }
+        const openClass = async () => {
+          await t.menu("Schedule", "/schedule");
+          if (!(await t.waitFor(`location.pathname === "/schedule"`, 30000))) throw new Error("Schedule did not open");
+          const card = `document.querySelector('[data-session-id="${prep.sessionId}"]')`;
+          if (!(await t.waitFor(`!!${card}`, 90000))) throw new Error("the ended demo class is not on the schedule");
+          await t.press(card); await t.waitFor(`!!document.querySelector('.bookings')`); await t.sleep(800); await t.redraw();
+        };
+        const rowOf = (name) => `[...document.querySelectorAll('.booking-row')].find(r => r.textContent.includes('${name}'))`;
+
+        // Blocks can hand back the class's old time for a few seconds after the prep moved it.
+        for (let i = 0; i < 4; i++) {
+          await openClass();
+          if (await t.ev(`!!${rowOf("Nusrat")}?.querySelector('.no-show')`)) break;
+          await t.sleep(5000); await t.go("/", `!!document.querySelector('.today')`);
+        }
+        if (!(await t.ev(`!!${rowOf("Nusrat")}?.querySelector('.no-show')`))) throw new Error(`Nusrat is not shown as Didn't come; the class shows: ${await t.ev(`document.querySelector('.bookings')?.innerText.replace(/\\s+/g, " ").slice(0, 300) ?? "no booking list"`)}`);
+        await t.glow(rowOf("Nusrat"));
+        await t.caption("২ ঘণ্টা আগে শেষ হওয়া ক্লাস", "Mim এসেছিলেন (\"এখানে\")। Nusrat বুক করেও আসেননি: লাল \"আসেননি\"।"); await t.pause(6000);
+
+        await t.go("/", `!!document.querySelector('.messages')`); await t.sleep(1000);
+        await t.caption("নিজে থেকেই লেখা হয়: মালিক বা ডেস্ক \"আজ\" খুললেই, ঘণ্টায় একবার", "এখানে \"এখনই মনে করান\" চেপে সেই কাজটাই এখন চালাচ্ছি।");
+        await t.press(t.byText(".messages button", "Send reminders now"));
+        if (!(await t.waitFor(`!!document.querySelector('.messages-result')`, 150000))) throw new Error("no answer from Send reminders now");
+        await t.redraw();
+        const said = await t.ev(`document.querySelector('.messages-result')?.textContent ?? ""`);
+        console.log(`    morning run: ${said}`);
+        const saved = await bookingsOf(prep.sessionId);
+        const status = (m) => saved.find((b) => b.memberId === m.id)?.status;
+        console.log(`    saved: Nusrat ${status(prep.nusrat)}, Mim ${status(prep.mim)}`);
+        if (status(prep.nusrat) !== "no-show" || status(prep.mim) !== "attended") throw new Error("the no-show was not saved");
+        await t.glow(`document.querySelector('.messages-result')`); await t.pause(5000);
+
+        await openClass();
+        await t.glow(rowOf("Nusrat"));
+        await t.caption("খাতায় পাকা হয়ে গেল: Nusrat \"আসেননি\"", "ক্রেডিট ফেরত যায় না, দেরিতে বাতিলের মতোই।"); await t.pause(5500);
+      } finally {
+        await setStudioType("gym").catch(() => undefined);
+      }
     }
   },
   {

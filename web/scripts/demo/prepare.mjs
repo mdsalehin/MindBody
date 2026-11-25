@@ -290,3 +290,27 @@ export async function prepareRoad() {
   if (errors?.length) throw new Error(`Rumana update failed: ${JSON.stringify(errors)}`);
   return { id: rumana.ItemId, name: rumana.fullName, joined };
 }
+
+// M2.2 (automatic no-show): a Yoga Flow class that ended 2 hours ago. Nusrat booked and never
+// came; Mim booked and was checked in. Built from the 20-minutes-away class (booked through the
+// booking function, Mim checked in while check-in is open), then moved 3 hours back.
+export async function prepareNoShow() {
+  const prep = await prepareAttendance();
+  const blocks = await ownerClient();
+  const env = readEnv("../../.env");
+  const id = prep.nowSession.id;
+  const bookings = await bookingsOf(id, blocks);
+  const mimBooking = bookings.find((b) => b.memberId === prep.mim.id);
+  if (!mimBooking) throw new Error("Mim's demo booking is missing");
+  await blocks.logic.functions.call(env.VITE_BOOKING_FUNCTION_ID, { method: "POST", path: "attend", body: { bookingId: mimBooking.ItemId } });
+  const start = Date.now() - 3 * 3_600_000;
+  await blocks.data.collection("ClassSession", { fields: ["studioId"] }).update(id, { startAt: new Date(start).toISOString(), endAt: new Date(start + 3_600_000).toISOString() });
+  return { sessionId: id, nusrat: prep.nusrat, mim: prep.mim };
+}
+
+/** Bookings of one class, as the owner reads them. */
+export async function bookingsOf(sessionId, blocks) {
+  const owner = blocks ?? (await ownerClient());
+  return (await owner.data.collection("Booking", { fields: ["studioId", "sessionId", "memberId", "status"] })
+    .list({ pageNo: 1, pageSize: 50, filter: { studioId: STUDIO, sessionId } })).data.getBookings.items;
+}

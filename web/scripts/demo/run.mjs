@@ -110,6 +110,9 @@ const send = (method, params = {}) => new Promise((resolve, reject) => {
 ws.onclose = () => { console.log("\nThe Chrome window was closed. Demo stopped."); finish(0); };
 chrome.on("exit", () => { console.log("\nChrome closed. Demo stopped."); finish(0); });
 await send("Runtime.enable"); await send("Page.enable");
+// The app quietly runs the hourly job when Today opens; the demo turns that off so its chapters
+// can press "Send reminders now" and show what it does.
+await send("Page.addScriptToEvaluateOnNewDocument", { source: `try { localStorage.setItem("pulse:auto-run-off", "1"); } catch {}` });
 // Downloads (the reports chapter's "Export all") go to a temp folder, without asking.
 const downloads = fs.mkdtempSync(path.join(process.env.TMPDIR || "/tmp/", "pulse-demo-downloads-"));
 await send("Page.setDownloadBehavior", { behavior: "allow", downloadPath: downloads }).catch(() => {});

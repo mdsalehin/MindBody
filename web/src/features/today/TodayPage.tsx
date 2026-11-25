@@ -3,6 +3,7 @@ import { userDisplayName, useCurrentUser } from "../profile/useCurrentUser";
 import { useMyStudio } from "../../lib/studio/StudioProvider";
 import { HelpButton } from "../../shared/ui/HelpButton";
 import { useRecords } from "../studio/model";
+import { useAutoRun } from "./useAutoRun";
 import { isSetupDone } from "../setup/setupProgress";
 import { hasAnyRole } from "../../lib/auth/roles";
 import { MessagesPanel } from "./MessagesPanel";
@@ -43,6 +44,7 @@ export function TodayPage() {
   const date = new Date().toLocaleDateString(dateLocale(language), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const roleNames = roles.map((role) => t(ROLE_LABEL[role])).join(", ");
   const isOwner = hasAnyRole(roles, ["owner"]);
+  useAutoRun(hasAnyRole(roles, ["owner", "frontdesk"]), studio?.studioId);
   const studioRows = useRecords("studio");
   const branchRows = useRecords("location");
   const roomRows = useRecords("room");

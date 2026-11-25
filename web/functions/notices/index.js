@@ -17,6 +17,10 @@ import { createBlocksClient } from "@seliseblocks/client";
 const DAY = 86_400_000;
 export const localDay = (iso, timeZone) => new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
 /** "yyyy-mm-dd" plus n days. */
+// The workflow runs every hour (no-shows soon after a class); emails wait until 07:00 studio time.
+export const MORNING_HOUR = 7;
+export const localHour = (iso, timeZone) => Number(new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", hourCycle: "h23" }).format(new Date(iso)));
+export const mailTime = (iso, timeZone) => localHour(iso, timeZone) >= MORNING_HOUR;
 export const addDays = (day, n) => new Date(Date.parse(`${day}T12:00:00Z`) + n * DAY).toISOString().slice(0, 10);
 const live = (p) => p.status !== "archived" && p.status !== "voided";
 
@@ -72,6 +76,17 @@ const takaText = (n) => `BDT ${Number(n ?? 0).toLocaleString("en-IN")}`;
 const dayText = (iso, timeZone) => new Intl.DateTimeFormat("en-GB", { timeZone, day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
 
 /** The words of each email: subject, heading and message, filled into the "pulse-notice" template. */
+// M2.2: a place booked in a class whose check-in has closed (30 minutes after the end) and that was
+// never checked in becomes "no-show". The class credit stays used, like a late cancel.
+// Classes the studio cancelled are left alone (their bookings were already cancelled).
+export const CHECKIN_AFTER_END_MIN = 30;
+export function noShows({ sessions, bookings, now }) {
+  const closed = new Set(sessions
+    .filter((s) => s.status !== "Cancelled" && Date.parse(s.endAt) + CHECKIN_AFTER_END_MIN * 60_000 < now)
+    .map((s) => s.itemId));
+  return bookings.filter((b) => b.status === "booked" && closed.has(b.sessionId)).map((b) => b.itemId);
+}
+
 export function noticeText(kind, d) {
   if (kind === "expiry") return {
     subject: `${d.studio}: your pass ends on ${d.endDate}`,
@@ -117,25 +132,36 @@ async function listAll(collection, filter, plural) {
   return all;
 }
 
-async function runStudio(svc, studio) {
+async function runStudio(svc, studio, { manual = false } = {}) {
   const col = (name, fields) => svc.data.collection(name, { fields: ["studioId", ...fields] });
   const studioId = studio.studioId;
   const timeZone = studio.timeZone || "Asia/Dhaka";
   const today = localDay(new Date().toISOString(), timeZone);
-  const [members, passes, types, notices, visits] = await Promise.all([
+  const [members, passes, types, notices, visits, sessions, bookings] = await Promise.all([
     listAll(col("Member", ["fullName", "email", "status", "joinedOn"]), { studioId }, "Members"),
     listAll(col("MemberPass", ["memberId", "passTypeId", "endDate", "due", "promisedDate", "status"]), { studioId }, "MemberPasss"),
     listAll(col("PassType", ["name"]), { studioId }, "PassTypes"),
     listAll(col("NoticeLog", ["kind", "refId", "status"]), { studioId }, "NoticeLogs"),
-    listAll(col("CheckIn", ["memberId", "at", "result"]), { studioId }, "CheckIns")
+    listAll(col("CheckIn", ["memberId", "at", "result"]), { studioId }, "CheckIns"),
+    listAll(col("ClassSession", ["endAt", "status"]), { studioId }, "ClassSessions"),
+    listAll(col("Booking", ["sessionId", "status"]), { studioId }, "Bookings")
   ]);
   const member = new Map(members.map((m) => [m.itemId, m]));
   const pass = new Map(passes.map((p) => [p.itemId, p]));
   const typeName = new Map(types.map((t) => [t.itemId, t.name]));
   const log = col("NoticeLog", []);
-  const result = { studioId, sent: 0, noEmail: 0, failed: 0 };
+  const result = { studioId, sent: 0, noEmail: 0, failed: 0, noShows: 0 };
 
-  const due = [...remindersFor({ passes, members, notices, today, timeZone }), ...roadNudges({ members, visits, notices, now: Date.now() })];
+  const booking = col("Booking", []);
+  for (const id of noShows({ sessions, bookings, now: Date.now() })) {
+    await booking.update(id, { status: "no-show" });
+    result.noShows++;
+  }
+
+  // The owner's button sends now; the hourly run sends from 07:00 (the log stops repeats).
+  const mailing = manual || mailTime(new Date().toISOString(), timeZone);
+  result.mailing = mailing;
+  const due = !mailing ? [] : [...remindersFor({ passes, members, notices, today, timeZone }), ...roadNudges({ members, visits, notices, now: Date.now() })];
   for (const r of due) {
     const m = member.get(r.memberId);
     const p = pass.get(r.passId);
@@ -165,19 +191,23 @@ export default async function handler(input, ctx) {
   const studios = (await listAll(svc.data.collection("Studio", { fields: ["studioId", "name", "timeZone"] }), {}, "Studios"))
     .filter((s) => s.studioId && s.studioId !== "rule-test");
 
-  // The owner's "Send reminders now": only their own studio.
+  // The owner's "Send reminders now" (manual: emails go now), and the quiet hourly run the app
+  // makes when the owner or front desk opens Today ({ auto: true }: emails only from 07:00).
+  // Only their own studio. This stands in for the scheduled workflow, which Blocks doesn't fire.
   if (ctx.context.isAuthenticated) {
     if (input.method !== "POST" || input.path !== "run") return answer(404, { error: "unknown_path" });
-    if (!(ctx.context.roles ?? []).includes("owner")) return answer(403, { error: "owner_only" });
+    const auto = input.body?.auto === true;
+    const roles = ctx.context.roles ?? [];
+    if (!roles.includes("owner") && !(auto && roles.includes("frontdesk"))) return answer(403, { error: "owner_only" });
     const asCaller = client(ctx, await ctx.blocks.getAccessToken());
     const me = items(await asCaller.data.collection("StaffMember", { fields: ["studioId", "userId", "role", "status", "isArchived"] }).list({ pageNo: 1, pageSize: 10, filter: { userId: ctx.context.userId } }), "StaffMembers")
-      .find((row) => row.studioId && row.studioId !== "rule-test" && row.role === "owner" && row.status === "active" && !row.isArchived);
+      .find((row) => row.studioId && row.studioId !== "rule-test" && (row.role === "owner" || (auto && row.role === "frontdesk")) && row.status === "active" && !row.isArchived);
     const studio = studios.find((s) => s.studioId === me?.studioId);
     if (!studio) return answer(403, { error: "no_studio" });
-    return runStudio(svc, studio);
+    return runStudio(svc, studio, { manual: !auto });
   }
 
-  // The 07:00 workflow: no user, every studio. HTTP calls without a token never get here
+  // The hourly workflow: no user, every studio. HTTP calls without a token never get here
   // (the function's trigger is token-only), so only the workflow step can.
   if (input?.source !== "schedule" && input?.body?.source !== "schedule") return answer(403, { error: "schedule_only" });
   const results = [];

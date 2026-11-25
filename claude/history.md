@@ -1,5 +1,26 @@
 # Mindbody — history (newest first)
 
+## 2026-11-25 — M2.2 finished: automatic no-show; the scheduled workflow doesn't fire, the app stands in
+- **No-show rule** (`noShows` in `functions/notices/index.js`, 1 test): a booked place in a class whose check-in has closed (30 min after the end), never checked in, becomes `no-show`. The credit stays used. Studio-cancelled classes are left alone.
+  - The class list shows "Didn't come" (red); a booked place in a closed class shows it even before the job has run.
+  - "Send reminders now" adds "Marked N booked place(s) as Didn't come".
+- **The Blocks schedule never fires in this project.** Tested today, not tomorrow, by setting the trigger a few minutes ahead and publishing, 4 times:
+  - `days` 16:15 UTC; `hours` at :27; `custom` cron `36 * * * *`. None ran.
+  - The function's run list and the machine-key secret's audit show no attempt at all.
+  - The CLI can't show workflow runs, and `logic scheduler list` is broken (it sends `Search`, the API wants `SearchKey`). The cause needs the Blocks portal or support.
+  - Left as a backup: the workflow "Pulse morning reminders" is on `custom` cron `0 * * * *` (hourly), published. If Blocks starts firing it, it is harmless: everything is idempotent.
+- **Stand-in, all through Blocks:**
+  - When the owner or front desk opens **Today**, the app quietly calls the notices function with `{ auto: true }`, at most once an hour per browser (`features/today/autoRun.ts` with 1 test, `useAutoRun.ts`).
+  - It marks no-shows. Emails go only from 07:00 studio time (`mailTime`, 1 test); the NoticeLog stops repeats.
+  - The owner's button still sends at once.
+  - The function's roles are now owner + front desk. Front desk may only make the auto run; a manual run is 403 `owner_only`.
+  - Checked with real logins: desk manual 403; desk auto marked Nusrat no-show (Mim stayed attended); owner manual OK.
+  - Deployed notices v7 (variables and roles checked).
+- **Demo:**
+  - New `noshow` chapter, passed in a visible window. It makes a class that ended 2 hours ago: Nusrat booked and never came, Mim was checked in. Nusrat shows "Didn't come"; "Send reminders now" marked 1; Booking saved `no-show` / `attended`.
+  - The chapter reopens the class if Blocks still returns the old class time for a few seconds; the first run failed on that.
+  - The demo browser sets `pulse:auto-run-off` so its chapters press the button themselves.
+
 ## 2026-11-25 — M2.4c: Simple and Detailed views (FR-EASY-11)
 - A switch in the top bar ("Simple" / "Detailed", one click). New users start in **Simple**. The choice is kept in this browser (`localStorage` key `pulse:view-mode`), like the language and the sidebar. Code: `src/lib/view/viewMode.ts` (`readViewMode`, `columnsFor`, 2 tests), `ViewModeProvider.tsx`, `app/layout/ViewModeSwitch.tsx`.
 - **Simple:**

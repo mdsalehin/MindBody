@@ -8,7 +8,7 @@ import { dateLocale } from "../../lib/i18n/format";
 import type { TranslationKey } from "../../lib/i18n/dictionary";
 import { toDateInput } from "../schedule/scheduling";
 
-type RunResult = { sent: number; noEmail: number; failed: number };
+type RunResult = { sent: number; noEmail: number; failed: number; noShows?: number };
 const KINDS = new Set(["receipt", "expiry", "due", "void-alert", "cash-alert"]);
 const STATUS_PILL: Record<string, string> = { sent: "pill-good", no_email: "pill-warn", failed: "pill-bad" };
 
@@ -30,7 +30,9 @@ export function MessagesPanel() {
     setResult(undefined);
     try {
       const r = await callFunction<RunResult>(NOTICES_FUNCTION_ID, "run", {});
-      setResult(r.sent + r.noEmail + r.failed === 0 ? t("messages.nothingDue") : t("messages.ran", { sent: r.sent, noEmail: r.noEmail, failed: r.failed }));
+      const mails = r.sent + r.noEmail + r.failed === 0 ? t("messages.nothingDue") : t("messages.ran", { sent: r.sent, noEmail: r.noEmail, failed: r.failed });
+      // The same morning run marks yesterday's no-shows (M2.2).
+      setResult(r.noShows ? `${mails} ${t("messages.noShows", { count: r.noShows })}` : mails);
       await queryClient.invalidateQueries({ queryKey: ["records", studioId] });
     } catch (caught) {
       setResult(caught instanceof FunctionError && caught.code === "network" ? t("staff.error.network") : caught instanceof FunctionError && caught.code === "pending" ? t("ui.error.pending") : t("staff.error.unknown"));

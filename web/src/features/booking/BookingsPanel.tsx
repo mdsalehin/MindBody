@@ -63,6 +63,8 @@ export function BookingsPanel({ session }: { session: ClassSession & WithId }) {
   const [message, setMessage] = useState<{ tone: "info" | "error"; text: string; sellTo?: string } | undefined>();
   const [cancelling, setCancelling] = useState<BookingRow | undefined>();
   const open = session.status !== "Cancelled" && Date.parse(session.startAt) > Date.now();
+  // After check-in closes, a booked place nobody checked in is a no-show; the morning job writes it.
+  const closed = session.status !== "Cancelled" && Date.parse(session.endAt) + 30 * 60_000 < Date.now();
   const matches = query.trim().length >= 2 ? members.filter((m) => matchesSearch(m, query)).slice(0, 6) : [];
   const name = (b: BookingRow) => memberById.get(b.memberId)?.fullName ?? "—";
 
@@ -137,6 +139,7 @@ export function BookingsPanel({ session }: { session: ClassSession & WithId }) {
       <span className="booking-label tabular">{label}</span>
       <span><strong>{name(b)}</strong> <small className="muted-text">{maskMemberPhone(memberById.get(b.memberId) ?? {})}</small></span>
       <span className="booking-actions">
+        {b.status === "no-show" || (b.status === "booked" && closed) ? <span className="pill pill-bad no-show">{t("booking.noShow")}</span> : null}
         {b.status === "attended" ? <span className="pill pill-good"><CheckCircle2 size={12} aria-hidden="true" /> {t("booking.here")}</span>
           : b.status === "booked" && canAttend && attending ? <button type="button" className="icon-button attend-button" disabled={busy} onClick={() => void attend(b)}><CheckCircle2 size={14} aria-hidden="true" /> {t("booking.checkIn")}</button> : null}
         {canBook && open && b.status !== "attended" ? <button type="button" className="icon-button" aria-label={t("booking.cancel", { name: name(b) })} onClick={() => { setMessage(undefined); setCancelling(b); }}><X size={14} /></button> : null}

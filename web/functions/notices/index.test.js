@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, noticeText, remindersFor, roadNudges } from "./index.js";
+import { addDays, mailTime, noShows, noticeText, remindersFor, roadNudges } from "./index.js";
 
 const TZ = "Asia/Dhaka";
 const today = "2026-11-24";
@@ -51,5 +51,36 @@ describe("Road to 5 nudge (FR-COM-03)", () => {
     expect(roadNudges({ members, visits, notices: [], now: NOW })).toEqual([{ kind: "road-nudge", refId: "away", memberId: "away", count: 1, away: 11 }]);
     expect(roadNudges({ members, visits, notices: [{ kind: "road-nudge", refId: "away", status: "sent" }], now: NOW })).toEqual([]);
     expect(noticeText("road-nudge", { studio: "Flow", member: "Shakil", count: 1, away: 11 }).message).toContain("1 of your first 5");
+  });
+});
+
+describe("automatic no-show (M2.2)", () => {
+  const NOW = Date.parse("2026-11-25T12:00:00Z");
+  const sessions = [
+    { itemId: "done", endAt: "2026-11-25T10:00:00Z", status: "Scheduled" },
+    { itemId: "justEnded", endAt: "2026-11-25T11:45:00Z", status: "Scheduled" },
+    { itemId: "off", endAt: "2026-11-24T10:00:00Z", status: "Cancelled" },
+    { itemId: "later", endAt: "2026-11-26T10:00:00Z", status: "Scheduled" }
+  ];
+  it("marks only booked places whose check-in has closed", () => {
+    const bookings = [
+      { itemId: "b1", sessionId: "done", status: "booked" },
+      { itemId: "b2", sessionId: "done", status: "attended" },
+      { itemId: "b3", sessionId: "done", status: "cancelled" },
+      { itemId: "b4", sessionId: "justEnded", status: "booked" },
+      { itemId: "b5", sessionId: "off", status: "booked" },
+      { itemId: "b6", sessionId: "later", status: "booked" },
+      { itemId: "b7", sessionId: "done", status: "no-show" }
+    ];
+    expect(noShows({ sessions, bookings, now: NOW })).toEqual(["b1"]);
+  });
+});
+
+describe("hourly run (M2.2)", () => {
+  it("sends emails only from 07:00 studio time", () => {
+    expect(mailTime("2026-11-26T00:59:00Z", "Asia/Dhaka")).toBe(false); // 06:59 Dhaka
+    expect(mailTime("2026-11-26T01:00:00Z", "Asia/Dhaka")).toBe(true); // 07:00 Dhaka
+    expect(mailTime("2026-11-26T17:30:00Z", "Asia/Dhaka")).toBe(true); // 23:30 Dhaka: still today; the log stops repeats
+    expect(mailTime("2026-11-26T20:00:00Z", "Asia/Dhaka")).toBe(false); // 02:00 Dhaka next day
   });
 });
