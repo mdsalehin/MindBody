@@ -20,6 +20,8 @@ export type Member = {
   photoFileId: string; homeLocationId: string; joinedOn: string; notes: string; status: string;
   /** When it was removed (status "archived"); restorable from the bin for 30 days (FR-EASY-04). */
   archivedAt?: string | null;
+  /** The member's own login (M2.3), set by "Give app login"; empty when they have none. */
+  userId?: string | null;
 };
 /** A day the studio is closed (FR-SET-06); date is the local day "yyyy-mm-dd". */
 export type Holiday = { date: string; reason: string; extendedPasses: boolean; isArchived: boolean; archivedAt?: string | null };
@@ -88,7 +90,7 @@ export type ClassSession = {
 
 export const stores = {
   studio: recordStore<Studio>("Studio", "Studios", ["name", "currencyCode", "timeZone", "primaryColor", "logoUrl", "freeCancelHours", "businessType", "phone", "address", "graceDays", "opensAt", "closesAt", "logoFileId"]),
-  member: recordStore<Member>("Member", "Members", ["memberNo", "fullName", "phone", "phoneLast4", "email", "gender", "photoFileId", "homeLocationId", "joinedOn", "notes", "status", "archivedAt"]),
+  member: recordStore<Member>("Member", "Members", ["memberNo", "fullName", "phone", "phoneLast4", "email", "gender", "photoFileId", "homeLocationId", "joinedOn", "notes", "status", "archivedAt", "userId"]),
   // Blocks builds the plural by adding "s": MemberPass -> getMemberPasss (checked in dev).
   holiday: recordStore<Holiday>("Holiday", "Holidays", ["date", "reason", "extendedPasses", "isArchived", "archivedAt"]),
   memberPass: recordStore<MemberPass>("MemberPass", "MemberPasss", ["memberId", "passTypeId", "startDate", "endDate", "visitsLeft", "price", "paid", "due", "status", "soldByStaffId", "promisedDate", "frozenFrom", "frozenUntil", "frozenDays"]),

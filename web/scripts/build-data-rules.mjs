@@ -18,11 +18,12 @@ const TABLES = {
   Studio: [[...STAFF, ...SERVICE], OWNER],
   Location: [STAFF, OWNER],
   Room: [STAFF, OWNER],
-  StaffMember: [STAFF, OWNER],
+  // M2.3: the member page reads classes, class types and instructor names through the booking function.
+  StaffMember: [[...STAFF, ...SERVICE], OWNER],
   PassType: [[...STAFF, ...SERVICE], OWNER],
-  ClassType: [STAFF, OWNER],
+  ClassType: [[...STAFF, ...SERVICE], OWNER],
   ScheduleRule: [STAFF, OWNER],
-  ClassSession: [STAFF, OWNER],
+  ClassSession: [[...STAFF, ...SERVICE], OWNER],
   Holiday: [STAFF, OWNER],
   Member: [["owner", "frontdesk", "instructor", ...SERVICE], DESK],
   // [read, write, edit]; edit defaults to write, and [] means nobody may edit.

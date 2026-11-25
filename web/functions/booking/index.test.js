@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attendWindow, decideBooking, decideCancel, overCapacity, pickPass, promotionMode, studioCancelEffects, waitlistOrder } from "./index.js";
+import { attendWindow, decideBooking, portalSummary, decideCancel, overCapacity, pickPass, promotionMode, studioCancelEffects, waitlistOrder } from "./index.js";
 
 const NOW = Date.parse("2026-11-25T06:00:00Z");
 const h = (n) => new Date(NOW + n * 3_600_000).toISOString();
@@ -85,5 +85,30 @@ describe("the studio cancels a class (BR-08)", () => {
       { itemId: "c", status: "waitlist", creditTaken: false }, { itemId: "d", status: "cancelled", creditTaken: true }
     ]);
     expect(effects.map((e) => [e.bookingId, e.creditBack])).toEqual([["a", true], ["b", false], ["c", false]]);
+  });
+});
+
+describe("the member's own page (M2.3)", () => {
+  it("shows running passes, money due, and next week's classes with my place", () => {
+    const member = { itemId: "m", fullName: "Nusrat Jahan", memberNo: "M-0009" };
+    const passes = [
+      { itemId: "p1", passTypeId: "pack", endDate: h(500), visitsLeft: 9, status: "active", due: 300 },
+      { itemId: "p2", passTypeId: "month", endDate: h(-5), status: "active", due: 0 }
+    ];
+    const sessions = [
+      { itemId: "s1", classTypeId: "y", instructorId: "t", startAt: h(20), endAt: h(21), capacity: 2, status: "Scheduled" },
+      { itemId: "s2", classTypeId: "y", instructorId: "t", startAt: h(30), endAt: h(31), capacity: 1, status: "Scheduled" },
+      { itemId: "s3", classTypeId: "y", instructorId: "t", startAt: h(300), endAt: h(301), capacity: 5, status: "Scheduled" }
+    ];
+    const bookings = [
+      { itemId: "b1", sessionId: "s1", memberId: "m", status: "booked" },
+      { itemId: "b2", sessionId: "s2", memberId: "x", status: "booked" },
+      { itemId: "b3", sessionId: "s2", memberId: "m", status: "waitlist", waitSince: h(-1) }
+    ];
+    const out = portalSummary({ member, passes, types, bookings, sessions, classTypes: new Map([["y", { name: "Yoga Flow" }]]), staff: new Map([["t", { fullName: "Tania Rahman" }]]), now: NOW });
+    expect(out.passes.map((p) => p.visitsLeft)).toEqual([9]);
+    expect(out.due).toBe(300);
+    expect(out.classes.map((c) => [c.sessionId, c.seatsLeft, c.myStatus, c.position])).toEqual([["s1", 1, "booked", null], ["s2", 0, "waitlist", 1]]);
+    expect(out.classes[0].instructor).toBe("Tania Rahman");
   });
 });

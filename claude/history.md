@@ -1,5 +1,25 @@
 # Mindbody — history (newest first)
 
+## 2026-11-25 — M2.3a/b: member logins and the member's own page (built; waiting for the role)
+- **Security design:** members get no Data access at all. Role-based Data rules can't limit a member to their own rows, so direct reads would expose every member's phone and payments. Everything a member sees or does goes through the booking function, which looks the member up by their login and returns only their own rows.
+- **Schema:** Member `userId` links a member to their login. Data rules: pulse-service may now also read StaffMember, ClassType and ClassSession, for the member page. Pushed with `data sync`.
+- **booking function v3** (roles: owner, frontdesk, instructor, **member**):
+  - Member mode: the Member row with `userId` = caller, read with the machine key. Allowed paths:
+    - `portal`: `portalSummary` gives running passes (visits left, frozen until, money due) and the next 7 days of classes with seats left, my place and my waitlist position; 1 test;
+    - `book`: the member is always the caller;
+    - `cancel`: only their own place.
+    - Anything else → 403 `member_not_allowed`.
+  - `memberAccess { memberId }` (owner/desk): needs the member's email; creates an IAM user with roles `clouduser, member` (Blocks emails the activation link), stores `userId` on the member with the desk's token, logs `member.appAccess`. `email_taken` if the email already has a login.
+- **App:**
+  - `member` added to `APP_ROLES`; `homeFor(member)` = `/me`; `role.member` label.
+  - `/me` (`MemberPortal`, lazy) is its own page outside the staff shell and studio lookup (members have no staff row). It has the studio name, "Hello, name · M-0009", language and Log out, then:
+    - My passes: until date or frozen-until, visits left; money still due.
+    - Classes this week by day: time · name · instructor · seats left; Book / Join the waitlist → a one-line confirm naming the pass → done (3 taps, FR-BKG-01).
+    - "You're in" / "#n in line" with Cancel or Leave the line; the cancel confirm says whether the credit comes back (`cancelPreview`).
+  - Member edit form (owner/desk): "App login" row with "Give app login" (or "Has an app login") through `memberAccess`.
+  - 34 keys added (947 in all), pushed. 151 tests pass.
+- **Waiting on the user:** `blocks iam roles create --name Member --slug member … --yes`, and the secret access list with `member` added (`--roles owner,platform-admin,frontdesk,instructor,member`). Then test with a real member login.
+
 ## 2026-11-25 — M2.2 (part): class check-in by booking, walk-ins, studio-cancelled classes
 - **booking function v2** (roles: owner, frontdesk, **instructor**; instructors may call only `attend`, for their own class):
   - `attend { bookingId }`: `attendWindow` opens 30 min before the class and closes 30 min after it ends. Sets the booking to `attended` and writes a CheckIn row (`ok`) so the day's visits count it. No extra credit: it was taken at booking.

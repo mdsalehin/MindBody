@@ -68,6 +68,11 @@
       "name": "archivedAt",
       "type": "DateTime",
       "isArray": false
+    },
+    {
+      "name": "userId",
+      "type": "String",
+      "isArray": false
     }
   ]
 }

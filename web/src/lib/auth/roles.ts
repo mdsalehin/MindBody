@@ -1,7 +1,8 @@
 // The four Pulse Studio roles, as Blocks IAM role slugs. Blocks Data rules
 // (blocks/data/rules.json) enforce the same roles on every table; the app uses
 // them only to decide which menu items and pages to show.
-export const APP_ROLES = ["platform-admin", "owner", "frontdesk", "instructor"] as const;
+// "member" (M2.3) is a gym or class member with their own login: they only see /me.
+export const APP_ROLES = ["platform-admin", "owner", "frontdesk", "instructor", "member"] as const;
 export type AppRole = (typeof APP_ROLES)[number];
 
 /** IAM may return roles as a list, or as a map of organization → list. */
@@ -16,7 +17,9 @@ export function hasAnyRole(roles: readonly AppRole[], allowed: readonly AppRole[
 
 /** Where a role lands after sign-in, and when a page is not for them. */
 export function homeFor(roles: readonly AppRole[]): string {
-  return hasAnyRole(roles, ["owner", "frontdesk", "instructor"]) ? "/" : "/admin/studios";
+  if (hasAnyRole(roles, ["owner", "frontdesk", "instructor"])) return "/";
+  if (hasAnyRole(roles, ["platform-admin"])) return "/admin/studios";
+  return hasAnyRole(roles, ["member"]) ? "/me" : "/admin/studios";
 }
 
 /** `iam.me()` answers `{ data: { roles, … }, errors }`; the user is inside `data`. */

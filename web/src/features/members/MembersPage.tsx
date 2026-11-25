@@ -15,6 +15,7 @@ import { ImportMembersDialog } from "./ImportMembersDialog";
 import { MemberPassesDialog } from "./MemberPassesDialog";
 import { useRemove } from "../studio/removal";
 import { MemberQrCard } from "./MemberQrCard";
+import { MemberAppLogin } from "./MemberAppLogin";
 import { byId, useRecordMutations, useRecords } from "../studio/model";
 import type { Member } from "../studio/model";
 import type { WithId } from "../../lib/blocks/records";
@@ -155,6 +156,7 @@ function MemberDialog({ initial, members, onOpen, onClose }: { initial?: Row; me
           </Alert>
         ) : null}
         {error ? <Alert tone="error">{String((error as Error).message)}</Alert> : null}
+        {initial ? <MemberAppLogin member={initial} /> : null}
         <div className="form-actions">
           {initial ? <button type="button" className="icon-button remove-button" onClick={() => { void remove("member", initial.itemId, initial.fullName); onClose(); }}>{t("ui.removeRestorable")}</button> : null}
           <button type="button" className="icon-button" onClick={onClose}>{t("ui.cancel")}</button>

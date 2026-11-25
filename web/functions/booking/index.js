@@ -6,7 +6,12 @@
 // POST walkin { sessionId, memberId }  → { result: "attended", bookingId }  book and check in at once, if a seat is free
 // POST cancelSession { sessionId }     → { cancelled, creditsBack }          owner: the studio cancels a class (BR-08)
 //
-// Instructors may only use `attend`, and only for their own classes.
+// POST memberAccess { memberId }       → { userId }                          owner/desk: give a member their own login (M2.3)
+// POST portal {}                       → the member's own page data           members only
+//
+// Instructors may only use `attend`, and only for their own classes. Members (role "member")
+// may only use `portal`, `book` (for themselves) and `cancel` (their own places): they have no
+// direct Data access at all, so they can never read another member's details.
 //
 // The owner and the front desk book on a member's behalf (FR-BKG-05); members book for
 // themselves in M2.3. Reads use the caller's token; writes use the machine key (role
@@ -90,6 +95,35 @@ export const studioCancelEffects = (bookings) => bookings
   .filter((b) => ACTIVE.includes(b.status))
   .map((b) => ({ bookingId: b.itemId, memberId: b.memberId, memberPassId: b.memberPassId, creditBack: b.status === "booked" && Boolean(b.creditTaken) }));
 
+/**
+ * The member's own page (M2.3): running passes with visits left and money due, their upcoming
+ * places, and the next 7 days of classes with seats left and whether they are in.
+ */
+export function portalSummary({ member, passes, types, bookings, sessions, classTypes, staff, now }) {
+  const livePasses = passes.filter((p) => live(p) && Date.parse(p.endDate) >= now)
+    .sort((a, b) => Date.parse(a.endDate) - Date.parse(b.endDate))
+    .map((p) => ({ name: types.get(p.passTypeId)?.name ?? "", kind: types.get(p.passTypeId)?.kind ?? "time", coversClasses: Boolean(types.get(p.passTypeId)?.coversClasses),
+      endDate: p.endDate, visitsLeft: p.visitsLeft ?? 0, due: p.due ?? 0, frozenUntil: p.frozenUntil && Date.parse(p.frozenUntil) > now ? p.frozenUntil : null }));
+  const week = now + 7 * 24 * HOUR;
+  const upcoming = sessions.filter((s) => s.status !== "Cancelled" && Date.parse(s.startAt) > now && Date.parse(s.startAt) <= week)
+    .sort((a, b) => a.startAt.localeCompare(b.startAt));
+  const classes = upcoming.map((s) => {
+    const here = bookings.filter((b) => b.sessionId === s.itemId);
+    const taken = here.filter((b) => b.status === "booked" || b.status === "attended").length;
+    const mine = here.find((b) => b.memberId === member.itemId && [...ACTIVE, "attended"].includes(b.status));
+    const position = mine?.status === "waitlist" ? waitlistOrder(here).findIndex((b) => b.itemId === mine.itemId) + 1 : null;
+    return { sessionId: s.itemId, startAt: s.startAt, endAt: s.endAt, name: classTypes.get(s.classTypeId)?.name ?? "Class", color: classTypes.get(s.classTypeId)?.color ?? "",
+      instructor: staff.get(s.instructorId)?.fullName ?? "", seatsLeft: Math.max(0, s.capacity - taken), capacity: s.capacity,
+      myBookingId: mine?.itemId ?? null, myStatus: mine?.status ?? null, position };
+  });
+  return {
+    member: { fullName: member.fullName, memberNo: member.memberNo },
+    passes: livePasses,
+    due: livePasses.reduce((sum, p) => sum + (p.due > 0 ? p.due : 0), 0),
+    classes
+  };
+}
+
 // ---- Blocks calls ----
 
 const answer = (statusCode, body) => ({ statusCode, body });
@@ -121,16 +155,29 @@ export default async function handler(input, ctx) {
   if (input.method !== "POST") return answer(405, { error: "post_only" });
   const roles = ctx.context.roles ?? [];
   const isDesk = roles.includes("owner") || roles.includes("frontdesk");
-  if (!ctx.context.isAuthenticated || !(isDesk || (roles.includes("instructor") && input.path === "attend"))) return answer(403, { error: "desk_only" });
+  const isMember = !isDesk && !roles.includes("instructor") && roles.includes("member");
+  if (!ctx.context.isAuthenticated) return answer(403, { error: "desk_only" });
+  if (isMember && !["portal", "book", "cancel"].includes(input.path)) return answer(403, { error: "member_not_allowed" });
+  if (!isMember && !(isDesk || (roles.includes("instructor") && input.path === "attend"))) return answer(403, { error: "desk_only" });
 
   const asCaller = client(ctx, await ctx.blocks.getAccessToken());
-  const read = (name, fields) => asCaller.data.collection(name, { fields: ["studioId", ...fields] });
-  const me = items(await read("StaffMember", ["userId", "role", "status", "isArchived", "fullName"]).list({ pageNo: 1, pageSize: 10, filter: { userId: ctx.context.userId } }), "StaffMembers")
-    .find((row) => row.studioId && row.studioId !== "rule-test" && ["owner", "frontdesk", "instructor"].includes(row.role) && row.status === "active" && !row.isArchived);
+  const asService = client(ctx, await machineToken(ctx));
+  // Members have no Data access of their own: everything they see is read here with the machine
+  // key and limited to their own studio and their own rows.
+  const read = (name, fields) => (isMember ? asService : asCaller).data.collection(name, { fields: ["studioId", ...fields] });
+  let me;
+  let self;
+  if (isMember) {
+    self = items(await asService.data.collection("Member", { fields: ["studioId", "fullName", "memberNo", "status", "email", "userId"] }).list({ pageNo: 1, pageSize: 5, filter: { userId: ctx.context.userId } }), "Members")
+      .find((m) => m.studioId && m.studioId !== "rule-test" && m.status !== "archived");
+    if (!self) return answer(403, { error: "no_member_link" });
+    me = { itemId: "", role: "member", studioId: self.studioId, fullName: self.fullName };
+  } else {
+    me = items(await read("StaffMember", ["userId", "role", "status", "isArchived", "fullName"]).list({ pageNo: 1, pageSize: 10, filter: { userId: ctx.context.userId } }), "StaffMembers")
+      .find((row) => row.studioId && row.studioId !== "rule-test" && ["owner", "frontdesk", "instructor"].includes(row.role) && row.status === "active" && !row.isArchived);
+  }
   if (!me) return answer(403, { error: "no_studio" });
   const studioId = me.studioId;
-
-  const asService = client(ctx, await machineToken(ctx));
   const write = (name) => asService.data.collection(name, { fields: ["studioId"] });
   const log = (action, entityId, before, after) => write("AuditLog").create({
     studioId, actorStaffId: me.itemId, action, entity: "Booking", entityId,
@@ -163,7 +210,7 @@ export default async function handler(input, ctx) {
     const body = input.body ?? {};
     const session = await one("ClassSession", ["classTypeId", "startAt", "endAt", "capacity", "status"], "ClassSessions", body.sessionId);
     if (!session || session.studioId !== studioId) return answer(404, { error: "no_session" });
-    const member = await one("Member", ["fullName", "status", "email"], "Members", body.memberId);
+    const member = await one("Member", ["fullName", "status", "email"], "Members", isMember ? self.itemId : body.memberId);
     if (!member || member.studioId !== studioId || member.status === "archived") return answer(404, { error: "no_member" });
     const types = await typesOf();
     const passes = await listAll(read("MemberPass", passFields), { studioId, memberId: member.itemId }, "MemberPasss");
@@ -199,7 +246,7 @@ export default async function handler(input, ctx) {
   if (input.path === "cancel") {
     const now = Date.now();
     const booking = await one("Booking", bookingFields, "Bookings", input.body?.bookingId);
-    if (!booking || booking.studioId !== studioId) return answer(404, { error: "no_booking" });
+    if (!booking || booking.studioId !== studioId || (isMember && booking.memberId !== self.itemId)) return answer(404, { error: "no_booking" });
     const session = await one("ClassSession", ["startAt", "capacity", "status"], "ClassSessions", booking.sessionId);
     const studio = items(await read("Studio", ["freeCancelHours", "name"]).list({ pageNo: 1, pageSize: 1, filter: { studioId } }), "Studios")[0] ?? {};
     const decision = decideCancel({ booking, session, freeCancelHours: Number(studio.freeCancelHours ?? 12), now });
@@ -249,6 +296,46 @@ export default async function handler(input, ctx) {
     const at = new Date().toISOString();
     await write("Booking").update(booking.itemId, { status: "attended", cancelledAt: null });
     await write("CheckIn").create({ studioId, memberId: booking.memberId, memberPassId: booking.memberPassId, locationId: "", at, byStaffId: me.itemId, result: "ok", backdated: false, enteredAt: at });
+  }
+
+  if (input.path === "portal") {
+    const now = Date.now();
+    const [passes, types, bookings, sessions, classTypes, staff, studio] = await Promise.all([
+      listAll(read("MemberPass", [...passFields, "due"]), { studioId, memberId: self.itemId }, "MemberPasss"),
+      typesOf(),
+      listAll(read("Booking", bookingFields), { studioId }, "Bookings"),
+      listAll(read("ClassSession", ["classTypeId", "instructorId", "startAt", "endAt", "capacity", "status"]), { studioId }, "ClassSessions"),
+      listAll(read("ClassType", ["name", "color"]), { studioId }, "ClassTypes").then((rows) => new Map(rows.map((r) => [r.itemId, r]))),
+      listAll(read("StaffMember", ["fullName"]), { studioId }, "StaffMembers").then((rows) => new Map(rows.map((r) => [r.itemId, r]))),
+      read("Studio", ["name", "freeCancelHours", "primaryColor", "logoFileId"]).list({ pageNo: 1, pageSize: 1, filter: { studioId } }).then((r) => items(r, "Studios")[0] ?? {})
+    ]);
+    return {
+      studio: { name: studio.name ?? "", freeCancelHours: Number(studio.freeCancelHours ?? 12), color: studio.primaryColor ?? "" },
+      ...portalSummary({ member: self, passes, types, bookings, sessions, classTypes, staff, now })
+    };
+  }
+
+  if (input.path === "memberAccess") {
+    // M2.3: the desk gives a member their own login. Blocks emails them an activation link; the
+    // account has the "member" role only, and is linked to this member record by userId.
+    const member = await one("Member", ["fullName", "status", "email", "userId"], "Members", input.body?.memberId);
+    if (!member || member.studioId !== studioId || member.status === "archived") return answer(404, { error: "no_member" });
+    if (member.userId) return { userId: member.userId, already: true };
+    const email = String(member.email ?? "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return answer(400, { error: "no_email" });
+    const parts = String(member.fullName).trim().split(/\s+/);
+    let userId;
+    try {
+      const created = await asService.iam.users.create({ email, firstName: parts[0] ?? "", lastName: parts.slice(1).join(" "), roles: ["clouduser", "member"] });
+      userId = /"(?:itemId|userId|id)":"([^"]+)"/.exec(JSON.stringify(created ?? {}))?.[1];
+    } catch (e) {
+      const text = JSON.stringify(e?.body ?? e?.message ?? "");
+      return answer(400, { error: /exist|already|taken/i.test(text) ? "email_taken" : "account_failed", detail: text.slice(0, 160) });
+    }
+    if (!userId) return answer(500, { error: "account_failed" });
+    await read("Member", []).update(member.itemId, { userId });
+    await log("member.appAccess", member.itemId, null, { member: member.fullName, email });
+    return { userId };
   }
 
   if (input.path === "attend") {

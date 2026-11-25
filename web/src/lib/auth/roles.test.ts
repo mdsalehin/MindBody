@@ -19,6 +19,7 @@ describe("roles", () => {
   it("sends admins without a studio role to the studio list", () => {
     expect(homeFor(["platform-admin"])).toBe("/admin/studios");
     expect(homeFor(["platform-admin", "owner"])).toBe("/");
+    expect(homeFor(["member"])).toBe("/me");
   });
 
   it("gives each role the menu from the design", () => {

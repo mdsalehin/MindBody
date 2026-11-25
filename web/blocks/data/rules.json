@@ -816,7 +816,7 @@
     {
       "schemaName": "StaffMember",
       "policyName": "StaffMember-read",
-      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor",
+      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor, pulse-service",
       "policyType": 0,
       "operation": 0,
       "priority": 1,
@@ -855,6 +855,14 @@
             "rightSource": 2,
             "rightOperand": "instructor",
             "staticValue": "instructor"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
           }
         ],
         "nestedGroups": []
@@ -1042,7 +1050,7 @@
     {
       "schemaName": "ClassType",
       "policyName": "ClassType-read",
-      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor",
+      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor, pulse-service",
       "policyType": 0,
       "operation": 0,
       "priority": 1,
@@ -1081,6 +1089,14 @@
             "rightSource": 2,
             "rightOperand": "instructor",
             "staticValue": "instructor"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
           }
         ],
         "nestedGroups": []
@@ -1260,7 +1276,7 @@
     {
       "schemaName": "ClassSession",
       "policyName": "ClassSession-read",
-      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor",
+      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor, pulse-service",
       "policyType": 0,
       "operation": 0,
       "priority": 1,
@@ -1299,6 +1315,14 @@
             "rightSource": 2,
             "rightOperand": "instructor",
             "staticValue": "instructor"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
           }
         ],
         "nestedGroups": []

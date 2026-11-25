@@ -28,6 +28,7 @@ const SetupWizardPage = lazy(() => import("../../features/setup/SetupWizardPage"
 const PassesPage = lazy(() => import("../../features/passes/PassesPage").then((m) => ({ default: m.PassesPage })));
 const CashPage = lazy(() => import("../../features/cash/CashPage").then((m) => ({ default: m.CashPage })));
 const ActivityPage = lazy(() => import("../../features/activity/ActivityPage").then((m) => ({ default: m.ActivityPage })));
+const MemberPortal = lazy(() => import("../../features/portal/MemberPortal").then((m) => ({ default: m.MemberPortal })));
 const BinPage = lazy(() => import("../../features/bin/BinPage").then((m) => ({ default: m.BinPage })));
 const ReportsPage = lazy(() => import("../../features/reports/ReportsPage").then((m) => ({ default: m.ReportsPage })));
 
@@ -88,6 +89,17 @@ export function AppRouter() {
       <RedirectIfAuthenticated onNavigate={navigate}>
         <ForgotPasswordPage onNavigate={navigate} />
       </RedirectIfAuthenticated>
+    );
+  }
+
+  // M2.3: a member's own page, outside the staff shell and the studio lookup (members have no staff row).
+  if (path === "/me") {
+    return (
+      <RequireAuth currentPath={path} onNavigate={navigate}>
+        <Suspense fallback={<p className="muted-text page-loading">…</p>}>
+          <MemberPortal onNavigate={navigate} />
+        </Suspense>
+      </RequireAuth>
     );
   }
 

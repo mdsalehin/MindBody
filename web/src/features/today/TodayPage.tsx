@@ -31,7 +31,7 @@ function actionsFor(roles: readonly AppRole[]): Action[] {
   return [{ href: "/admin/studios", key: "studios" }];
 }
 
-const ROLE_LABEL: Record<AppRole, TranslationKey> = { "platform-admin": "role.platformAdmin", owner: "role.owner", frontdesk: "role.frontdesk", instructor: "role.instructor" };
+const ROLE_LABEL: Record<AppRole, TranslationKey> = { "platform-admin": "role.platformAdmin", owner: "role.owner", frontdesk: "role.frontdesk", instructor: "role.instructor", member: "role.member" };
 
 export function TodayPage() {
   const { t, language } = useT();
