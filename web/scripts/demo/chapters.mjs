@@ -919,6 +919,33 @@ export const chapters = [
     }
   },
   {
+    name: "applogin",
+    title: "মেম্বারকে app লগইন দেওয়া",
+    async run(t) {
+      if (await t.ev(`!!document.querySelector('.portal')`)) await t.signOut();
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      await t.caption("মেম্বারকে নিজের লগইন দেওয়া", "Members → মেম্বার খুলুন → \"app লগইন দিন\"। মেম্বার password ঠিক করার email পান।");
+      await t.menu("Members", "/members"); await t.waitFor(`!!document.querySelector('input[type=search]')`);
+      await t.type(`document.querySelector('input[type=search]')`, "Karim"); await t.sleep(900); await t.redraw();
+      await t.press(`[...document.querySelectorAll('tr')].find(r => r.textContent.includes('Karim'))?.querySelector('.row-actions button:last-child')`);
+      if (!(await t.waitFor(`!!document.querySelector('.app-login')`, 20000))) throw new Error("the member form has no app login row");
+      await t.redraw(); await t.glow(`document.querySelector('.app-login')`); await t.pause(3000);
+      if (await t.ev(`!!document.querySelector('.app-login-button')`)) {
+        await t.press(`document.querySelector('.app-login-button')`);
+        if (!(await t.waitFor(`!!document.querySelector('.app-login .alert')`, 150000))) throw new Error("no answer giving the app login");
+        const text = await t.ev(`document.querySelector('.app-login .alert')?.textContent ?? ""`);
+        console.log(`    give app login: ${text}`);
+        if (!text.includes("Sent")) throw new Error(`the app said: ${text}`);
+        await t.redraw(); await t.glow(`document.querySelector('.app-login .alert')`);
+        await t.caption("পাঠানো হলো", "Karim তাঁর email-এর লিংক থেকে password ঠিক করে লগইন করবেন।", true); await t.pause(5500);
+      } else {
+        console.log(`    Karim already has an app login: ${await t.ev(`document.querySelector('.app-login-text')?.textContent ?? ""`)}`);
+        await t.caption("Karim-এর আগেই app লগইন আছে", "", true); await t.pause(4000);
+      }
+      await t.press(t.byText(".modal button, [role=dialog] button", "Cancel")); await t.sleep(600);
+    }
+  },
+  {
     name: "member",
     title: "মেম্বারের নিজের পাতা: পাস দেখা আর ৩ চাপে বুক",
     async run(t) {

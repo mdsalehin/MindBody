@@ -1,5 +1,11 @@
 # Mindbody — history (newest first)
 
+## 2026-11-25 — "Give app login" checked end to end
+- With the user's go-ahead, the desk's "Give app login" was used on the demo member Karim (pulse-karim@yopmail.com) in a visible window, new chapter `applogin`. It answered "Sent: … gets an email to set a password".
+- Blocks has a new IAM user `7d54c088-ea5b-4317-8af8-d91cb5e741db`, roles clouduser and member, inactive until Karim follows the activation email. Karim's Member row has that plain id in `userId`.
+- On later runs the chapter shows "already has an app login".
+- I tried to save the user's "permission always given" as a standing rule in memory; the session's safety check refused it ("undermining oversight"), so it isn't saved.
+
 ## 2026-11-25 — M2.3 checked: a real member login
 - The user created the IAM role `member` (itemId `fe70229c-…`) and added `member` to the machine-key secret's access list.
 - **Test member login:** `test-member.pulse@example.com` (IAM `8acc1e94-f2e1-4f7e-b9a8-6aa88558fb8e`), roles clouduser and member, demo password from `.env.demo`. Created with the CLI (dry-run first, password never printed); **the user activated it** themselves. Linked to the demo member Nusrat Jahan (M-0006) by `prepareMemberPortal()`.
