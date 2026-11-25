@@ -1,5 +1,17 @@
 # Mindbody — history (newest first)
 
+## 2026-11-25 — Log out on all devices (FR-ACC-06)
+- **Checked the SDK's `auth.logoutAll` first:**
+  - Signed in as test-instructor four times: C and D as a control, A and B for the test.
+  - The control C still refreshed (new token).
+  - After B called `logoutAll({ refreshToken })`, A's and B's refresh both answered `invalid_refresh_token`. Access tokens already issued stay valid until they expire (short-lived).
+  - A first try was inconclusive because it refreshed A before the logout, which may rotate the token.
+- `lib/blocks/auth.ts`: `logoutEverywhere()` returns whether IAM agreed and clears this device either way. `AuthProvider` exposes `logoutAll`.
+- **User menu:** "Log out on all devices" goes to `/login?everywhere=1`, where an info line says other devices sign out within minutes; `everywhere=failed` shows a warning.
+- 3 keys added (867 in all), pushed. 135 tests pass.
+- **Demo:** chapter `logoutall` (with the instructor login, so other chapters' sessions aren't touched). Played clean.
+- **Milestone 1:** all 5 items that were doable in the demo are done (methods + TrxID, Bangla names, QR, logout-all). M1 is now 37 of 42; the 5 left need SMS/OTP.
+
 ## 2026-11-25 — QR card check-in (FR-CHK-01)
 - New libraries: `qrcode` 1.5.4 (draw) and `jsqr` 1.4.0 (read camera frames, works in any browser), plus `@types/qrcode`.
 - `memberQr.ts`: a card holds `PULSE-M:<member record id>`, nothing personal. `memberIdFromQr` accepts only that shape; 1 test.

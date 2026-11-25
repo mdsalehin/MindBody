@@ -869,7 +869,10 @@ export const defaultDictionary = {
   "qr.cardTitle": "QR card for {name}",
   "qr.cardAlt": "QR code for {name}",
   "qr.cardText": "Print it or show it on a phone. At the desk, \"Scan QR card\" reads it and checks the member in. The code holds no personal details.",
-  "qr.print": "Print"
+  "qr.print": "Print",
+  "nav.logoutAll": "Log out on all devices",
+  "login.everywhere": "You were logged out on all devices. Other phones and computers are signed out within a few minutes.",
+  "login.everywhereFailed": "You were logged out here, but other devices could not be signed out. Try again after signing in, or ask the owner."
 } as const;
 
 export type TranslationKey = keyof typeof defaultDictionary;

@@ -17,6 +17,8 @@ const FAILURE_TEXT: Record<Exclude<SignInResult, { ok: true }>["failure"], Trans
 // After a successful sign-in the router's RedirectIfAuthenticated moves on to the
 // page the person first asked for.
 export function LoginPage({ onNavigate }: { onNavigate: (path: string) => void }) {
+  // After "Log out on all devices" (FR-ACC-06).
+  const everywhere = new URLSearchParams(window.location.search).get("everywhere");
   const { login } = useAuth();
   const { t } = useT();
   const [email, setEmail] = useState("");
@@ -48,6 +50,8 @@ export function LoginPage({ onNavigate }: { onNavigate: (path: string) => void }
         </div>
 
         {error ? <Alert tone="error">{error}</Alert> : null}
+        {!error && everywhere === "1" ? <Alert tone="info">{t("login.everywhere")}</Alert> : null}
+        {!error && everywhere === "failed" ? <Alert tone="warn">{t("login.everywhereFailed")}</Alert> : null}
 
         <label className="login-field">
           <span>{t("login.email")}</span>

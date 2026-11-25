@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { fetchSessionClaims, logout as endSession, onSessionExpired, signIn } from "../../lib/blocks/auth";
+import { fetchSessionClaims, logout as endSession, logoutEverywhere, onSessionExpired, signIn } from "../../lib/blocks/auth";
 import type { SignInResult } from "../../lib/auth/signIn";
 
 type AuthStatus = "authenticated" | "loading" | "unauthenticated";
@@ -10,6 +10,8 @@ type AuthContextValue = {
   claims: Record<string, unknown> | undefined;
   login: (email: string, password: string) => Promise<SignInResult>;
   logout: () => Promise<void>;
+  /** Logs out on every device; resolves false if IAM refused (this device is logged out anyway). */
+  logoutAll: () => Promise<boolean>;
   refresh: () => Promise<void>;
   status: AuthStatus;
 };
@@ -74,13 +76,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await refresh();
   }, [forgetCachedData, refresh]);
 
+  const logoutAll = useCallback(async () => {
+    const ok = await logoutEverywhere();
+    forgetCachedData();
+    await refresh();
+    return ok;
+  }, [forgetCachedData, refresh]);
+
   const value = useMemo<AuthContextValue>(() => ({
     claims,
     login,
     logout,
+    logoutAll,
     refresh,
     status
-  }), [claims, login, logout, refresh, status]);
+  }), [claims, login, logout, logoutAll, refresh, status]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

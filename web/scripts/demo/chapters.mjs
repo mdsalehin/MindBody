@@ -765,6 +765,22 @@ export const chapters = [
     }
   },
   {
+    name: "logoutall",
+    title: "ফোন হারালে: সব ডিভাইস থেকে লগআউট",
+    async run(t) {
+      await t.caption("ফোন হারালেন, বা অন্য কম্পিউটারে লগইন রয়ে গেছে?", "নিজের menu থেকে \"সব ডিভাইস থেকে লগআউট\"। (Instructor-এর লগইন দিয়ে দেখাচ্ছি।)");
+      if (await t.ev(`!!document.querySelector('.brand-studio')`)) await t.signOut();
+      await t.signIn(INSTRUCTOR);
+      await t.press(`document.querySelector('.user-menu-trigger')`); await t.sleep(900); await t.redraw();
+      await t.glow(t.byText("[role=menuitem]", "Log out on all devices")); await t.pause(3500);
+      await t.press(t.byText("[role=menuitem]", "Log out on all devices"));
+      if (!(await t.waitFor(`location.pathname === "/login" && document.body.innerText.includes("logged out on all devices")`, 60000))) throw new Error("no 'logged out on all devices' message");
+      await t.sleep(800); await t.redraw();
+      await t.glow(`document.querySelector('.alert')`);
+      await t.caption("সব ফোন আর কম্পিউটার থেকে বের হয়ে গেল", "অন্য ডিভাইস কয়েক মিনিটের মধ্যে লগইন পাতায় ফিরে যায়।", true); await t.pause(6000);
+    }
+  },
+  {
     name: "help",
     title: "প্রতিটা পাতায় \"?\" সাহায্য",
     async run(t) {

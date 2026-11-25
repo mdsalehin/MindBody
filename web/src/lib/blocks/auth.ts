@@ -150,6 +150,18 @@ export async function fetchSessionClaims(): Promise<Record<string, unknown> | un
   }
 }
 
+/**
+ * Logs out on every device (FR-ACC-06): IAM invalidates all this person's refresh tokens, so other
+ * devices are signed out once their short-lived access token runs out. Checked in dev: another
+ * session's refresh gets "invalid_refresh_token" afterwards. Returns false if IAM refused; this
+ * device is signed out either way.
+ */
+export async function logoutEverywhere(): Promise<boolean> {
+  const ok = await blocksClient.auth.logoutAll({ refreshToken: cachedRefreshToken }).then(() => true, () => false);
+  clearLocalTokens();
+  return ok;
+}
+
 export async function logout(): Promise<void> {
   // Ask IAM to end the session (clears the httpOnly cookie server-side) first;
   // best-effort so a network failure never keeps the person on a protected page.
