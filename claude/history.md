@@ -12,7 +12,9 @@
   - The search switches to walk-in mode with a hint.
   - The Owner's "Cancel this class" now goes through `cancelSession` and reports "N places cancelled, M credits returned, members emailed". Restoring a class doesn't bring bookings back.
   - `attendOpen` in `bookingRules.ts`, test added. 11 keys added (913 in all).
-- **Not yet pushed:** the en-US translations, because the CLI login expired (`refresh_network_error`, then token expired); bn-BD pushed. The app falls back to its own English text for missing keys, so nothing breaks. Push after the user's `blocks login`.
+- **Update, same day:** after the user's `blocks login` the en-US file was pushed; all 913 keys are in Blocks.
+- **Update, same day:** the user added `instructor` to the secret's access list. As test-instructor (Tania), `attend` on her own class gave `attended`; `walkin` and `book` gave 403 `desk_only`.
+- **Not yet pushed (at first):** the en-US translations, because the CLI login expired (`refresh_network_error`, then token expired); bn-BD pushed. The app falls back to its own English text for missing keys, so nothing breaks. Push after the user's `blocks login`.
 - **Instructor check-in needs the user's command:** `blocks secrets access b86132fa… --roles owner,platform-admin,frontdesk,instructor --yes`. Secrets resolve as the caller, and instructor isn't on the list.
 - **Checked through the API:**
   - attend Nusrat → attended, then `already`;
