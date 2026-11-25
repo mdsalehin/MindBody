@@ -1,5 +1,17 @@
 # Mindbody — history (newest first)
 
+## 2026-11-26 — M2, step 1: the studio's own page (FR-COM-04)
+- **PRD text:** the studio link shows its colours, logo, schedule and prices without login; no other studio is advertised there (API "DG: Studio (public)").
+- **Data:** Blocks "Public" read (accessLevel 2) on Studio, ClassType, ClassSession and PassType (`PUBLIC_READ` in `scripts/build-data-rules.mjs`). Write and edit stay under the role policies. **The user ran `blocks data sync --yes` themselves**, because the safety check wouldn't let me open tables to the public.
+  - Checked without login: those 4 tables answer; Member and Payment answer 401 "User is not authenticated".
+- **First try dropped:** a Public Logic Function can't read the machine-key secret ("SecretUnresolved … not readable in this run's context": secrets resolve as the caller). The function `studio-page` was deleted.
+- **Logo:** Studio setup now uploads the logo as a Public file and saves its lasting address in `Studio.logoUrl`. A Public file's URL has no signature and opens without login (checked); `files.get` itself still needs a login. Member photos stay Private. Two probe images were deleted for good.
+- **App:**
+  - `/studio/<studioId>` (`features/public/StudioPage.tsx`, no login): header in the studio colour with logo and name, phone and address, the next 7 days of classes by day, and passes on sale, cheapest first.
+  - Studio setup shows the link with Open and Copy (`StudioLink`).
+  - `studioPageRules.ts` with 3 tests. 11 keys (979 in all), pushed.
+- **Demo:** chapter `studiopage`. `prepareStudioPage()` gives Flow Fitness colour #7c3aed and a Public logo, plus the demo classes. The chapter checks the name, the logo loading without login, the colour, the schedule and the prices, with no login form shown.
+
 ## 2026-11-26 — Member self sign-up built, then fully undone (not in the demo per the PRD feedback)
 - **Built** after the user said "২.৩ sign up চালু করো": a `/join/<studioId>` link, Blocks sign-up turned on (roles clouduser, member), a booking-function `join` path, and Member writes for the machine key. It came with a desk-approval step and a second phone form after login.
 - **The user objected:** those extra steps weren't in the PRD, and they always say "follow the PRD and the feedback".

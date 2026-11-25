@@ -314,3 +314,27 @@ export async function bookingsOf(sessionId, blocks) {
   return (await owner.data.collection("Booking", { fields: ["studioId", "sessionId", "memberId", "status"] })
     .list({ pageNo: 1, pageSize: 50, filter: { studioId: STUDIO, sessionId } })).data.getBookings.items;
 }
+
+// FR-COM-04: the studio's own page. Gives Flow Fitness a brand colour and a logo (uploaded as a
+// Public file, as Studio setup does, so the page can show it without login), and this week's
+// demo classes. Returns what the page should show.
+export async function prepareStudioPage() {
+  const blocks = await ownerClient();
+  const col = blocks.data.collection("Studio", { fields: ["studioId", "name", "primaryColor", "logoFileId", "logoUrl"] });
+  const studio = (await col.list({ pageNo: 1, pageSize: 1, filter: { studioId: STUDIO } })).data.getStudios.items[0];
+  if (!studio) throw new Error("demo studio not found");
+  let logoUrl = studio.logoUrl;
+  if (!logoUrl) {
+    const png = readFileSync(new URL("../../public/icons/icon-192.png", import.meta.url));
+    const p = await blocks.data.files.presignedUploadUrl({ name: "flow-fitness-logo.png", configurationName: "Default", accessModifier: "Public", tags: `studio-logo,${STUDIO}` });
+    if (!p?.isSuccess) throw new Error("logo upload refused");
+    await blocks.data.files.uploadToUrl({ url: p.uploadUrl, body: new Blob([png]), contentType: "image/png", headers: p.requiredHeaders });
+    logoUrl = String((await blocks.data.files.get(p.fileId, { configurationName: "Default" }))?.url ?? "").split("?")[0];
+    const r = await col.update(studio.ItemId, { logoFileId: p.fileId, logoUrl });
+    if (JSON.stringify(r ?? {}).includes('"errors":[{')) throw new Error(`logo not saved: ${JSON.stringify(r).slice(0, 200)}`);
+  }
+  if (studio.primaryColor !== "#7c3aed") await col.update(studio.ItemId, { primaryColor: "#7c3aed" });
+  const booking = await prepareBooking();
+  const passes = (await blocks.data.collection("PassType", { fields: ["studioId", "name", "isActive"] }).list({ pageNo: 1, pageSize: 100, filter: { studioId: STUDIO } })).data.getPassTypes.items;
+  return { name: studio.name, logoUrl, pass: passes.find((p) => p.isActive !== false)?.name ?? "", sessions: booking.sessions };
+}

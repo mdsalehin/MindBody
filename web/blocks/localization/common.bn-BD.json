@@ -966,5 +966,16 @@
   "road.away": "{days} দিন আসেননি",
   "road.awayHint": "নতুন মেম্বার, {days} দিন আসেননি। ফোন বা মেসেজ করুন।",
   "road.atRiskTitle": "যে নতুন মেম্বাররা সরে যাচ্ছেন ({count})",
-  "road.atRiskText": "এই মাসে যোগ দিয়েছেন, ৭ দিন বা বেশি আসেননি। প্রথম ৩০ দিনে ৫ বার এলে মেম্বার সাধারণত থেকে যান। সকালে তাঁরা একবার মনে করানোর email-ও পান।"
+  "road.atRiskText": "এই মাসে যোগ দিয়েছেন, ৭ দিন বা বেশি আসেননি। প্রথম ৩০ দিনে ৫ বার এলে মেম্বার সাধারণত থেকে যান। সকালে তাঁরা একবার মনে করানোর email-ও পান।",
+  "studioPage.schedule": "এই সপ্তাহের ক্লাস",
+  "studioPage.prices": "পাস আর দাম",
+  "studioPage.noClasses": "আগামী ৭ দিনে কোনো ক্লাস নেই।",
+  "studioPage.noPasses": "দাম শিগগিরই। ডেস্কে জিজ্ঞেস করুন।",
+  "studioPage.visits": "{count} বার · {days} দিন",
+  "studioPage.days": "{days} দিন",
+  "studioPage.notFound": "এই স্টুডিওর পাতা নেই।",
+  "studioPage.linkLabel": "আপনার স্টুডিওর পাতা (লগইন ছাড়াই খোলে):",
+  "studioPage.open": "খুলুন",
+  "studioPage.copy": "কপি",
+  "studioPage.copied": "কপি হয়েছে"
 }

@@ -8,7 +8,7 @@ import path from "node:path";
 // Each chapter gets `t` (see run.mjs): caption, go, press, type, pick, glow, menu, signIn,
 // signOut, waitFor, pause, ev, byText, field.
 
-import { MEMBER, prepareAttendance, prepareBooking, prepareMemberPortal, prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages, prepareNoShow, bookingsOf, prepareQr, prepareRoad, setStudioType } from "./prepare.mjs";
+import { MEMBER, prepareAttendance, prepareBooking, prepareMemberPortal, prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages, prepareNoShow, bookingsOf, prepareQr, prepareRoad, prepareStudioPage, setStudioType } from "./prepare.mjs";
 
 const OWNER = "test-owner.pulse@example.com";
 const DESK = "test-frontdesk.pulse@example.com";
@@ -981,6 +981,36 @@ export const chapters = [
       await t.redraw(); await t.glow(`document.querySelector('.portal-main .alert')`);
       await t.caption("বাতিল, ভিজিট পাসে ফেরত", "", true); await t.pause(5000);
       await t.signOut().catch(() => undefined);
+    }
+  },
+  {
+    name: "studiopage",
+    title: "স্টুডিওর নিজের পাতা: লগইন ছাড়াই রং, লোগো, রুটিন আর দাম",
+    async run(t) {
+      // FR-COM-04.
+      const prep = await prepareStudioPage();
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      await t.caption("Owner: Studio setup-এ স্টুডিওর নিজের লিংক", "এই লিংক Facebook বা WhatsApp-এ দেওয়া যায়। রং আর লোগো এখানেই বদলান।");
+      await t.go("/setup", `!!document.querySelector('.studio-link')`); await t.redraw();
+      await t.glow(`document.querySelector('.studio-link')`); await t.pause(5000);
+      await t.signOut().catch(() => undefined);
+
+      await t.caption("যে কেউ লিংক খুললেন, লগইন ছাড়াই", "স্টুডিওর নিজের রং আর লোগো। অন্য কোনো স্টুডিওর নাম নেই।");
+      await t.go("/studio/demo-flow-fitness", `!!document.querySelector('.studio-page-head h1')?.textContent`);
+      if (!(await t.waitFor(`document.querySelector('.studio-page-head h1')?.textContent === ${JSON.stringify(prep.name)}`, 60000))) throw new Error(`studio page did not show the name: ${await t.ev("document.body.innerText.slice(0, 200)")}`);
+      if (!(await t.waitFor(`document.querySelector('img.studio-page-logo')?.naturalWidth > 0`, 30000))) throw new Error("the logo did not load without login");
+      const color = await t.ev(`getComputedStyle(document.querySelector('.studio-page-head')).backgroundColor`);
+      if (color !== "rgb(124, 58, 237)") throw new Error(`studio colour not used: ${color}`);
+      await t.redraw(); await t.glow(`document.querySelector('.studio-page-head')`); await t.pause(5000);
+
+      await t.caption("এই সপ্তাহের ক্লাস", "আগামী ৭ দিনের রুটিন, দিন ধরে।");
+      if (!(await t.waitFor(`document.querySelectorAll('.studio-page-schedule li').length >= 2`, 30000))) throw new Error("the schedule is empty");
+      await t.glow(`document.querySelector('.studio-page-schedule')`); await t.pause(5000);
+
+      await t.caption("পাস আর দাম", "সবচেয়ে কম দাম আগে।");
+      if (!(await t.waitFor(`document.querySelector('.studio-page-prices')?.innerText.includes(${JSON.stringify(prep.pass)})`, 30000))) throw new Error("prices are missing");
+      await t.glow(`document.querySelector('.studio-page-prices')`); await t.pause(5000);
+      if (await t.ev(`!!document.querySelector('.brand-studio, .portal, input[type=password]')`)) throw new Error("the page asked for a login");
     }
   },
   {

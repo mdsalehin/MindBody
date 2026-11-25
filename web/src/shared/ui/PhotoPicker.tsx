@@ -5,7 +5,7 @@ import { useT } from "../../lib/i18n/LocalizationProvider";
 import { Photo } from "./Photo";
 
 // Picks a picture and uploads it straight away; the form saves only the returned file id.
-export function PhotoPicker({ label, fileId, name, tags, onChange }: { label: string; fileId: string; name: string; tags: string; onChange: (fileId: string) => void }) {
+export function PhotoPicker({ label, fileId, name, tags, onChange, access = "Private" }: { label: string; fileId: string; name: string; tags: string; onChange: (fileId: string) => void | Promise<void>; access?: "Private" | "Public" }) {
   const { t } = useT();
   const inputId = useId();
   const [busy, setBusy] = useState(false);
@@ -18,7 +18,7 @@ export function PhotoPicker({ label, fileId, name, tags, onChange }: { label: st
     if (reason) { setProblem(t(reason)); return; }
     setBusy(true);
     try {
-      onChange(await uploadImage(file, tags));
+      await onChange(await uploadImage(file, tags, access));
     } catch {
       setProblem(t("files.error.upload"));
     } finally {

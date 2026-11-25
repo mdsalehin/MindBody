@@ -6,6 +6,8 @@ import { FormField } from "../../shared/ui/FormField";
 import { SelectField } from "../../shared/ui/SelectField";
 import { Alert } from "../../shared/ui/Alert";
 import { PhotoPicker } from "../../shared/ui/PhotoPicker";
+import { publicImageUrl } from "../../lib/blocks/files";
+import { StudioLink } from "./StudioLink";
 import { HolidaysPanel } from "./HolidaysPanel";
 import { byId, useRecordMutations, useRecords, useStudioId } from "./model";
 import { useT } from "../../lib/i18n/LocalizationProvider";
@@ -68,6 +70,7 @@ function StudioProfile() {
   return (
     <form className="panel" onSubmit={save}>
       <div className="panel-title"><Building2 size={16} /> {t("setup.profile.title")}</div>
+      {studioId ? <StudioLink studioId={studioId} /> : null}
       <div className="form-grid">
         <FormField label={t("setup.field.studioName")} required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Flow Yoga" />
         <FormField label={t("setup.field.currency")} required maxLength={3} value={form.currencyCode} onChange={(e) => setForm({ ...form, currencyCode: e.target.value.toUpperCase() })} />
@@ -87,7 +90,8 @@ function StudioProfile() {
           <span>{t("setup.field.brandColour")}</span>
           <input type="color" value={form.primaryColor} onChange={(e) => setForm({ ...form, primaryColor: e.target.value })} />
         </label>
-        <PhotoPicker label={t("setup.logo")} fileId={form.logoFileId} name={form.name} tags={`studio-logo,${studioId ?? ""}`} onChange={(logoFileId) => setForm({ ...form, logoFileId })} />
+        <PhotoPicker label={t("setup.logo")} fileId={form.logoFileId} name={form.name} tags={`studio-logo,${studioId ?? ""}`} access="Public"
+          onChange={async (logoFileId) => { const logoUrl = await publicImageUrl(logoFileId); setForm((f) => ({ ...f, logoFileId, logoUrl })); }} />
         <div className="form-actions">
           {saved ? <span className="pill pill-good">{t("ui.saved")}</span> : null}
           <button className="primary-button" disabled={create.isPending || update.isPending}>{existing ? t("setup.saveChanges") : t("setup.createStudio")}</button>

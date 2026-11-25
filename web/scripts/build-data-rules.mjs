@@ -51,11 +51,19 @@ const hasAnyRole = (roles) => ({
   nestedGroups: [],
 });
 
+// FR-COM-04: a studio's own page opens without login and shows its name, colour, logo, schedule
+// and prices. These four tables can be read by anyone (Blocks "Public" read); writing stays
+// governed by the policies below. No member, staff or money table is public.
+const PUBLIC_READ = ["Studio", "ClassType", "ClassSession", "PassType"];
+
 const OPS = { read: 0, write: 1, edit: 2, delete: 3 };
 const security = [];
 const policies = [];
 for (const [schemaName, [read, write, edit = write]] of Object.entries(TABLES)) {
-  for (const operation of Object.values(OPS)) security.push({ schemaName, operation, policyType: 0, accessLevel: 3, fieldNames: [] });
+  for (const operation of Object.values(OPS)) {
+    const isPublic = operation === OPS.read && PUBLIC_READ.includes(schemaName);
+    security.push({ schemaName, operation, policyType: 0, accessLevel: isPublic ? 2 : 3, fieldNames: [] });
+  }
   const allow = { read, write, edit };
   for (const [op, roles] of Object.entries(allow)) {
     if (roles.length === 0) continue; // no allow policy: Custom access denies

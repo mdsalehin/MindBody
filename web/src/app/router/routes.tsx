@@ -5,6 +5,7 @@ import { ErrorPage } from "../../features/auth/ErrorPage";
 import { ForgotPasswordPage } from "../../features/auth/ForgotPasswordPage";
 import { LoginPage } from "../../features/auth/LoginPage";
 import { NotFoundPage } from "../../features/auth/NotFoundPage";
+import { studioFromPath } from "../../features/public/studioPageRules";
 import { TodayPage } from "../../features/today/TodayPage";
 import { MembersPage } from "../../features/members/MembersPage";
 import { SellPage } from "../../features/sell/SellPage";
@@ -29,6 +30,7 @@ const PassesPage = lazy(() => import("../../features/passes/PassesPage").then((m
 const CashPage = lazy(() => import("../../features/cash/CashPage").then((m) => ({ default: m.CashPage })));
 const ActivityPage = lazy(() => import("../../features/activity/ActivityPage").then((m) => ({ default: m.ActivityPage })));
 const MemberPortal = lazy(() => import("../../features/portal/MemberPortal").then((m) => ({ default: m.MemberPortal })));
+const StudioPage = lazy(() => import("../../features/public/StudioPage").then((m) => ({ default: m.StudioPage })));
 const BinPage = lazy(() => import("../../features/bin/BinPage").then((m) => ({ default: m.BinPage })));
 const ReportsPage = lazy(() => import("../../features/reports/ReportsPage").then((m) => ({ default: m.ReportsPage })));
 
@@ -89,6 +91,16 @@ export function AppRouter() {
       <RedirectIfAuthenticated onNavigate={navigate}>
         <ForgotPasswordPage onNavigate={navigate} />
       </RedirectIfAuthenticated>
+    );
+  }
+
+  // FR-COM-04: a studio's own page, open to anyone without login.
+  const publicStudio = studioFromPath(path);
+  if (publicStudio) {
+    return (
+      <Suspense fallback={<p className="muted-text page-loading">…</p>}>
+        <StudioPage studioId={publicStudio} />
+      </Suspense>
     );
   }
 

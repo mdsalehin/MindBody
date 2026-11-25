@@ -973,7 +973,18 @@ export const defaultDictionary = {
   "road.away": "away {days} days",
   "road.awayHint": "New member, not seen for {days} days. Call or message them.",
   "road.atRiskTitle": "New members drifting away ({count})",
-  "road.atRiskText": "They joined this month and haven't come for 7 days or more. A new member who comes 5 times in the first 30 days usually stays. They also get one reminder email in the morning."
+  "road.atRiskText": "They joined this month and haven't come for 7 days or more. A new member who comes 5 times in the first 30 days usually stays. They also get one reminder email in the morning.",
+  "studioPage.schedule": "Classes this week",
+  "studioPage.prices": "Passes and prices",
+  "studioPage.noClasses": "No classes in the next 7 days.",
+  "studioPage.noPasses": "Prices coming soon. Ask at the desk.",
+  "studioPage.visits": "{count} visits · {days} days",
+  "studioPage.days": "{days} days",
+  "studioPage.notFound": "This studio page doesn't exist.",
+  "studioPage.linkLabel": "Your studio's page (opens without login):",
+  "studioPage.open": "Open",
+  "studioPage.copy": "Copy",
+  "studioPage.copied": "Copied"
 } as const;
 
 export type TranslationKey = keyof typeof defaultDictionary;

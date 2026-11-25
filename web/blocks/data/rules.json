@@ -4,7 +4,7 @@
       "schemaName": "Studio",
       "operation": 0,
       "policyType": 0,
-      "accessLevel": 3,
+      "accessLevel": 2,
       "fieldNames": []
     },
     {
@@ -116,7 +116,7 @@
       "schemaName": "PassType",
       "operation": 0,
       "policyType": 0,
-      "accessLevel": 3,
+      "accessLevel": 2,
       "fieldNames": []
     },
     {
@@ -144,7 +144,7 @@
       "schemaName": "ClassType",
       "operation": 0,
       "policyType": 0,
-      "accessLevel": 3,
+      "accessLevel": 2,
       "fieldNames": []
     },
     {
@@ -200,7 +200,7 @@
       "schemaName": "ClassSession",
       "operation": 0,
       "policyType": 0,
-      "accessLevel": 3,
+      "accessLevel": 2,
       "fieldNames": []
     },
     {
