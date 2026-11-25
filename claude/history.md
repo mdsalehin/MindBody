@@ -1,5 +1,16 @@
 # Mindbody — history (newest first)
 
+## 2026-11-25 — M2.4a: instructors never receive a member's full phone (FR-SAFE-06)
+- The open item from phase 4 (the user's "option 2, later") is now done server-side with Blocks **column-level security**:
+  - `build-data-rules.mjs` gained `COLUMNS`: a security entry `{ schemaName: "Member", operation: 0, policyType: 1, accessLevel: 3, fieldNames: ["phone"] }`, plus an allow policy `Member-phone-read` (policyType 1, `fieldNames: ["phone"]`) for owner, front desk and pulse-service.
+  - Deployed: 69 security entries, 51 policies. The previous rules.json was kept in the scratchpad as a backup.
+- **Checked with real logins:** owner and front desk get `+8801712344567`; the instructor gets `phone: null` but still `phoneLast4: "4567"`. The query doesn't fail, so nothing breaks for instructors.
+- **App:**
+  - `maskMemberPhone(m)` shows "…567" from phoneLast4 when phone is hidden (Members list, class bookings).
+  - `matchesSearch` falls back to phoneLast4, so instructors can still search by the last digits.
+  - 1 test. 152 tests pass.
+- **Demo:** the `instructor` chapter now opens Members and fails if any "+880…" number appears. Played clean: rows show "…567", 0 full numbers.
+
 ## 2026-11-25 — "Give app login" checked end to end
 - With the user's go-ahead, the desk's "Give app login" was used on the demo member Karim (pulse-karim@yopmail.com) in a visible window, new chapter `applogin`. It answered "Sent: … gets an email to set a password".
 - Blocks has a new IAM user `7d54c088-ea5b-4317-8af8-d91cb5e741db`, roles clouduser and member, inactive until Karim follows the activation email. Karim's Member row has that plain id in `userId`.

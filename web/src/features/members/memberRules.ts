@@ -25,16 +25,22 @@ export function displayPhone(phone: string): string {
 }
 
 /** FR-SAFE-06: instructors see only the last 3 digits ("…567"). */
-export function maskPhone(phone: string): string {
-  const digits = phone.replace(/\D/g, "");
+export function maskPhone(phone: string | null | undefined): string {
+  const digits = String(phone ?? "").replace(/\D/g, "");
   return digits.length >= 3 ? `…${digits.slice(-3)}` : "…";
 }
 
-type Searchable = { fullName?: string | null; phone?: string | null; memberNo?: string | null };
+/**
+ * A member's phone as "…456". Instructors never receive the full number (FR-SAFE-06: Blocks
+ * hides the phone column from them), so this falls back to phoneLast4.
+ */
+export const maskMemberPhone = (m: { phone?: string | null; phoneLast4?: string | null }) => maskPhone(m.phone || m.phoneLast4);
+
+type Searchable = { fullName?: string | null; phone?: string | null; phoneLast4?: string | null; memberNo?: string | null };
 
 /**
- * FR-EASY-09: part of a name (any case), the last digits of the phone (Bangla or ASCII digits),
- * or the member number. Bangla-to-English name matching is out of the demo.
+ * FR-EASY-09: part of a name (any case, Bangla or English spelling), the last digits of the
+ * phone (Bangla or ASCII digits), or the member number. Instructors only have phoneLast4.
  */
 export function matchesSearch(member: Searchable, query: string): boolean {
   const q = toAsciiDigits(query).trim().toLowerCase();
@@ -42,7 +48,7 @@ export function matchesSearch(member: Searchable, query: string): boolean {
   if ((member.fullName ?? "").toLowerCase().includes(q)) return true;
   if ((member.memberNo ?? "").toLowerCase().includes(q)) return true;
   const digits = q.replace(/\D/g, "");
-  if (digits.length >= 3 && digits === q.replace(/[\s-]/g, "")) return (member.phone ?? "").replace(/\D/g, "").endsWith(digits);
+  if (digits.length >= 3 && digits === q.replace(/[\s-]/g, "")) return (member.phone || member.phoneLast4 || "").replace(/\D/g, "").endsWith(digits);
   // FR-EASY-09: "রহিম" finds "Rahim" and "Hossain" finds "হোসেন".
   return soundsLike(member.fullName ?? "", query);
 }

@@ -1171,6 +1171,14 @@ export const chapters = [
       await t.caption("শেষে Instructor: Tania Rahman", "");
       await t.signIn(INSTRUCTOR);
       await t.caption("Instructor দেখেন শুধু Today আর Members", "টাকা-পয়সার কোনো পাতা নেই। ক্লাস স্টুডিও হলে Schedule-ও দেখতেন।"); await t.pause(6500);
+      await t.menu("Members", "/members"); await t.waitFor(`document.querySelectorAll('tbody tr').length > 0`, 60000); await t.sleep(1000); await t.redraw();
+      // FR-SAFE-06: Blocks itself never sends an instructor a member's full phone number.
+      const full = await t.ev(`(document.querySelector('main')?.innerText.match(/\+?880\d{8,}/g) ?? []).length`);
+      const shown = await t.ev(`[...document.querySelectorAll('tbody tr')].slice(0, 3).map(r => r.innerText.replace(/\s+/g, " ").slice(0, 60)).join(" | ")`);
+      console.log(`    full numbers on the page: ${full}; rows: ${shown}`);
+      if (full > 0) throw new Error("an instructor can see full phone numbers");
+      await t.glow(`document.querySelector('tbody')`);
+      await t.caption("ফোন নম্বর শুধু শেষ ৩টা সংখ্যা: …৫৬৭", "পুরো নম্বর server থেকেই আসে না, শুধু পর্দায় লুকানো না।", true); await t.pause(6000);
       await t.signOut();
     }
   }

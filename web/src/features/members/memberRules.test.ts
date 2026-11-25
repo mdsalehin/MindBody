@@ -47,3 +47,13 @@ describe("member numbers and duplicates", () => {
     expect(findByPhone([{ phone: "+8801712344567" }], "+8801812344567")).toBeUndefined();
   });
 });
+
+import { maskMemberPhone as maskForAnyRole, matchesSearch as searchAnyRole } from "./memberRules";
+describe("instructors only get the last digits (FR-SAFE-06)", () => {
+  it("shows …567 from phoneLast4 when the full phone is hidden", () => {
+    expect(maskForAnyRole({ phone: null, phoneLast4: "4567" })).toBe("…567");
+    expect(maskForAnyRole({ phone: "+8801712344567" })).toBe("…567");
+    expect(searchAnyRole({ fullName: "Rahim Uddin", phone: null, phoneLast4: "4567" }, "4567")).toBe(true);
+    expect(searchAnyRole({ fullName: "Rahim Uddin", phone: null, phoneLast4: "4567" }, "9999")).toBe(false);
+  });
+});

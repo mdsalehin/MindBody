@@ -23,7 +23,7 @@ import { hasAnyRole } from "../../lib/auth/roles";
 import { useAppRoles } from "../../lib/auth/useAppRoles";
 import { useT } from "../../lib/i18n/LocalizationProvider";
 import { dateLocale } from "../../lib/i18n/format";
-import { displayPhone, findByPhone, maskPhone, matchesSearch, nextMemberNo, normalizePhone } from "./memberRules";
+import { displayPhone, maskMemberPhone, findByPhone, maskPhone, matchesSearch, nextMemberNo, normalizePhone } from "./memberRules";
 
 type Row = Member & WithId;
 
@@ -47,7 +47,7 @@ export function MembersPage() {
     () => all.filter((m) => m.status !== "archived" && matchesSearch(m, query)).sort((a, b) => (a.memberNo ?? "").localeCompare(b.memberNo ?? "")),
     [all, query]
   );
-  const phoneOf = (m: Row) => (canEdit ? displayPhone(m.phone ?? "") : maskPhone(m.phone ?? ""));
+  const phoneOf = (m: Row) => (canEdit && m.phone ? displayPhone(m.phone) : maskMemberPhone(m));
   const joined = (iso: string) => (iso ? new Date(iso).toLocaleDateString(dateLocale(language), { day: "numeric", month: "short", year: "numeric" }) : "—");
 
   return (

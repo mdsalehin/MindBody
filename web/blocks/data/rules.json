@@ -475,6 +475,15 @@
       "policyType": 0,
       "accessLevel": 3,
       "fieldNames": []
+    },
+    {
+      "schemaName": "Member",
+      "operation": 0,
+      "policyType": 1,
+      "accessLevel": 3,
+      "fieldNames": [
+        "phone"
+      ]
     }
   ],
   "policies": [
@@ -2160,6 +2169,48 @@
       "ruleGroup": {
         "logicalOperator": 1,
         "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Member",
+      "policyName": "Member-phone-read",
+      "policyDescription": "column phone: read allowed for: owner, frontdesk, pulse-service",
+      "policyType": 1,
+      "fieldNames": [
+        "phone"
+      ],
+      "operation": 0,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "frontdesk",
+            "staticValue": "frontdesk"
+          },
           {
             "leftSource": 0,
             "leftOperand": "Roles",

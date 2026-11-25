@@ -70,5 +70,27 @@ for (const [schemaName, [read, write, edit = write]] of Object.entries(TABLES)) 
     });
   }
 }
+// Column rules (policyType 1, CLS). FR-SAFE-06: a member's full phone number is read only by the
+// owner, the front desk and the server; instructors get only phoneLast4 (shown as "…456").
+const COLUMNS = {
+  Member: { phone: [...DESK, ...SERVICE] },
+};
+for (const [schemaName, fields] of Object.entries(COLUMNS)) {
+  for (const [field, roles] of Object.entries(fields)) {
+    security.push({ schemaName, operation: OPS.read, policyType: 1, accessLevel: 3, fieldNames: [field] });
+    policies.push({
+      schemaName,
+      policyName: `${schemaName}-${field}-read`,
+      policyDescription: `column ${field}: read allowed for: ${roles.join(", ")}`,
+      policyType: 1,
+      fieldNames: [field],
+      operation: OPS.read,
+      priority: 1,
+      isAllowPolicy: true,
+      ruleGroup: hasAnyRole(roles),
+    });
+  }
+}
+
 writeFileSync(new URL("../blocks/data/rules.json", import.meta.url), JSON.stringify({ security, policies }, null, 2) + "\n");
 console.log(`${security.length} security entries, ${policies.length} policies`);

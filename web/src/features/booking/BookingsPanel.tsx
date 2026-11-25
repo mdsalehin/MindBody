@@ -11,7 +11,7 @@ import { useAppRoles } from "../../lib/auth/useAppRoles";
 import { useT } from "../../lib/i18n/LocalizationProvider";
 import { useMyStudio } from "../../lib/studio/StudioProvider";
 import type { TranslationKey } from "../../lib/i18n/dictionary";
-import { maskPhone, matchesSearch } from "../members/memberRules";
+import { maskMemberPhone, matchesSearch } from "../members/memberRules";
 import { attendOpen, cancelPreview, sortForList } from "./bookingRules";
 
 type BookingRow = Booking & WithId;
@@ -135,7 +135,7 @@ export function BookingsPanel({ session }: { session: ClassSession & WithId }) {
   const row = (b: BookingRow, label: string) => (
     <li key={b.itemId} className="booking-row">
       <span className="booking-label tabular">{label}</span>
-      <span><strong>{name(b)}</strong> <small className="muted-text">{maskPhone(memberById.get(b.memberId)?.phone ?? "")}</small></span>
+      <span><strong>{name(b)}</strong> <small className="muted-text">{maskMemberPhone(memberById.get(b.memberId) ?? {})}</small></span>
       <span className="booking-actions">
         {b.status === "attended" ? <span className="pill pill-good"><CheckCircle2 size={12} aria-hidden="true" /> {t("booking.here")}</span>
           : b.status === "booked" && canAttend && attending ? <button type="button" className="icon-button attend-button" disabled={busy} onClick={() => void attend(b)}><CheckCircle2 size={14} aria-hidden="true" /> {t("booking.checkIn")}</button> : null}
@@ -190,7 +190,7 @@ export function BookingsPanel({ session }: { session: ClassSession & WithId }) {
                 <li key={m.itemId}>
                   <button type="button" disabled={busy} onClick={() => void (attending ? walkin(m.itemId, m.fullName) : book(m.itemId, m.fullName))}>
                     <UserPlus size={16} aria-hidden="true" />
-                    <span><strong>{m.fullName}</strong><small>{m.memberNo} · {maskPhone(m.phone)}</small></span>
+                    <span><strong>{m.fullName}</strong><small>{m.memberNo} · {maskMemberPhone(m)}</small></span>
                   </button>
                 </li>
               ))}
