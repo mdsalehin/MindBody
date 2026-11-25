@@ -1,5 +1,12 @@
 # Mindbody — history (newest first)
 
+## 2026-11-25 — Decision: the 5 SMS/OTP items of Milestone 1 wait
+- The user's rule: **everything through Blocks, nothing outside it.**
+- Blocks IAM lists SMS and WhatsApp OTP as "declared, no provider implemented", so phone OTP and SMS can't be done in Blocks today. Email OTP and TOTP work.
+- The 5 left in M1 are FR-ACC-01 (owner self sign-up), FR-ACC-02 (SMS invite), FR-SAFE-08 (phone OTP login), FR-COM-01 (SMS reminders) and FR-GROW-05 (SMS meter).
+- The user agreed they are not essential now and can wait. Email already covers the invite and the reminders.
+- If picked up later, all within Blocks: Blocks sign-up plus email-OTP verification for 01, Blocks email-OTP MFA for 08, a monthly message meter from NoticeLog for GROW-05; switch to SMS if Blocks adds a provider.
+
 ## 2026-11-25 — Today page: today's numbers (FR-EASY-01, FR-REP-01)
 - The "numbers appear here from phase 5" placeholder is replaced by `TodayNumbers`, clickable tiles built from the same rules as Reports and Payments (`buildReport` for the day, `dueList`, `daysOverdue`).
   - **Owner:** income today → Reports; check-ins (people, turned away) → Check-in; money due (members owing, how many late; yellow when any are late) → Payments; passes ending in 3 days → Members.
