@@ -2,16 +2,51 @@
   "name": "Pulse morning reminders",
   "settings": {},
   "nodes": [
-    { "id": "n1", "name": "Every day 07:00 Dhaka", "category": "trigger", "type": "schedule", "version": "v1",
-      "position": { "x": 0, "y": 0 },
-      "parameters": { "triggerInterval": "custom", "cronExpression": "0 1 * * *" },
-      "settings": {}, "pinData": null },
-    { "id": "n2", "name": "Send reminders", "category": "action", "type": "function", "version": "v1",
-      "position": { "x": 280, "y": 0 },
-      "parameters": { "functionId": "NOTICES_FUNCTION_ID", "inputMode": "expression", "inputExpression": "{ \"source\": \"schedule\" }" },
-      "settings": {}, "pinData": null }
+    {
+      "id": "n1",
+      "name": "Every day 07:00 Dhaka",
+      "category": "trigger",
+      "type": "schedule",
+      "version": "v1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "parameters": {
+        "triggerInterval": "days",
+        "triggerAtHour": 1,
+        "triggerAtMinute": 0,
+        "cronExpression": "0 1 * * *"
+      },
+      "settings": {},
+      "pinData": null
+    },
+    {
+      "id": "n2",
+      "name": "Send reminders",
+      "category": "action",
+      "type": "function",
+      "version": "v1",
+      "position": {
+        "x": 280,
+        "y": 0
+      },
+      "parameters": {
+        "functionId": "NOTICES_FUNCTION_ID",
+        "inputMode": "expression",
+        "inputExpression": "{ \"source\": \"schedule\" }"
+      },
+      "settings": {},
+      "pinData": null
+    }
   ],
   "edges": [
-    { "id": "xy-edge__n1-n2", "source": "n1", "target": "n2", "sourceHandle": "source", "targetHandle": "target" }
+    {
+      "id": "xy-edge__n1-n2",
+      "source": "n1",
+      "target": "n2",
+      "sourceHandle": "source",
+      "targetHandle": "target"
+    }
   ]
 }

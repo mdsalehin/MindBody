@@ -1,5 +1,13 @@
 # Mindbody — history (newest first)
 
+## 2026-11-25 — The 07:00 reminder workflow did not fire
+- Checked at 10:09 Dhaka: the `notices` function has **no run from the workflow**, only yesterday's HTTP runs. The workflow `5cae3372…` is published and stores `schedule { triggerInterval: "custom", cronExpression: "0 1 * * *" }` plus the function step. It never fired: no run at 01:00 UTC or at 01:00 Dhaka.
+- The CLI has no workflow run history and the skill docs have no schedule example, so the right trigger shape is unknown.
+- Two probe workflows (every 2 minutes, cron and interval style) were refused by the session's safety check (recurring calls with no end). Not retried.
+- Changed the daily workflow's trigger to `{ triggerInterval: "days", triggerAtHour: 1, triggerAtMinute: 0, cronExpression: "0 1 * * *" }` and re-imported it with `--publish` (update, 0 issues). `blocks/workflows/morning-reminders.json` updated to match.
+- **Check tomorrow (26 Nov) after 07:00 Dhaka.** If it still doesn't fire, try the portal's schedule editor or ask SELISE.
+- Meanwhile the owner's "Send reminders now" button on Today does the same job, so the demo isn't blocked.
+
 ## 2026-11-24 — Milestone 1: 8-second Undo and the 30-day bin (FR-EASY-04)
 - **Schema** (pushed with `data sync`): `archivedAt` on Member, ClassType, Location, Room and Holiday.
 - `src/shared/undo/`:
