@@ -1,5 +1,32 @@
 # Mindbody — history (newest first)
 
+## 2026-11-25 — Milestone 2 started; 2.1a: booking on the server
+- **M2 plan, step by step:**
+  - 2.1 booking by the front desk: waitlist, auto-promote, free or late cancel;
+  - 2.2 class check-in by booking, automatic no-show, studio-cancelled class returns credits;
+  - 2.3 the member's own page: studio link, self sign-up by email, book in 3 taps, see pass and dues; needs a new Blocks `member` role, which the user creates;
+  - 2.4 Road to 5, instructor phone hiding server-side, Simple/Detailed views.
+  - Online payment (FR-PAY-02, GROW-04) is out: Blocks has no payment gateway and the user's rule is Blocks only.
+- **Booking table** `blocks/data/schemas/Booking.json`: session, member, pass, status (booked / waitlist / cancelled / late-cancelled; later attended / no-show), creditTaken, bookedAt, waitSince, cancelledAt, byStaffId.
+  - Rules: read staff and pulse-service, write and edit pulse-service only. Pushed with `data sync` (17 schemas, 68 security entries, 50 policies).
+- **New function `booking`** `20db74b5-5e56-4f08-961c-f0024d547dfc`: owner and front desk, token auth, machine-key variables like counter. Id in `.env` as `VITE_BOOKING_FUNCTION_ID`.
+  - `book { sessionId, memberId }`:
+    - `pickPass` (BR-01): a class-covering, live, unfrozen pass on the class day, with a visit left; the one ending first.
+    - `decideBooking`: refuses a closed or cancelled class, a second place, and no pass (BR-02). Books while seats are free; a visits pass loses one credit. Otherwise waitlist (BR-03), no credit, with its position.
+    - After saving it rechecks for two people taking the last seat at once (`overCapacity`); the later one moves to the waitlist and gets the credit back.
+  - `cancel { bookingId }`:
+    - `decideCancel`: leaving the waitlist is free; a booked place ≥ `freeCancelHours` (default 12) before gets the credit back (BR-05), later doesn't (BR-06); nothing after the class starts.
+    - The freed seat goes to the first in line who still has a valid pass (`waitlistOrder`, BR-04). Over 2 h before: auto-book, credit taken, email; under 2 h: an offer email and they stay waitlisted (`promotionMode`, FR-BKG-03).
+  - Every step is logged with the staff member (`booking.booked`, `waitlisted`, `cancelled`, `late`, `left-waitlist`, `promoted`, `offered`). 8 tests.
+- **Demo data:** `prepareBooking()` creates a "Yoga Flow" class type, two 2-seat classes in Studio A with Tania (tomorrow 18:00 Dhaka; 5 h from now), and a fresh 12-visit pack for Nusrat, Mim and Lamia. Tags `demo-booking`; the old ones are cancelled or archived each run.
+- **Checked through the API as the owner:**
+  - Nusrat and Mim booked, visits 12→11.
+  - Lamia waitlisted #1, visits stay 12.
+  - Nusrat again → `already`; Rahim → `no_pass`.
+  - Nusrat cancels early → credit back (12), and Lamia is auto-booked (12→11).
+  - Nusrat books the 5 h class and cancels → `late`, no credit back.
+- **Next, 2.1b:** the screens (bookings inside the class window on Schedule). The demo needs Flow Fitness in class mode: the chapter will switch the studio type on Studio setup (FR-SET-01) and back.
+
 ## 2026-11-25 — Decision: the 5 SMS/OTP items of Milestone 1 wait
 - The user's rule: **everything through Blocks, nothing outside it.**
 - Blocks IAM lists SMS and WhatsApp OTP as "declared, no provider implemented", so phone OTP and SMS can't be done in Blocks today. Email OTP and TOTP work.

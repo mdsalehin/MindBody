@@ -1,0 +1,225 @@
+// booking: places in classes (Milestone 2.1, FR-BKG-02…05; BR-01…06).
+//
+// POST book   { sessionId, memberId }  → { result: "booked" | "waitlist", bookingId, position?, passName }
+// POST cancel { bookingId }            → { result: "cancelled" | "late" | "left-waitlist", creditBack, promoted? }
+//
+// The owner and the front desk book on a member's behalf (FR-BKG-05); members book for
+// themselves in M2.3. Reads use the caller's token; writes use the machine key (role
+// pulse-service), the only role the Data rules let write Booking. Every change is logged with
+// the staff member who made it.
+import { createBlocksClient } from "@seliseblocks/client";
+
+// ---- Pure rules (tested in index.test.js) ----
+
+const HOUR = 3_600_000;
+const ACTIVE = ["booked", "waitlist"];
+const live = (p) => !["archived", "voided", "cancelled"].includes(p.status);
+
+/**
+ * The pass to book with (BR-01): one that covers classes, runs on the class day, isn't frozen
+ * then, and has a visit left if it is a visits pass. The one ending first is used.
+ */
+export function pickPass({ passes, types, startAt }) {
+  const at = Date.parse(startAt);
+  return passes
+    .filter((p) => live(p) && types.get(p.passTypeId)?.coversClasses)
+    .filter((p) => Date.parse(p.startDate) <= at && Date.parse(p.endDate) >= at)
+    .filter((p) => !(p.frozenFrom && p.frozenUntil && Date.parse(p.frozenFrom) <= at && Date.parse(p.frozenUntil) > at))
+    .filter((p) => types.get(p.passTypeId)?.kind !== "visits" || p.visitsLeft > 0)
+    .sort((a, b) => Date.parse(a.endDate) - Date.parse(b.endDate))[0];
+}
+
+/**
+ * What booking a member does (BR-01…03): refuse a closed class or a second place, refuse without
+ * a pass, book while a seat is free (a visits pass gives one credit), otherwise join the waitlist
+ * without taking a credit.
+ */
+export function decideBooking({ session, bookings, memberId, pass, passKind, now }) {
+  if (session.status === "Cancelled" || Date.parse(session.startAt) <= now) return { ok: false, error: "session_closed" };
+  if (bookings.some((b) => b.memberId === memberId && ACTIVE.includes(b.status))) return { ok: false, error: "already" };
+  if (!pass) return { ok: false, error: "no_pass" };
+  const booked = bookings.filter((b) => b.status === "booked").length;
+  if (booked < session.capacity) return { ok: true, result: "booked", creditTaken: passKind === "visits" };
+  const waiting = bookings.filter((b) => b.status === "waitlist").length;
+  return { ok: true, result: "waitlist", creditTaken: false, position: waiting + 1 };
+}
+
+/**
+ * What cancelling does (BR-05, BR-06): leaving the waitlist costs nothing; a booked place
+ * cancelled at least freeCancelHours before the class gives the credit back, later it doesn't.
+ * Nothing can be cancelled once the class has started.
+ */
+export function decideCancel({ booking, session, freeCancelHours, now }) {
+  if (!ACTIVE.includes(booking.status)) return { ok: false, error: "not_active" };
+  if (Date.parse(session.startAt) <= now) return { ok: false, error: "started" };
+  if (booking.status === "waitlist") return { ok: true, result: "left-waitlist", creditBack: false, frees: false };
+  const free = Date.parse(session.startAt) - now >= (freeCancelHours ?? 12) * HOUR;
+  return { ok: true, result: free ? "cancelled" : "late", creditBack: free && Boolean(booking.creditTaken), frees: true };
+}
+
+/** The waitlist in order: first in line first (BR-04). */
+export const waitlistOrder = (bookings) => bookings.filter((b) => b.status === "waitlist")
+  .sort((a, b) => String(a.waitSince).localeCompare(String(b.waitSince)) || String(a.itemId).localeCompare(String(b.itemId)));
+
+/** A freed seat goes to the first in line automatically, unless the class is under 2 hours away: then they are offered it (FR-BKG-03). */
+export const promotionMode = (session, now) => (Date.parse(session.startAt) - now >= 2 * HOUR ? "auto" : "offer");
+
+/** Of the booked places, those beyond capacity when two people took the last seat at once (FR-BKG-01). */
+export const overCapacity = (bookings, capacity) => bookings.filter((b) => b.status === "booked")
+  .sort((a, b) => String(a.bookedAt).localeCompare(String(b.bookedAt)) || String(a.itemId).localeCompare(String(b.itemId)))
+  .slice(capacity);
+
+// ---- Blocks calls ----
+
+const answer = (statusCode, body) => ({ statusCode, body });
+const items = (response, plural) => (response?.data?.[`get${plural}`]?.items ?? []).map((row) => ({ ...row, itemId: row.ItemId ?? row.itemId }));
+const savedId = (response) => /"itemId":"([^"]+)"/.exec(JSON.stringify(response ?? {}))?.[1];
+
+function client(ctx, accessToken) {
+  return createBlocksClient({ apiUrl: ctx.env.API_URL, xBlocksKey: ctx.context.tenantId, accessToken: accessToken ? () => accessToken : undefined });
+}
+
+async function machineToken(ctx) {
+  const response = await client(ctx).auth.oidc.clientCredentials({ clientId: ctx.env.SVC_CLIENT_ID, clientSecret: ctx.env.SVC_CLIENT_SECRET });
+  const token = response?.access_token ?? response?.accessToken;
+  if (!token) throw new Error("machine token refused");
+  return token;
+}
+
+async function listAll(collection, filter, plural) {
+  const all = [];
+  for (let pageNo = 1; pageNo <= 20; pageNo++) {
+    const page = items(await collection.list({ pageNo, pageSize: 200, filter }), plural);
+    all.push(...page);
+    if (page.length < 200) break;
+  }
+  return all;
+}
+
+export default async function handler(input, ctx) {
+  if (input.method !== "POST") return answer(405, { error: "post_only" });
+  const roles = ctx.context.roles ?? [];
+  if (!ctx.context.isAuthenticated || !(roles.includes("owner") || roles.includes("frontdesk"))) return answer(403, { error: "desk_only" });
+
+  const asCaller = client(ctx, await ctx.blocks.getAccessToken());
+  const read = (name, fields) => asCaller.data.collection(name, { fields: ["studioId", ...fields] });
+  const me = items(await read("StaffMember", ["userId", "role", "status", "isArchived", "fullName"]).list({ pageNo: 1, pageSize: 10, filter: { userId: ctx.context.userId } }), "StaffMembers")
+    .find((row) => row.studioId && row.studioId !== "rule-test" && ["owner", "frontdesk"].includes(row.role) && row.status === "active" && !row.isArchived);
+  if (!me) return answer(403, { error: "no_studio" });
+  const studioId = me.studioId;
+
+  const asService = client(ctx, await machineToken(ctx));
+  const write = (name) => asService.data.collection(name, { fields: ["studioId"] });
+  const log = (action, entityId, before, after) => write("AuditLog").create({
+    studioId, actorStaffId: me.itemId, action, entity: "Booking", entityId,
+    before: before ? JSON.stringify(before) : "", after: after ? JSON.stringify(after) : "", at: new Date().toISOString()
+  });
+  const bookingFields = ["sessionId", "memberId", "memberPassId", "status", "creditTaken", "bookedAt", "waitSince", "cancelledAt", "byStaffId"];
+  const passFields = ["memberId", "passTypeId", "startDate", "endDate", "visitsLeft", "status", "frozenFrom", "frozenUntil"];
+  const one = async (name, fields, plural, id) => items(await read(name, fields).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(id ?? "") } }), plural)[0];
+  const typesOf = async () => new Map((await listAll(read("PassType", ["name", "kind", "coversClasses"]), { studioId }, "PassTypes")).map((t) => [t.itemId, t]));
+  const sessionBookings = (sessionId) => listAll(read("Booking", bookingFields), { studioId, sessionId }, "Bookings");
+  const setVisits = (pass, delta) => write("MemberPass").update(pass.itemId, { visitsLeft: Math.max(0, (pass.visitsLeft ?? 0) + delta) });
+
+  // Email to the member (BR-04: promoted or offered), through the "pulse-notice" template.
+  async function tell(member, kind, refId, subject, message) {
+    try {
+      let status = "no_email";
+      if (member?.email) {
+        status = "sent";
+        const r = await asService.mail.sendToAny({ to: [member.email], purpose: "pulse-notice", language: "en-US", subjectDataContext: { subject }, bodyDataContext: { subject, heading: `Hello ${member.fullName},`, message, studio: "" } }).catch(() => ({ isSuccess: false }));
+        if (r?.isSuccess === false) status = "failed";
+      }
+      await write("NoticeLog").create({ studioId, memberId: member?.itemId ?? "", kind, channel: "email", refId, sentAt: new Date().toISOString(), status });
+    } catch {
+      // A notice never undoes the booking.
+    }
+  }
+
+  if (input.path === "book") {
+    const now = Date.now();
+    const body = input.body ?? {};
+    const session = await one("ClassSession", ["classTypeId", "startAt", "endAt", "capacity", "status"], "ClassSessions", body.sessionId);
+    if (!session || session.studioId !== studioId) return answer(404, { error: "no_session" });
+    const member = await one("Member", ["fullName", "status", "email"], "Members", body.memberId);
+    if (!member || member.studioId !== studioId || member.status === "archived") return answer(404, { error: "no_member" });
+    const types = await typesOf();
+    const passes = await listAll(read("MemberPass", passFields), { studioId, memberId: member.itemId }, "MemberPasss");
+    const pass = pickPass({ passes, types, startAt: session.startAt });
+    const passKind = pass ? types.get(pass.passTypeId)?.kind : undefined;
+    const decision = decideBooking({ session, bookings: await sessionBookings(session.itemId), memberId: member.itemId, pass, passKind, now });
+    if (!decision.ok) return answer(400, { error: decision.error });
+
+    const at = new Date(now).toISOString();
+    const bookingId = savedId(await write("Booking").create({
+      studioId, sessionId: session.itemId, memberId: member.itemId, memberPassId: pass.itemId, status: decision.result,
+      creditTaken: decision.creditTaken, bookedAt: at, waitSince: decision.result === "waitlist" ? at : null, cancelledAt: null, byStaffId: me.itemId
+    }));
+    if (!bookingId) return answer(500, { error: "booking_not_saved" });
+    if (decision.creditTaken) await setVisits(pass, -1);
+
+    // Two people took the last seat at the same moment: the later one goes to the waitlist (FR-BKG-01).
+    let result = decision.result;
+    let position = decision.position;
+    if (result === "booked") {
+      const after = await sessionBookings(session.itemId);
+      if (overCapacity(after, session.capacity).some((b) => b.itemId === bookingId)) {
+        await write("Booking").update(bookingId, { status: "waitlist", creditTaken: false, waitSince: at });
+        if (decision.creditTaken) await setVisits({ ...pass, visitsLeft: pass.visitsLeft - 1 }, +1);
+        result = "waitlist";
+        position = waitlistOrder(await sessionBookings(session.itemId)).findIndex((b) => b.itemId === bookingId) + 1;
+      }
+    }
+    await log(result === "booked" ? "booking.booked" : "booking.waitlisted", bookingId, null, { member: member.fullName, sessionId: session.itemId, startAt: session.startAt, position: position ?? null, credit: decision.creditTaken && result === "booked" });
+    return { result, bookingId, position: position ?? null, passName: types.get(pass.passTypeId)?.name ?? "" };
+  }
+
+  if (input.path === "cancel") {
+    const now = Date.now();
+    const booking = await one("Booking", bookingFields, "Bookings", input.body?.bookingId);
+    if (!booking || booking.studioId !== studioId) return answer(404, { error: "no_booking" });
+    const session = await one("ClassSession", ["startAt", "capacity", "status"], "ClassSessions", booking.sessionId);
+    const studio = items(await read("Studio", ["freeCancelHours", "name"]).list({ pageNo: 1, pageSize: 1, filter: { studioId } }), "Studios")[0] ?? {};
+    const decision = decideCancel({ booking, session, freeCancelHours: Number(studio.freeCancelHours ?? 12), now });
+    if (!decision.ok) return answer(400, { error: decision.error });
+
+    const status = decision.result === "late" ? "late-cancelled" : "cancelled";
+    await write("Booking").update(booking.itemId, { status, cancelledAt: new Date(now).toISOString() });
+    const member = await one("Member", ["fullName", "email"], "Members", booking.memberId);
+    if (decision.creditBack) {
+      const pass = await one("MemberPass", passFields, "MemberPasss", booking.memberPassId);
+      if (pass) await setVisits(pass, +1);
+    }
+    await log(`booking.${decision.result}`, booking.itemId, { status: booking.status }, { member: member?.fullName ?? "", sessionId: booking.sessionId, startAt: session.startAt, creditBack: decision.creditBack });
+
+    // BR-04: the freed seat goes to the first in line who still has a valid pass.
+    let promoted = null;
+    if (decision.frees) {
+      const types = await typesOf();
+      const mode = promotionMode(session, now);
+      for (const next of waitlistOrder(await sessionBookings(booking.sessionId))) {
+        const who = await one("Member", ["fullName", "email", "status"], "Members", next.memberId);
+        const passes = await listAll(read("MemberPass", passFields), { studioId, memberId: next.memberId }, "MemberPasss");
+        const pass = pickPass({ passes, types, startAt: session.startAt });
+        if (!who || who.status === "archived" || !pass) continue;
+        const when = new Date(session.startAt).toISOString().slice(0, 16).replace("T", " ");
+        if (mode === "auto") {
+          const credit = types.get(pass.passTypeId)?.kind === "visits";
+          await write("Booking").update(next.itemId, { status: "booked", memberPassId: pass.itemId, creditTaken: credit, bookedAt: new Date().toISOString() });
+          if (credit) await setVisits(pass, -1);
+          await log("booking.promoted", next.itemId, { status: "waitlist" }, { member: who.fullName, sessionId: booking.sessionId, credit });
+          await tell(who, "booking-promoted", next.itemId, `${studio.name ?? "Your studio"}: you're in the class`, `A place opened and you are now booked for the class at ${when} (UTC).`);
+          promoted = { member: who.fullName, result: "booked" };
+        } else {
+          await log("booking.offered", next.itemId, null, { member: who.fullName, sessionId: booking.sessionId });
+          await tell(who, "booking-offer", `${next.itemId}:${booking.itemId}`, `${studio.name ?? "Your studio"}: a place opened`, `A place opened in the class at ${when} (UTC). Call or visit the desk to take it.`);
+          promoted = { member: who.fullName, result: "offered" };
+        }
+        break;
+      }
+    }
+    return { result: decision.result, creditBack: decision.creditBack, promoted };
+  }
+
+  return answer(404, { error: "unknown_path" });
+}

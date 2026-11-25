@@ -1,0 +1,18 @@
+{
+  "schemaName": "Booking",
+  "collectionName": "Bookings",
+  "schemaType": 1,
+  "description": "A member's place in a class: booked, waitlist, cancelled, late-cancelled (later attended, no-show). Written only by the booking function.",
+  "fields": [
+    { "name": "studioId", "type": "String", "isArray": false },
+    { "name": "sessionId", "type": "String", "isArray": false },
+    { "name": "memberId", "type": "String", "isArray": false },
+    { "name": "memberPassId", "type": "String", "isArray": false },
+    { "name": "status", "type": "String", "isArray": false },
+    { "name": "creditTaken", "type": "Boolean", "isArray": false },
+    { "name": "bookedAt", "type": "DateTime", "isArray": false },
+    { "name": "waitSince", "type": "DateTime", "isArray": false },
+    { "name": "cancelledAt", "type": "DateTime", "isArray": false },
+    { "name": "byStaffId", "type": "String", "isArray": false }
+  ]
+}

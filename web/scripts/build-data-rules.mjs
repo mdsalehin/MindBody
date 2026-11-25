@@ -32,6 +32,9 @@ const TABLES = {
   CashDay: [DESK, SERVICE],
   CheckIn: [DESK, SERVICE],
   NoticeLog: [[...DESK, ...SERVICE], SERVICE],
+  // M2.1 (FR-BKG-*): every staff member sees who is booked; only the booking function writes,
+  // because a booking takes a pass credit.
+  Booking: [[...STAFF, ...SERVICE], SERVICE],
   // FR-SAFE-01: only the server functions write the log (studio-admin, staff-access and the money
   // functions, with the machine key); only owners read it; nobody, not even the owner, can edit it.
   AuditLog: [["owner"], SERVICE, []],

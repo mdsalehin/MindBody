@@ -421,6 +421,34 @@
       "fieldNames": []
     },
     {
+      "schemaName": "Booking",
+      "operation": 0,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Booking",
+      "operation": 1,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Booking",
+      "operation": 2,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
+      "schemaName": "Booking",
+      "operation": 3,
+      "policyType": 0,
+      "accessLevel": 3,
+      "fieldNames": []
+    },
+    {
       "schemaName": "AuditLog",
       "operation": 0,
       "policyType": 0,
@@ -1953,6 +1981,107 @@
     {
       "schemaName": "NoticeLog",
       "policyName": "NoticeLog-edit",
+      "policyDescription": "edit allowed for: pulse-service",
+      "policyType": 0,
+      "operation": 2,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Booking",
+      "policyName": "Booking-read",
+      "policyDescription": "read allowed for: platform-admin, owner, frontdesk, instructor, pulse-service",
+      "policyType": 0,
+      "operation": 0,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "platform-admin",
+            "staticValue": "platform-admin"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "owner",
+            "staticValue": "owner"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "frontdesk",
+            "staticValue": "frontdesk"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "instructor",
+            "staticValue": "instructor"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Booking",
+      "policyName": "Booking-write",
+      "policyDescription": "write allowed for: pulse-service",
+      "policyType": 0,
+      "operation": 1,
+      "priority": 1,
+      "isAllowPolicy": true,
+      "ruleGroup": {
+        "logicalOperator": 1,
+        "rules": [
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
+          }
+        ],
+        "nestedGroups": []
+      }
+    },
+    {
+      "schemaName": "Booking",
+      "policyName": "Booking-edit",
       "policyDescription": "edit allowed for: pulse-service",
       "policyType": 0,
       "operation": 2,

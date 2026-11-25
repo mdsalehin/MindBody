@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+import { decideBooking, decideCancel, overCapacity, pickPass, promotionMode, waitlistOrder } from "./index.js";
+
+const NOW = Date.parse("2026-11-25T06:00:00Z");
+const h = (n) => new Date(NOW + n * 3_600_000).toISOString();
+const types = new Map([
+  ["pack", { kind: "visits", coversClasses: true }],
+  ["month", { kind: "time", coversClasses: true }],
+  ["gym", { kind: "time", coversClasses: false }]
+]);
+const session = { startAt: h(24), capacity: 2, status: "Scheduled" };
+
+describe("which pass books the class (BR-01, BR-02)", () => {
+  const pass = (id, type, endH, extra = {}) => ({ itemId: id, passTypeId: type, startDate: h(-100), endDate: h(endH), visitsLeft: 5, status: "active", ...extra });
+  it("uses the class pass ending first, skipping gym-only, empty and frozen ones", () => {
+    const passes = [pass("a", "month", 500), pass("b", "pack", 300), pass("c", "gym", 200), pass("d", "pack", 250, { visitsLeft: 0 }), pass("e", "month", 260, { frozenFrom: h(0), frozenUntil: h(48) })];
+    expect(pickPass({ passes, types, startAt: session.startAt })?.itemId).toBe("b");
+  });
+  it("finds nothing when no pass covers the class day", () => {
+    expect(pickPass({ passes: [pass("a", "month", 10)], types, startAt: session.startAt })).toBeUndefined();
+  });
+});
+
+describe("booking (BR-01, BR-03)", () => {
+  const base = { session, memberId: "m", pass: { itemId: "p" }, now: NOW };
+  it("books while a seat is free, taking a credit only from a visits pass", () => {
+    expect(decideBooking({ ...base, bookings: [], passKind: "visits" })).toEqual({ ok: true, result: "booked", creditTaken: true });
+    expect(decideBooking({ ...base, bookings: [], passKind: "time" })).toEqual({ ok: true, result: "booked", creditTaken: false });
+  });
+  it("puts a full class's next person on the waitlist without a credit", () => {
+    const bookings = [{ memberId: "x", status: "booked" }, { memberId: "y", status: "booked" }, { memberId: "z", status: "waitlist" }];
+    expect(decideBooking({ ...base, bookings, passKind: "visits" })).toEqual({ ok: true, result: "waitlist", creditTaken: false, position: 2 });
+  });
+  it("refuses no pass, a second place, and a started or cancelled class", () => {
+    expect(decideBooking({ ...base, pass: undefined, bookings: [] })).toEqual({ ok: false, error: "no_pass" });
+    expect(decideBooking({ ...base, bookings: [{ memberId: "m", status: "waitlist" }] })).toEqual({ ok: false, error: "already" });
+    expect(decideBooking({ ...base, session: { ...session, startAt: h(-1) }, bookings: [] })).toEqual({ ok: false, error: "session_closed" });
+    expect(decideBooking({ ...base, session: { ...session, status: "Cancelled" }, bookings: [] })).toEqual({ ok: false, error: "session_closed" });
+  });
+});
+
+describe("cancelling (BR-05, BR-06)", () => {
+  it("gives the credit back only inside the free window", () => {
+    const booking = { status: "booked", creditTaken: true };
+    expect(decideCancel({ booking, session, freeCancelHours: 12, now: NOW })).toEqual({ ok: true, result: "cancelled", creditBack: true, frees: true });
+    expect(decideCancel({ booking, session: { ...session, startAt: h(5) }, freeCancelHours: 12, now: NOW })).toEqual({ ok: true, result: "late", creditBack: false, frees: true });
+    expect(decideCancel({ booking: { status: "waitlist" }, session, freeCancelHours: 12, now: NOW })).toEqual({ ok: true, result: "left-waitlist", creditBack: false, frees: false });
+    expect(decideCancel({ booking, session: { ...session, startAt: h(-1) }, freeCancelHours: 12, now: NOW })).toEqual({ ok: false, error: "started" });
+  });
+});
+
+describe("the waitlist (BR-04, FR-BKG-01, FR-BKG-03)", () => {
+  it("promotes first in line; offers instead when the class is under 2 hours away", () => {
+    const list = [{ itemId: "2", status: "waitlist", waitSince: h(-1) }, { itemId: "1", status: "waitlist", waitSince: h(-3) }, { itemId: "x", status: "booked" }];
+    expect(waitlistOrder(list).map((b) => b.itemId)).toEqual(["1", "2"]);
+    expect(promotionMode(session, NOW)).toBe("auto");
+    expect(promotionMode({ ...session, startAt: h(1) }, NOW)).toBe("offer");
+  });
+  it("finds who took the last seat second", () => {
+    const booked = [{ itemId: "a", status: "booked", bookedAt: h(-2) }, { itemId: "c", status: "booked", bookedAt: h(0) }, { itemId: "b", status: "booked", bookedAt: h(-1) }];
+    expect(overCapacity(booked, 2).map((b) => b.itemId)).toEqual(["c"]);
+  });
+});

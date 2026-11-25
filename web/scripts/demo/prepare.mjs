@@ -168,3 +168,47 @@ export async function prepareQr(file) {
   await writeCameraQr(`PULSE-M:${karim.ItemId}`, file);
   return karim.fullName;
 }
+
+// Milestone 2.1 (booking): a "Yoga Flow" class type, two 2-seat classes in Studio A (tomorrow
+// 18:00 Dhaka, for a free cancel; and 5 hours from now, for a late cancel), and a fresh
+// 12-visit pack for Nusrat, Mim and Lamia. Earlier demo classes are cancelled and earlier demo
+// passes archived, so each run starts the same.
+export async function prepareBooking() {
+  const blocks = await ownerClient();
+  const col = (name, fields) => blocks.data.collection(name, { fields: ["studioId", ...fields] });
+  const list = async (name, fields, plural) => (await col(name, fields).list({ pageNo: 1, pageSize: 300, filter: { studioId: STUDIO } })).data[`get${plural}`].items;
+  const savedId = (r) => /"itemId":"([^"]+)"/.exec(JSON.stringify(r ?? {}))?.[1];
+
+  let yoga = (await list("ClassType", ["name", "isArchived"], "ClassTypes")).find((c) => c.name === "Yoga Flow" && !c.isArchived);
+  const yogaId = yoga?.ItemId ?? savedId(await col("ClassType", []).create({ studioId: STUDIO, name: "Yoga Flow", description: "Demo class", durationMinutes: 60, defaultCapacity: 2, color: "#0e7490", isArchived: false }));
+  const room = (await list("Room", ["name", "isArchived"], "Rooms")).find((r) => r.name === "Studio A" && !r.isArchived);
+  const teacher = (await list("StaffMember", ["fullName", "role", "canTeach", "status", "isArchived"], "StaffMembers")).find((s) => s.fullName.startsWith("Tania") && s.status === "active" && !s.isArchived);
+  if (!yogaId || !room || !teacher) throw new Error("demo studio is missing Studio A or Tania");
+
+  const sessions = col("ClassSession", []);
+  for (const old of (await list("ClassSession", ["ruleId", "status"], "ClassSessions")).filter((s) => s.ruleId === "demo-booking" && s.status !== "Cancelled")) await sessions.update(old.ItemId, { status: "Cancelled" });
+  const todayDhaka = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const tomorrow = Date.parse(`${todayDhaka}T18:00:00+06:00`) + DAY;
+  const soon = Math.ceil((Date.now() + 5 * 3_600_000) / 900_000) * 900_000; // 5 hours from now, on a quarter hour
+  const made = [];
+  for (const start of [tomorrow, soon]) {
+    const id = savedId(await sessions.create({ studioId: STUDIO, ruleId: "demo-booking", classTypeId: yogaId, roomId: room.ItemId, instructorId: teacher.ItemId,
+      startAt: new Date(start).toISOString(), endAt: new Date(start + 3_600_000).toISOString(), capacity: 2, status: "Scheduled" }));
+    made.push({ id, startAt: new Date(start).toISOString() });
+  }
+
+  const pack = (await list("PassType", ["name", "kind", "coversClasses", "isActive", "price", "durationDays", "visits"], "PassTypes")).find((p) => p.kind === "visits" && p.coversClasses && p.isActive !== false);
+  const passes = col("MemberPass", []);
+  for (const old of (await list("MemberPass", ["status", "soldByStaffId"], "MemberPasss")).filter((p) => p.soldByStaffId === "demo-booking" && p.status !== "archived")) await passes.update(old.ItemId, { status: "archived" });
+  const members = await list("Member", ["fullName", "status"], "Members");
+  const people = [];
+  for (const first of ["Nusrat", "Mim", "Lamia"]) {
+    const m = members.find((x) => x.fullName.startsWith(first) && x.status !== "archived");
+    if (!m || !pack) continue;
+    await passes.create({ studioId: STUDIO, memberId: m.ItemId, passTypeId: pack.ItemId, soldByStaffId: "demo-booking",
+      startDate: new Date(Date.now() - DAY).toISOString(), endDate: new Date(Date.now() + pack.durationDays * DAY).toISOString(),
+      visitsLeft: pack.visits, price: pack.price, paid: pack.price, due: 0, status: "active", promisedDate: null, frozenFrom: null, frozenUntil: null, frozenDays: 0 });
+    people.push({ id: m.ItemId, name: m.fullName });
+  }
+  return { sessions: made, people, passName: pack?.name ?? "" };
+}
