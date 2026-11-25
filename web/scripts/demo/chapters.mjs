@@ -199,7 +199,9 @@ export const chapters = [
       await t.glow(`document.querySelector('.import-summary')`); await t.pause(4000);
       await t.glow(`document.querySelector('.import-bad')`); await t.pause(4000);
       const started = Date.now();
-      await t.press(t.byText(".import button", "Import 8 members")); await t.waitFor(`!!document.querySelector('.import-result')`, 60000);
+      await t.press(t.byText(".import button", "Import 8 members"));
+      // Saving 8 members took 62 s on a slow Blocks day; wait up to 3 minutes, then say so.
+      if (!(await t.waitFor(`!!document.querySelector('.import-result')`, 180000))) throw new Error("the import did not finish in 3 minutes");
       const seconds = Math.round((Date.now() - started) / 100) / 10;
       await t.redraw();
       await t.caption(`৮ জন save হলো, ${seconds} সেকেন্ডে`, "পাসসহ ২ জনের পাস আর মেয়াদও save হয়েছে।"); console.log(`    import took ${seconds} s`);
@@ -370,7 +372,9 @@ export const chapters = [
         await t.caption("মেম্বার কিছুদিন আসতে পারবেন না? পাস freeze", "Members → মেম্বারের \"Passes\" → Freeze। যত দিন বন্ধ, মেয়াদ তত দিন বাড়ে।");
         await openPasses("Mehedi");
         await t.press(t.byText(".member-pass button", "Freeze")); await t.waitFor(`!!document.querySelector('.member-pass-form')`); await t.redraw(); await t.pause(2500);
-        await t.press(t.byText(".member-pass-form button", "Check and save")); await t.waitFor(`!!document.querySelector('.sell-confirm')`); await t.redraw();
+        await t.press(t.byText(".member-pass-form button", "Check and save"));
+        if (!(await t.waitFor(`!!document.querySelector('.sell-confirm')`, 15000))) throw new Error(`no confirm line; the form says: ${await t.ev(`(document.querySelector('.member-pass-form')?.innerText ?? "no form").replace(/\n+/g, " | ").slice(0, 300)`)}`);
+        await t.redraw();
         await t.caption("Save-এর আগে এক লাইনে: কবে শেষ হতো, এখন কবে হবে", "পাসের ধরনে যত দিন আর যত ফি ঠিক করা, তার বাইরে যাওয়া যায় না।", true); await t.pause(5500);
         await t.press(t.byText(".sell-confirm button", "Yes, freeze")); if (!(await t.waitFor(`!!document.querySelector('.member-passes > .alert, .member-pass-form .alert-error')`, 150000))) throw new Error("no answer from the server in 2½ minutes");
         await t.sleep(1000); await t.redraw();
@@ -392,7 +396,9 @@ export const chapters = [
         await t.press(t.byText(".member-pass button", "Upgrade")); await t.waitFor(`!!document.querySelector('.upgrade-price')`); await t.redraw();
         await t.glow(`document.querySelector('.upgrade-price')`);
         await t.caption("কত দিন বাকি, কত পার্থক্য", "Monthly ৳1,500 থেকে Premium ৳2,400: দিনে ৳30 বেশি × বাকি দিন।", true); await t.pause(5500);
-        await t.press(t.byText(".member-pass-form button", "Check and save")); await t.waitFor(`!!document.querySelector('.sell-confirm')`); await t.redraw(); await t.pause(3500);
+        await t.press(t.byText(".member-pass-form button", "Check and save"));
+        if (!(await t.waitFor(`!!document.querySelector('.sell-confirm')`, 15000))) throw new Error(`no confirm line; the form says: ${await t.ev(`(document.querySelector('.member-pass-form')?.innerText ?? "no form").replace(/\n+/g, " | ").slice(0, 300)`)}`);
+        await t.redraw(); await t.pause(3500);
         await t.press(t.byText(".sell-confirm button", "Yes, upgrade")); if (!(await t.waitFor(`!!document.querySelector('.member-passes > .alert, .member-pass-form .alert-error')`, 150000))) throw new Error("no answer from the server in 2½ minutes");
         await t.sleep(1000); await t.redraw();
         { const err = await t.ev(`document.querySelector('.member-pass-form .alert-error')?.textContent ?? ""`); if (err) throw new Error(`the app said: ${err}`); }
@@ -407,7 +413,9 @@ export const chapters = [
         await t.type(`document.querySelector('.member-pass-form input[type=number]')`, "500");
         await t.type(`document.querySelectorAll('.member-pass-form input:not([type=number]):not([type=checkbox])')[0]`, "Moving to Chattogram");
         await t.ev(`document.querySelector('.member-pass-form input[type=checkbox]')?.click(), 1`); await t.sleep(600); await t.redraw(); await t.pause(2000);
-        await t.press(t.byText(".member-pass-form button", "Check and save")); await t.waitFor(`!!document.querySelector('.sell-confirm')`); await t.redraw();
+        await t.press(t.byText(".member-pass-form button", "Check and save"));
+        if (!(await t.waitFor(`!!document.querySelector('.sell-confirm')`, 15000))) throw new Error(`no confirm line; the form says: ${await t.ev(`(document.querySelector('.member-pass-form')?.innerText ?? "no form").replace(/\n+/g, " | ").slice(0, 300)`)}`);
+        await t.redraw();
         await t.caption("এক লাইনে মিলিয়ে নেওয়া", "কত টাকা, কাকে, কেন, আর পাস আজই শেষ।", true); await t.pause(5000);
         await t.press(t.byText(".sell-confirm button", "Yes, refund")); if (!(await t.waitFor(`!!document.querySelector('.member-passes > .alert, .member-pass-form .alert-error')`, 150000))) throw new Error("no answer from the server in 2½ minutes");
         await t.sleep(1000); await t.redraw();

@@ -1,0 +1,188 @@
+<title>Pulse Studio এক নজরে</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700&family=Hind+Siliguri:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column; role colours carry meaning everywhere (chips, cards, flow nodes). */
+:root {
+  --bg: #f6f8f7; --surface: #ffffff; --fg: #17211e; --muted: #5d6b66; --line: #dbe3e0;
+  --brand: #0d785f;
+  --admin: #5b5fc7; --admin-bg: #ecedfb;
+  --owner: #0d785f; --owner-bg: #e3f4ee;
+  --desk: #b26a00; --desk-bg: #fdf1dc;
+  --teach: #c2410c; --teach-bg: #fde9df;
+  --member: #0e7490; --member-bg: #e0f3f8;
+  --good: #15803d; --good-bg: #e3f6e8; --warn: #a16207; --warn-bg: #fdf4d6; --bad: #b91c1c; --bad-bg: #fde4e4;
+  --font-body: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+  --font-head: "Baloo Da 2", "Hind Siliguri", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1513; --surface: #17201d; --fg: #e6eeeb; --muted: #9aaba5; --line: #2a3632; --brand: #4cc6a3;
+  --admin: #a5a8f5; --admin-bg: #24264a; --owner: #4cc6a3; --owner-bg: #123329; --desk: #f2b552; --desk-bg: #3a2a0d;
+  --teach: #f6936a; --teach-bg: #3e2014; --member: #5fcbe6; --member-bg: #0f2f38;
+  --good: #5fd38a; --good-bg: #123320; --warn: #f2c14e; --warn-bg: #3a300d; --bad: #f48a8a; --bad-bg: #3d1616; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1513; --surface: #17201d; --fg: #e6eeeb; --muted: #9aaba5; --line: #2a3632; --brand: #4cc6a3;
+  --admin: #a5a8f5; --admin-bg: #24264a; --owner: #4cc6a3; --owner-bg: #123329; --desk: #f2b552; --desk-bg: #3a2a0d;
+  --teach: #f6936a; --teach-bg: #3e2014; --member: #5fcbe6; --member-bg: #0f2f38;
+  --good: #5fd38a; --good-bg: #123320; --warn: #f2c14e; --warn-bg: #3a300d; --bad: #f48a8a; --bad-bg: #3d1616; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.7 var(--font-body); }
+.wrap { max-width: 920px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 56px; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.25; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(28px, 5vw, 40px); }
+h2 { font-size: 24px; display: flex; align-items: center; gap: 10px; }
+h2 .q { font: 600 13px/1 var(--font-body); color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; }
+h3 { font-size: 18px; }
+p { margin: 0; }
+.lead { color: var(--muted); max-width: 65ch; }
+section { display: grid; gap: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; min-width: 0; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.role { border-top: 5px solid var(--c); display: grid; gap: 8px; align-content: start; }
+.role h3 { color: var(--c); }
+.role ul { margin: 0; padding-left: 18px; }
+.role .no { color: var(--muted); font-size: 14px; }
+.chip { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 600; background: var(--cb); color: var(--c); }
+.admin { --c: var(--admin); --cb: var(--admin-bg); } .owner { --c: var(--owner); --cb: var(--owner-bg); }
+.desk { --c: var(--desk); --cb: var(--desk-bg); } .teach { --c: var(--teach); --cb: var(--teach-bg); } .member { --c: var(--member); --cb: var(--member-bg); }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+.ok { color: var(--good); font-weight: 600; } .part { color: var(--warn); font-weight: 600; } .notyet { color: var(--bad); font-weight: 600; }
+.flow { display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; }
+.step b.n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--cb); color: var(--c); font-family: var(--font-head); }
+.arrow { color: var(--muted); padding-left: 10px; }
+.stack { display: grid; gap: 8px; }
+.layer { border-left: 4px solid var(--c); background: var(--cb); border-radius: 10px; padding: 10px 14px; }
+.layer strong { color: var(--c); }
+.issue { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; align-items: start; }
+.tag { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+.t-open { background: var(--bad-bg); color: var(--bad); } .t-watch { background: var(--warn-bg); color: var(--warn); } .t-done { background: var(--good-bg); color: var(--good); }
+.price { display: grid; gap: 4px; }
+.price b { font-family: var(--font-head); font-size: 24px; color: var(--brand); font-variant-numeric: tabular-nums; }
+.bar { height: 14px; border-radius: 999px; background: var(--line); overflow: hidden; display: flex; }
+.bar span { display: block; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 14px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+.small { font-size: 14px; color: var(--muted); }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:10px">
+    <span class="chip owner" style="justify-self:start">২৫ নভেম্বর ২০২৬ পর্যন্ত</span>
+    <h1>Pulse Studio এক নজরে</h1>
+    <p class="lead">ব্যবসাটা কী, কয়টা role, role কীভাবে আসে, পুরো জিনিসটা কীভাবে চলে, কতটা হয়েছে, আর এখন পর্যন্ত কী কী সমস্যা: সব এক পাতায়।</p>
+  </header>
+
+  <!-- 1. Business -->
+  <section>
+    <h2>ব্যবসাটা কী <span class="q">PRD থেকে</span></h2>
+    <div class="grid">
+      <div class="panel"><h3>সমস্যা</h3><p>Mindbody, Glofox-এর মতো app দামি, অনেক কিছু আলাদা টাকায় কিনতে হয়, শিখতে কঠিন। বাংলাদেশে টাকা নিতে পারে না।</p></div>
+      <div class="panel"><h3>সমাধান</h3><p>এক দামে সব ফিচার, পুরো বাংলা, এক বিকেলে সেটআপ। টাকা লুকানো বা মোছা যায় না। নতুন মেম্বার যেন ৫ বার পর্যন্ত আসে, app খেয়াল রাখে।</p></div>
+      <div class="panel"><h3>কার জন্য</h3><p>বাংলাদেশের ১–৩ শাখার স্বাধীন জিম আর ক্লাস স্টুডিও (যোগা, পিলাটিস, ডান্স, মার্শাল আর্ট)।</p></div>
+    </div>
+    <div class="grid">
+      <div class="panel price"><span class="small">শুরু</span><b>৳১,৯৯০/মাস</b><span class="small">১ শাখা, ১৫০ মেম্বার, ২ স্টাফ</span></div>
+      <div class="panel price"><span class="small">সাধারণ</span><b>৳৩,৯৯০/মাস</b><span class="small">৫০০ মেম্বার, সীমাহীন স্টাফ, ক্লাস বুকিং</span></div>
+      <div class="panel price"><span class="small">প্রো</span><b>৳৬,৯৯০/মাস</b><span class="small">২ শাখা, সীমাহীন মেম্বার, বিস্তারিত রিপোর্ট</span></div>
+    </div>
+    <div class="panel">
+      <h3>৩টা ধাপ (milestone)</h3>
+      <div class="table"><table>
+        <tr><th>ধাপ</th><th>কী</th><th>অবস্থা</th></tr>
+        <tr><td><b>M1</b> কাউন্টার চালু</td><td>মেম্বার, পাস, টাকা, চেক-ইন, বকেয়া: খাতা ছাড়া পুরো কাউন্টার</td><td class="ok">৪২টার ৩৭টা শেষ ✓</td></tr>
+        <tr><td><b>M2</b> ক্লাস আর মেম্বার নিজে</td><td>ক্লাস বুকিং, অপেক্ষার তালিকা, মেম্বারের নিজের পাতা, অনলাইনে টাকা</td><td class="part">রুটিন আর ক্লাস হয়েছে, বুকিং বাকি</td></tr>
+        <tr><td><b>M3</b> বৃদ্ধি আর ভরসা</td><td>নেট ছাড়াও চলা, বাংলাদেশের ক্যালেন্ডার, লাভ-ক্ষতি</td><td class="notyet">পরে</td></tr>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- 2. Roles -->
+  <section>
+    <h2>কয়টা role <span class="q">৪টা লগইন role + মেম্বার</span></h2>
+    <div class="grid">
+      <div class="panel role admin"><h3>Platform admin</h3><p class="small">আমরা, Pulse Studio কোম্পানি</p><ul><li>নতুন জিম বা স্টুডিও খোলা</li><li>Owner বসানো</li><li>সব স্টুডিওর তালিকা</li></ul><p class="no">কোনো স্টুডিওর টাকা বা মেম্বার দেখেন না</p></div>
+      <div class="panel role owner"><h3>Owner</h3><p class="small">জিমের মালিক</p><ul><li>সেটআপ, স্টাফ, পাস, রুটিন</li><li>বিক্রি, চেক-ইন, ক্যাশ</li><li><b>শুধু Owner:</b> টাকা বাতিল, ফেরত, রিপোর্ট, CSV, কাজের খাতা, ঝুড়ি</li></ul></div>
+      <div class="panel role desk"><h3>Front desk</h3><p class="small">রিসেপশন</p><ul><li>চেক-ইন, বিক্রি, কিস্তি, bKash</li><li>মেম্বার যোগ, freeze, upgrade</li><li>নিজের ক্যাশ জমা</li></ul><p class="no">বাতিল, ফেরত, রিপোর্ট, স্টাফ: পারেন না</p></div>
+      <div class="panel role teach"><h3>Instructor</h3><p class="small">প্রশিক্ষক</p><ul><li>Today, Members, রুটিন দেখা</li></ul><p class="no">টাকা, বিক্রি, চেক-ইন: পারেন না; ফোন নম্বর আংশিক দেখেন</p></div>
+      <div class="panel role member"><h3>মেম্বার</h3><p class="small">জিমের ক্লায়েন্ট</p><ul><li>এখন: email-এ রসিদ, পাস শেষের আর বকেয়ার মনে করানো</li><li>QR কার্ড দিয়ে চেক-ইন</li></ul><p class="no">নিজে লগইন: M2-তে</p></div>
+    </div>
+  </section>
+
+  <!-- 3. Done per role -->
+  <section>
+    <h2>কোন role-এর কাজ কতটা হয়েছে</h2>
+    <div class="panel table"><table>
+      <tr><th>Role</th><th>হয়েছে</th><th>বাকি</th></tr>
+      <tr><td><span class="chip admin">Platform admin</span></td><td class="ok">সব ✓</td><td>—</td></tr>
+      <tr><td><span class="chip owner">Owner</span></td><td class="ok">M1-এর সব ✓</td><td>SMS/OTP (বাইরের সেবা লাগে)</td></tr>
+      <tr><td><span class="chip desk">Front desk</span></td><td class="ok">M1-এর সব ✓</td><td>ক্লাস বুকিং (M2)</td></tr>
+      <tr><td><span class="chip teach">Instructor</span></td><td class="part">দেখা ✓</td><td>ক্লাসে উপস্থিতি নেওয়া (M2), ফোন নম্বর server-এ লুকানো</td></tr>
+      <tr><td><span class="chip member">মেম্বার</span></td><td class="part">email, QR কার্ড ✓</td><td>নিজের পাতা, বুকিং, অনলাইনে টাকা (M2)</td></tr>
+    </table></div>
+  </section>
+
+  <!-- 4. How roles come -->
+  <section>
+    <h2>Role কীভাবে আসে <span class="q">স্বয়ংক্রিয়</span></h2>
+    <p class="lead">কাউকে হাতে হাতে role দিতে হয় না। কে কাকে আনলেন, তার ওপর role নিজে থেকে বসে যায়। লগইনের সময় Blocks বলে দেয় এই মানুষের role কী, আর app সেই অনুযায়ী menu দেখায়।</p>
+    <div class="grid">
+      <div class="panel flow admin">
+        <h3 style="color:var(--admin)">নতুন জিম আর তার Owner</h3>
+        <div class="step"><b class="n">১</b><p>Admin "নতুন স্টুডিও" খোলেন: জিমের নাম আর Owner-এর email</p></div>
+        <div class="step"><b class="n">২</b><p>Blocks-এ Owner-এর account তৈরি হয়, <b>Owner role সাথে বসে যায়</b></p></div>
+        <div class="step"><b class="n">৩</b><p>Owner email পান, link চেপে নিজের password ঠিক করেন</p></div>
+        <div class="step"><b class="n">৪</b><p>লগইন করলে সোজা ৬ ধাপের সেটআপ</p></div>
+      </div>
+      <div class="panel flow owner">
+        <h3 style="color:var(--owner)">স্টাফ invite</h3>
+        <div class="step"><b class="n">১</b><p>Owner → Staff → "Invite": নাম, email, আর role বাছেন (Front desk বা Instructor)</p></div>
+        <div class="step"><b class="n">২</b><p>Blocks-এ account তৈরি, <b>বাছা role বসে যায়</b>, এই জিমের সাথে জোড়া লাগে</p></div>
+        <div class="step"><b class="n">৩</b><p>স্টাফ email পান, password ঠিক করে লগইন</p></div>
+        <div class="step"><b class="n">৪</b><p>নিজের role-এর menu দেখেন; অন্য পাতা জোর করে খুললেও ঢুকতে পারেন না</p></div>
+      </div>
+    </div>
+    <p class="small">কেউ চলে গেলে Owner Staff পাতা থেকে "বন্ধ" করেন: সাথে সাথে লগইন বন্ধ, কিন্তু তাঁর আগের কাজ খাতায় থেকে যায়।</p>
+  </section>
+
+  <!-- 5. How it works -->
+  <section>
+    <h2>পুরো জিনিসটা কীভাবে চলে</h2>
+    <div class="stack">
+      <div class="layer owner"><strong>Website (app)</strong> — ব্রাউজারে বা ফোনে খোলে, আলাদা app নেই। শুধু দেখায় আর তথ্য পাঠায়।</div>
+      <div class="arrow">↓</div>
+      <div class="layer admin"><strong>Blocks IAM</strong> — লগইন, password, role। কে কোন menu পাবেন, এখান থেকে ঠিক হয়।</div>
+      <div class="layer member"><strong>Blocks Data + নিয়ম</strong> — মেম্বার, পাস, টাকা, চেক-ইন। প্রতিটা টেবিলে নিয়ম: কে পড়তে পারবেন, কে লিখতে পারবেন।</div>
+      <div class="layer desk"><strong>Server function (counter, notices…)</strong> — টাকা আর চেক-ইনের সব কাজ এখানে হয়, প্রতিটা নিয়ম আবার যাচাই করে, কাজের খাতায় লেখে। টাকার টেবিল শুধু এরাই লিখতে পারে, তাই কেউ সরাসরি টাকা বদলাতে পারে না।</div>
+      <div class="layer teach"><strong>Email আর সকাল ৭টার কাজ</strong> — রসিদ, মনে করানো, Owner-কে খবর।</div>
+    </div>
+  </section>
+
+  <!-- 6. Issues -->
+  <section>
+    <h2>এখন পর্যন্ত সমস্যা</h2>
+    <div class="panel stack">
+      <div class="issue"><span class="tag t-open">খোলা</span><p><b>সকাল ৭টার স্বয়ংক্রিয় মনে করানো আজ চলেনি।</b> সময় লেখার ধরন বদলে আবার চালু করেছি; কাল সকালে দেখব। ততদিন Today পাতার "এখনই মনে করান" বোতাম একই কাজ করে।</p></div>
+      <div class="issue"><span class="tag t-open">খোলা</span><p><b>পুরো demo অধ্যায় ১২-তে (freeze/upgrade) আটকে যাচ্ছে।</b> App-এর কোড ঠিক আছে, কারণ খুঁজছি। Demo এখন আটকালে কারণটা লিখে দেখাবে।</p></div>
+      <div class="issue"><span class="tag t-watch">নজরে</span><p><b>Blocks কখনো ধীর বা বন্ধ হয়</b> (গতকাল বিকেলে ধীর, আজ দুপুরে কয়েক মিনিট বন্ধ)। App এখন "server ব্যস্ত" বলে, ভুল করে "হয়ে গেছে" বলে না, যাতে টাকা দুইবার সেভ না হয়।</p></div>
+      <div class="issue"><span class="tag t-watch">নজরে</span><p><b>কিছু অনুমতি আপনাকেই দিতে হয়।</b> Role বা গোপন চাবির অনুমতি নিরাপত্তার কারণে আমি নিজে বদলাতে পারি না।</p></div>
+      <div class="issue"><span class="tag t-watch">পরে</span><p>Instructor-এর কাছ থেকে ফোন নম্বর server-এ লুকানো; কিস্তি বাতিল করলে বকেয়ার তারিখ আগেরটায় না ফেরা (ছোট)।</p></div>
+      <div class="issue"><span class="tag t-watch">পরে</span><p>SMS আর ফোন OTP: SMS কোম্পানির account লাগবে। এখন email দিয়ে চলছে। stg: আপনার সিদ্ধান্তে পরে।</p></div>
+      <div class="issue"><span class="tag t-done">ঠিক হয়েছে</span><p>QR স্ক্যানার ভুল করে "ক্যামেরা খোলা যায়নি" দেখাত; ব্যর্থ email আর কখনো চেষ্টা হতো না; Front desk টাকার কাজ করতে পারতেন না; demo-র অপেক্ষার সময় কম ছিল।</p></div>
+    </div>
+  </section>
+
+  <!-- 7. Progress bar -->
+  <section>
+    <h2>Milestone 1: কতটা হলো</h2>
+    <div class="panel stack">
+      <div class="bar" role="img" aria-label="৪২টার মধ্যে ৩৭টা শেষ, ৫টা SMS-নির্ভর">
+        <span style="width:88.1%;background:var(--good)"></span><span style="width:11.9%;background:var(--warn)"></span>
+      </div>
+      <div class="legend"><span><i style="background:var(--good)"></i>শেষ ৩৭</span><span><i style="background:var(--warn)"></i>SMS/OTP লাগবে ৫</span></div>
+      <p class="small">পরের বড় কাজ: M2 — ক্লাস বুকিং আর মেম্বারের নিজের পাতা।</p>
+    </div>
+  </section>
+</div>
