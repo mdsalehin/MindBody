@@ -9,7 +9,9 @@
   - `maskMemberPhone(m)` shows "…567" from phoneLast4 when phone is hidden (Members list, class bookings).
   - `matchesSearch` falls back to phoneLast4, so instructors can still search by the last digits.
   - 1 test. 152 tests pass.
-- **Demo:** the `instructor` chapter now opens Members and fails if any "+880…" number appears. Played clean: rows show "…567", 0 full numbers.
+- **Demo:** the `instructor` chapter now opens Members and fails if any "880…" number appears.
+  - The first version of the check used a regex inside a JS template literal; `\d` lost its backslash there, the regex was invalid, and the check silently returned `undefined`.
+  - Replaced with a plain count (`innerText.split("880")`) that must be a number. Rerun: **0** full numbers; rows show "…567".
 
 ## 2026-11-25 — "Give app login" checked end to end
 - With the user's go-ahead, the desk's "Give app login" was used on the demo member Karim (pulse-karim@yopmail.com) in a visible window, new chapter `applogin`. It answered "Sent: … gets an email to set a password".
