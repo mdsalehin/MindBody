@@ -16,6 +16,8 @@ import type { TranslationKey } from "../../lib/i18n/dictionary";
 import { maskPhone, matchesSearch } from "../members/memberRules";
 import { toDateInput } from "../schedule/scheduling";
 import { isFirstPass, saleTotal, sellable, taka } from "./saleRules";
+import { MethodPicker } from "./MethodPicker";
+import { cleanTrx, methodProblem } from "./methodRules";
 import { hasAnyRole } from "../../lib/auth/roles";
 import { useAppRoles } from "../../lib/auth/useAppRoles";
 import { PaperDateField } from "../../shared/ui/PaperDateField";
@@ -29,6 +31,10 @@ const ERRORS: Record<string, TranslationKey> = {
   bad_amount: "sell.error.amount",
   intro_not_allowed: "sell.error.intro",
   no_member: "sell.error.member",
+  trx_needed: "method.error.needed",
+  trx_bad: "method.error.bad",
+  trx_used: "method.error.used",
+  bad_method: "method.error.method",
   future_date: "paper.error.future",
   backdate_owner_only: "paper.error.ownerOnly",
   too_old: "paper.error.tooOld",
@@ -60,6 +66,8 @@ export function SellPage() {
   const [error, setError] = useState<string | undefined>();
   const [receipt, setReceipt] = useState<Receipt | undefined>();
   const [paperAt, setPaperAt] = useState<string | undefined>();
+  const [method, setMethod] = useState("cash");
+  const [trxId, setTrxId] = useState("");
   const isOwner = hasAnyRole(useAppRoles().roles, ["owner"]);
 
   // From the check-in page's Renew button: /sell?member=<id> opens with that member chosen.
@@ -96,6 +104,8 @@ export function SellPage() {
     if (!Number.isInteger(amount) || amount <= 0 || amount > price.total) { setError(t("sell.error.amount")); return; }
     if (due > 0 && !promisedDate) { setError(t("sell.error.promise")); return; }
     if (waive && waiveReason.trim().length < 3) { setError(t("sell.error.waiveReason")); return; }
+    const wrongTrx = methodProblem(method, trxId);
+    if (wrongTrx) { setError(t(ERRORS[wrongTrx] ?? "staff.error.unknown")); return; }
     setConfirming(true);
   }
 
@@ -105,7 +115,7 @@ export function SellPage() {
     setError(undefined);
     try {
       const result = await callFunction<Receipt>(COUNTER_FUNCTION_ID, "sell", {
-        memberId: member.itemId, passTypeId: pass.itemId, amount, method: "cash",
+        memberId: member.itemId, passTypeId: pass.itemId, amount, method, trxId: method === "cash" ? undefined : cleanTrx(trxId),
         promisedDate: due > 0 ? new Date(`${promisedDate}T12:00:00`).toISOString() : undefined,
         waiveReason: waive ? waiveReason.trim() : undefined,
         at: paperAt
@@ -124,7 +134,7 @@ export function SellPage() {
 
   function startOver() {
     setMember(undefined); setPass(undefined); setAmount(0); setPromisedDate(""); setWaive(false); setWaiveReason("");
-    setReceipt(undefined); setError(undefined); setQuery(""); setPaperAt(undefined);
+    setReceipt(undefined); setError(undefined); setQuery(""); setPaperAt(undefined); setMethod("cash"); setTrxId("");
   }
 
   if (receipt && member) {
@@ -200,14 +210,16 @@ export function SellPage() {
               <p className="sell-total">{t("sell.total")} <b className="tabular">{taka(price.total)}</b></p>
               <div className="form-grid">
                 <FormField label={t("sell.paidNow")} type="number" value={amount} onChange={(e) => setAmount(e.target.value === "" ? 0 : Number(e.target.value))} />
-                <label className="form-field"><span>{t("sell.method")}</span><input value={t("sell.cash")} readOnly aria-readonly="true" /></label>
+                <MethodPicker method={method} trxId={trxId} onMethod={(m) => { setMethod(m); setConfirming(false); }} onTrx={(v) => { setTrxId(v); setConfirming(false); }} />
                 <PaperDateField isOwner={isOwner} onChange={(at) => { setPaperAt(at); setConfirming(false); }} />
                 {due > 0 ? <FormField label={t("sell.promisedDate", { due: taka(due) })} type="date" required min={toDateInput(new Date())} value={promisedDate} onChange={(e) => setPromisedDate(e.target.value)} /> : null}
               </div>
               {error ? <Alert tone="error">{error}</Alert> : null}
               {confirming ? (
                 <div className="sell-confirm" role="alertdialog" aria-label={t("sell.confirmTitle")}>
-                  <p>{t("sell.confirm", { amount: taka(amount), name: member.fullName, phone: maskPhone(member.phone), pass: pass.name })}</p>
+                  <p>{method === "cash"
+                    ? t("sell.confirm", { amount: taka(amount), name: member.fullName, phone: maskPhone(member.phone), pass: pass.name })
+                    : t("sell.confirmMethod", { amount: taka(amount), method: t(`method.${method}` as TranslationKey), trx: cleanTrx(trxId) || "—", name: member.fullName, phone: maskPhone(member.phone), pass: pass.name })}</p>
                   {due > 0 ? <p>{t("sell.confirmDue", { due: taka(due) })}</p> : null}
                   {paperAt ? <p className="paper-note">{t("paper.confirm", { when: new Date(paperAt).toLocaleString(dateLocale(language), { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) })}</p> : null}
                   <div className="form-actions">

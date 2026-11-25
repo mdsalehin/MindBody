@@ -845,7 +845,21 @@ export const defaultDictionary = {
   "bin.kind.location": "Branch",
   "bin.kind.room": "Room",
   "bin.kind.holiday": "Holiday",
-  "help.bin": "Nothing in Pulse Studio is deleted by mistake. When something is removed, an Undo button shows for 8 seconds; after that it waits here in the bin for 30 days and the owner can restore it. Payments never come here: they can't be removed, only voided with a reason."
+  "help.bin": "Nothing in Pulse Studio is deleted by mistake. When something is removed, an Undo button shows for 8 seconds; after that it waits here in the bin for 30 days and the owner can restore it. Payments never come here: they can't be removed, only voided with a reason.",
+  "method.cash": "Cash",
+  "method.bkash": "bKash",
+  "method.nagad": "Nagad",
+  "method.rocket": "Rocket",
+  "method.card": "Card",
+  "method.bank": "Bank",
+  "method.trxId": "{method} TrxID",
+  "method.reference": "Reference (optional)",
+  "method.error.needed": "Enter the TrxID from the member's message.",
+  "method.error.bad": "A TrxID is 8 to 12 letters or digits.",
+  "method.error.used": "This TrxID was already used for another payment.",
+  "method.error.method": "Choose how the member paid.",
+  "sell.confirmMethod": "{amount} by {method} (TrxID {trx}) from {name} ({phone}) for {pass}. Correct?",
+  "payments.confirmMethod": "{amount} by {method} (TrxID {trx}) from {name} ({phone}). Correct?"
 } as const;
 
 export type TranslationKey = keyof typeof defaultDictionary;

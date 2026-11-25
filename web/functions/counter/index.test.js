@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cashClose, checkBackdate, checkInstalment, counterText, decideCheckIn, planFreeze, planRefund, priceUpgrade, localDay, localTime, nextReceiptNo, outsideHours, passAfterVoid, passDates, priceSale, voidReasonOk } from "./index.js";
+import { cashClose, checkBackdate, checkInstalment, checkMethod, counterText, decideCheckIn, planFreeze, planRefund, priceUpgrade, localDay, localTime, nextReceiptNo, outsideHours, passAfterVoid, passDates, priceSale, voidReasonOk } from "./index.js";
 
 const NOW = Date.parse("2026-11-24T06:00:00Z");
 const monthly = { price: 1500, admissionFee: 1000, isIntroOffer: false, durationDays: 30 };
@@ -208,5 +208,28 @@ describe("back-dated entry (FR-PAY-08)", () => {
     expect(checkBackdate({ at: ago(61), now: NOW, isOwner: true })).toEqual({ ok: false, error: "too_old" });
     expect(checkBackdate({ at: ago(-1), now: NOW, isOwner: true })).toEqual({ ok: false, error: "future_date" });
     expect(checkBackdate({ at: "yesterday", now: NOW, isOwner: true })).toEqual({ ok: false, error: "bad_date" });
+  });
+});
+
+describe("payment methods and TrxID (FR-PAY-01, FR-SAFE-03)", () => {
+  it("needs a TrxID for wallets, kept in capitals", () => {
+    expect(checkMethod({ method: "cash" })).toEqual({ ok: true, method: "cash", trxId: "" });
+    expect(checkMethod({ method: "bKash", trxId: " 9ab3cd71ef " })).toEqual({ ok: true, method: "bkash", trxId: "9AB3CD71EF" });
+    expect(checkMethod({ method: "nagad" })).toEqual({ ok: false, error: "trx_needed" });
+    expect(checkMethod({ method: "rocket", trxId: "12-34" })).toEqual({ ok: false, error: "trx_bad" });
+    expect(checkMethod({ method: "card", trxId: "" })).toEqual({ ok: true, method: "card", trxId: "" });
+    expect(checkMethod({ method: "cheque" })).toEqual({ ok: false, error: "bad_method" });
+  });
+
+  it("counts only cash in the cash close", () => {
+    const rows = [
+      { receivedByStaffId: "me", amount: 1500, status: "paid", cashDayId: "", method: "cash" },
+      { receivedByStaffId: "me", amount: 2000, status: "paid", cashDayId: "", method: "bkash" }
+    ];
+    expect(cashClose({ payments: rows, staffId: "me", counted: 1500 })).toMatchObject({ ok: true, expected: 1500, difference: 0 });
+  });
+
+  it("names the method on the receipt", () => {
+    expect(counterText("receipt", { studio: "Flow", member: "K", pass: "Monthly", receiptNo: "R-9", amount: 1500, due: 0, method: "bkash", trxId: "9AB3CD71EF" }).message).toContain("by bKash (TrxID 9AB3CD71EF)");
   });
 });

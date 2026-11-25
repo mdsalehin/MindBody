@@ -88,6 +88,11 @@
       "name": "enteredAt",
       "type": "DateTime",
       "isArray": false
+    },
+    {
+      "name": "trxId",
+      "type": "String",
+      "isArray": false
     }
   ]
 }

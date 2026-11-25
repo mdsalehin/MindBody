@@ -11,6 +11,7 @@ describe("cash to hand over", () => {
     ];
     expect(openCash(rows, "me")).toEqual({ expected: 1500, count: 1, addedLater: 0 });
     expect(openCash([...rows, { receivedByStaffId: "me", status: "paid", cashDayId: "", amount: 300, backdated: true }], "me")).toEqual({ expected: 1800, count: 2, addedLater: 300 });
+    expect(openCash([...rows, { receivedByStaffId: "me", status: "paid", cashDayId: "", amount: 2000, method: "bkash" }], "me").expected).toBe(1500);
     expect(signedTaka(-500)).toMatch(/^−৳/);
   });
 });

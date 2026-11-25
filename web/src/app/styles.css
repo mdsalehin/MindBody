@@ -639,3 +639,10 @@ kbd { background: hsl(var(--secondary)); border: 1px solid hsl(var(--border)); b
 @keyframes undo-shrink { from { width: 100%; } to { width: 0; } }
 @media (prefers-reduced-motion: reduce) { .undo-track { animation: none; } }
 .remove-button { color: hsl(var(--danger-fg)); margin-right: auto; }
+
+/* Payment method picker (FR-PAY-01). */
+.method-picker { display: grid; gap: 6px; }
+.method-label { font-size: 13px; font-weight: 600; }
+.method-options { flex-wrap: wrap; }
+.method-trx { max-width: 280px; }
+.method-trx input { letter-spacing: 0.06em; text-transform: uppercase; }

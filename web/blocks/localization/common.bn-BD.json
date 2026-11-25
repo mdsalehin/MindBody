@@ -838,5 +838,19 @@
   "bin.kind.location": "শাখা",
   "bin.kind.room": "রুম",
   "bin.kind.holiday": "ছুটি",
-  "help.bin": "Pulse Studio-তে ভুল করে কিছু মুছে যায় না। কিছু সরালে ৮ সেকেন্ড \"ফিরিয়ে আনুন\" বোতাম থাকে; তারপর ৩০ দিন এই ঝুড়িতে থাকে, Owner ফিরিয়ে আনতে পারেন। টাকা কখনো এখানে আসে না: টাকা সরানো যায় না, শুধু কারণ লিখে বাতিল করা যায়।"
+  "help.bin": "Pulse Studio-তে ভুল করে কিছু মুছে যায় না। কিছু সরালে ৮ সেকেন্ড \"ফিরিয়ে আনুন\" বোতাম থাকে; তারপর ৩০ দিন এই ঝুড়িতে থাকে, Owner ফিরিয়ে আনতে পারেন। টাকা কখনো এখানে আসে না: টাকা সরানো যায় না, শুধু কারণ লিখে বাতিল করা যায়।",
+  "method.cash": "নগদ",
+  "method.bkash": "bKash",
+  "method.nagad": "Nagad",
+  "method.rocket": "Rocket",
+  "method.card": "কার্ড",
+  "method.bank": "ব্যাংক",
+  "method.trxId": "{method} TrxID",
+  "method.reference": "রেফারেন্স (না দিলেও চলে)",
+  "method.error.needed": "মেম্বারের মেসেজ থেকে TrxID লিখুন।",
+  "method.error.bad": "TrxID হয় ৮ থেকে ১২টা অক্ষর বা সংখ্যা।",
+  "method.error.used": "এই TrxID আগেই আরেকটা টাকায় ব্যবহার হয়েছে।",
+  "method.error.method": "মেম্বার কীভাবে টাকা দিলেন বাছুন।",
+  "sell.confirmMethod": "{name} ({phone})-এর কাছ থেকে {pass}-এর জন্য {method}-এ {amount} (TrxID {trx})। ঠিক আছে?",
+  "payments.confirmMethod": "{name} ({phone})-এর কাছ থেকে {method}-এ {amount} (TrxID {trx})। ঠিক আছে?"
 }

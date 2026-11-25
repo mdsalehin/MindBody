@@ -1,5 +1,24 @@
 # Mindbody — history (newest first)
 
+## 2026-11-25 — Payment methods and bKash TrxID (FR-PAY-01, FR-SAFE-03)
+- Earlier I told the user bKash needed a merchant account. That was wrong: recording a wallet or card payment and its TrxID needs no integration. Online gateway payment (FR-PAY-02) is the M2 item that does.
+- **Schema:** Payment `trxId` (String), pushed with `data sync`.
+- **counter:**
+  - `checkMethod` (pure): cash, bkash, nagad, rocket, card or bank. Wallets need a TrxID of 8–12 letters/digits, stored in capitals; card and bank may carry a reference.
+  - `sell` and `pay` take `method` and `trxId` (the old `cash_only` refusal is gone). `takePayment` stores both and refuses a TrxID already used on a non-voided payment (`trx_used`). In `sell` the just-saved pass is set to `voided` if its payment is refused.
+  - The receipt email names the method ("by bKash (TrxID …)"); the log rows carry `method` and `trxId`.
+  - **The cash close counts cash only**, on the server (`cashClose`) and in the app (`openCash`). Wallet, card and bank money is not in the drawer.
+  - Upgrade, freeze fee and refund stay cash.
+  - 3 tests.
+- **App:**
+  - `MethodPicker`: segmented Cash / bKash / Nagad / Rocket / Card / Bank, plus a TrxID box (required for wallets) or an optional reference. Used on Sell and on taking an instalment.
+  - The confirm line names the method and TrxID. `methodRules.ts` mirrors the server rule, with a test.
+  - Payments list has a Method column with the TrxID. CSV payments has a TrxID column.
+- 14 keys added (854 in all), pushed. 130 tests pass. counter deployed.
+  - The scratchpad was cleared overnight, so the function upload folders were recreated with `index.js` and `package.json` only; variables and roles were kept.
+- **Blocks outage:** around 11:55 the API answered 500 and sign-in failed ("Couldn't sign in"). It was back by 12:06.
+- **Demo:** chapter `methods`: bKash ৳300 with a new TrxID → receipt and list row; the same TrxID again → "already used"; Cash counts cash only. Played clean in a visible window.
+
 ## 2026-11-25 — The 07:00 reminder workflow did not fire
 - Checked at 10:09 Dhaka: the `notices` function has **no run from the workflow**, only yesterday's HTTP runs. The workflow `5cae3372…` is published and stores `schedule { triggerInterval: "custom", cronExpression: "0 1 * * *" }` plus the function step. It never fired: no run at 01:00 UTC or at 01:00 Dhaka.
 - The CLI has no workflow run history and the skill docs have no schedule example, so the right trigger shape is unknown.

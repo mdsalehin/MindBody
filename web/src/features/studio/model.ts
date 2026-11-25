@@ -40,6 +40,8 @@ export type Payment = {
   kind?: string | null; note?: string | null;
   /** FR-PAY-08: written on paper and entered later; receivedAt is the stated time, enteredAt the real one. */
   backdated?: boolean | null; enteredAt?: string | null;
+  /** The wallet transaction id (bKash/Nagad/Rocket) or a card/bank reference; empty for cash. */
+  trxId?: string | null;
 };
 /** One staff member's cash handed over (FR-PAY-04). difference = counted - expected; a non-zero one has a note. */
 /** "Who did what" (FR-SAFE-01). Written only by the server's machine key; nobody can edit it. before/after are JSON text. */
@@ -85,7 +87,7 @@ export const stores = {
   holiday: recordStore<Holiday>("Holiday", "Holidays", ["date", "reason", "extendedPasses", "isArchived", "archivedAt"]),
   memberPass: recordStore<MemberPass>("MemberPass", "MemberPasss", ["memberId", "passTypeId", "startDate", "endDate", "visitsLeft", "price", "paid", "due", "status", "soldByStaffId", "promisedDate", "frozenFrom", "frozenUntil", "frozenDays"]),
   checkIn: recordStore<CheckIn>("CheckIn", "CheckIns", ["memberId", "memberPassId", "locationId", "at", "byStaffId", "result", "backdated", "enteredAt"]),
-  payment: recordStore<Payment>("Payment", "Payments", ["memberId", "memberPassId", "amount", "method", "receiptNo", "receivedByStaffId", "receivedAt", "status", "voidReason", "voidedByStaffId", "voidedAt", "cashDayId", "kind", "note", "backdated", "enteredAt"]),
+  payment: recordStore<Payment>("Payment", "Payments", ["memberId", "memberPassId", "amount", "method", "receiptNo", "receivedByStaffId", "receivedAt", "status", "voidReason", "voidedByStaffId", "voidedAt", "cashDayId", "kind", "note", "backdated", "enteredAt", "trxId"]),
   auditLog: recordStore<AuditLog>("AuditLog", "AuditLogs", ["actorStaffId", "action", "entity", "entityId", "before", "after", "at"]),
   noticeLog: recordStore<NoticeLog>("NoticeLog", "NoticeLogs", ["memberId", "kind", "channel", "refId", "sentAt", "status"]),
   cashDay: recordStore<CashDay>("CashDay", "CashDays", ["staffId", "date", "expected", "counted", "difference", "note", "closedAt"]),

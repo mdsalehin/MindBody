@@ -158,6 +158,25 @@ export function checkBackdate({ at, now, isOwner }) {
   return { ok: true, at: stated, backdated: true };
 }
 
+/** Ways a member can pay at the counter (FR-PAY-01). Mobile wallets need the TrxID (BR-22). */
+export const METHODS = ["cash", "bkash", "nagad", "rocket", "card", "bank"];
+export const WALLETS = ["bkash", "nagad", "rocket"];
+
+/**
+ * The payment method and its transaction id: a wallet payment needs a TrxID (8–12 letters or
+ * digits, kept in capitals); card and bank may carry a reference; cash carries none.
+ */
+export function checkMethod({ method, trxId }) {
+  const m = String(method ?? "cash").toLowerCase();
+  if (!METHODS.includes(m)) return { ok: false, error: "bad_method" };
+  const id = String(trxId ?? "").trim().toUpperCase().replace(/\s+/g, "");
+  if (WALLETS.includes(m)) {
+    if (!id) return { ok: false, error: "trx_needed" };
+    if (!/^[A-Z0-9]{8,12}$/.test(id)) return { ok: false, error: "trx_bad" };
+  }
+  return { ok: true, method: m, trxId: m === "cash" ? "" : id };
+}
+
 /** The local day "yyyy-mm-dd" and time "HH:MM" of an instant in the studio's time zone. */
 export const localDay = (iso, timeZone) => new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
 export const localTime = (iso, timeZone) => new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
@@ -197,7 +216,8 @@ export function decideCheckIn({ passes, visitsToday, graceDays, now }) {
  * payment they took that no close has covered yet. A difference needs a reason.
  */
 export function cashClose({ payments, staffId, counted, note }) {
-  const open = payments.filter((p) => p.receivedByStaffId === staffId && p.status !== "voided" && !p.cashDayId);
+  // Only cash is in the drawer: bKash, card and bank money is not counted here (FR-PAY-01).
+  const open = payments.filter((p) => p.receivedByStaffId === staffId && p.status !== "voided" && !p.cashDayId && (p.method || "cash") === "cash");
   const expected = open.reduce((sum, p) => sum + p.amount, 0);
   if (!Number.isInteger(counted) || counted < 0) return { ok: false, error: "bad_amount", expected };
   const difference = counted - expected;
@@ -205,6 +225,7 @@ export function cashClose({ payments, staffId, counted, note }) {
   return { ok: true, open, expected, difference };
 }
 
+const METHOD_NAMES = { cash: "cash", bkash: "bKash", nagad: "Nagad", rocket: "Rocket", card: "card", bank: "bank transfer" };
 const takaText = (n) => `BDT ${Number(n ?? 0).toLocaleString("en-IN")}`;
 const dayText = (iso, timeZone) => new Intl.DateTimeFormat("en-GB", { timeZone, day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
 
@@ -213,7 +234,7 @@ export function counterText(kind, d) {
   if (kind === "receipt") return {
     subject: `${d.studio}: receipt ${d.receiptNo}`,
     heading: `Hello ${d.member},`,
-    message: [`We received ${takaText(d.amount)} cash for your ${d.pass}. Receipt ${d.receiptNo}.`,
+    message: [`We received ${takaText(d.amount)} ${d.method && d.method !== "cash" ? `by ${METHOD_NAMES[d.method] ?? d.method}${d.trxId ? ` (TrxID ${d.trxId})` : ""}` : "cash"} for your ${d.pass}. Receipt ${d.receiptNo}.`,
       d.due > 0 ? `Still due: ${takaText(d.due)}${d.promised ? `, by ${d.promised}` : ""}.` : "Fully paid, thank you.",
       d.endDate ? `Your pass runs until ${d.endDate}.` : ""].filter(Boolean).join(" ")
   };
@@ -299,10 +320,10 @@ export default async function handler(input, ctx) {
     return (await listAll(read("StaffMember", ["role", "status", "isArchived", "email"]), { studioId, role: "owner" }, "StaffMembers"))
       .filter((s) => s.status === "active" && !s.isArchived && s.email).map((s) => s.email);
   }
-  async function sendReceipt({ member, passName, receiptNo, amount, due, promisedDate, endDate, paymentId }) {
+  async function sendReceipt({ member, passName, receiptNo, amount, due, promisedDate, endDate, paymentId, method, trxId }) {
     const studio = await studioRow();
     const tz = studio.timeZone || "Asia/Dhaka";
-    const text = counterText("receipt", { studio: studio.name ?? "", member: member.fullName, pass: passName, receiptNo, amount, due,
+    const text = counterText("receipt", { studio: studio.name ?? "", member: member.fullName, pass: passName, receiptNo, amount, due, method, trxId,
       promised: promisedDate ? dayText(promisedDate, tz) : "", endDate: endDate ? dayText(endDate, tz) : "" });
     await notify({ to: member.email ? [member.email] : [], kind: "receipt", memberId: member.itemId, refId: paymentId, text });
   }
@@ -314,8 +335,14 @@ export default async function handler(input, ctx) {
   // Receipt numbers: the next after the highest. If a payment at the same moment took the same
   // number, the later one moves to the next free number (checked after saving).
   async function takePayment(row) {
+    const method = row.method ?? "cash";
+    if (row.trxId) {
+      // BR-22: the same TrxID can't be used twice (voided payments don't count).
+      const used = (await listAll(read("Payment", ["trxId", "status"]), { studioId, trxId: row.trxId }, "Payments")).filter((p) => p.status !== "voided");
+      if (used.length) return { error: "trx_used" };
+    }
     let receiptNo = nextReceiptNo((await listAll(receiptRead, { studioId }, "Payments")).map((p) => p.receiptNo));
-    const paymentId = savedId(await payments.create({ ...row, studioId, receiptNo, method: "cash", receivedByStaffId: me.itemId, receivedAt: row.receivedAt ?? new Date().toISOString(), cashDayId: "", status: "paid", voidReason: "", voidedByStaffId: "", kind: row.kind ?? "payment", note: row.note ?? "", backdated: Boolean(row.backdated), enteredAt: new Date().toISOString() }));
+    const paymentId = savedId(await payments.create({ ...row, studioId, receiptNo, method, trxId: row.trxId ?? "", receivedByStaffId: me.itemId, receivedAt: row.receivedAt ?? new Date().toISOString(), cashDayId: "", status: "paid", voidReason: "", voidedByStaffId: "", kind: row.kind ?? "payment", note: row.note ?? "", backdated: Boolean(row.backdated), enteredAt: new Date().toISOString() }));
     if (!paymentId) return {};
     for (let attempt = 0; attempt < 3; attempt++) {
       const same = (await listAll(receiptRead, { studioId, receiptNo }, "Payments")).map((p) => p.itemId).sort();
@@ -339,7 +366,8 @@ export default async function handler(input, ctx) {
     if (!member || member.studioId !== studioId || member.status === "archived") return answer(404, { error: "no_member" });
     const passType = items(await read("PassType", ["name", "kind", "durationDays", "visits", "price", "admissionFee", "isIntroOffer", "isActive"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(body.passTypeId ?? "") } }), "PassTypes")[0];
     if (!passType || passType.studioId !== studioId || passType.isActive === false) return answer(404, { error: "no_pass" });
-    if ((body.method ?? "cash") !== "cash") return answer(400, { error: "cash_only" });
+    const pay = checkMethod({ method: body.method, trxId: body.trxId });
+    if (!pay.ok) return answer(400, { error: pay.error });
 
     const memberPasses = await listAll(read("MemberPass", passFields), { studioId, memberId: member.itemId }, "MemberPasss");
     const waiveReason = String(body.waiveReason ?? "").trim();
@@ -356,13 +384,19 @@ export default async function handler(input, ctx) {
     }));
     if (!memberPassId) return answer(500, { error: "pass_not_saved" });
 
-    const { paymentId, receiptNo } = await takePayment({ memberId: member.itemId, memberPassId, amount: Number(body.amount), ...stamp(w) });
+    const taken = await takePayment({ memberId: member.itemId, memberPassId, amount: Number(body.amount), method: pay.method, trxId: pay.trxId, ...stamp(w) });
+    if (taken.error) {
+      // The pass was saved a moment ago; without its payment it must not count.
+      await write("MemberPass").update(memberPassId, { status: "voided" });
+      return answer(400, { error: taken.error });
+    }
+    const { paymentId, receiptNo } = taken;
     if (!paymentId) return answer(500, { error: "payment_not_saved", memberPassId });
 
     await log("pass.sold", "MemberPass", memberPassId, null, { member: member.fullName, pass: passType.name, total: price.total, paid: Number(body.amount), due: price.due, endDate: dates.endDate });
-    await log("payment.taken", "Payment", paymentId, null, { receiptNo, amount: Number(body.amount), method: "cash", ...(w.backdated ? { statedAt: new Date(w.at).toISOString() } : {}) });
+    await log("payment.taken", "Payment", paymentId, null, { receiptNo, amount: Number(body.amount), method: pay.method, ...(pay.trxId ? { trxId: pay.trxId } : {}), ...(w.backdated ? { statedAt: new Date(w.at).toISOString() } : {}) });
     if (price.waived) await log("fee.waived", "MemberPass", memberPassId, null, { fee: passType.admissionFee, reason: waiveReason });
-    await sendReceipt({ member, passName: passType.name, receiptNo, amount: Number(body.amount), due: price.due, promisedDate: price.due > 0 ? body.promisedDate : null, endDate: dates.endDate, paymentId });
+    await sendReceipt({ member, passName: passType.name, receiptNo, amount: Number(body.amount), due: price.due, promisedDate: price.due > 0 ? body.promisedDate : null, endDate: dates.endDate, paymentId, method: pay.method, trxId: pay.trxId });
     return { memberPassId, paymentId, receiptNo, endDate: dates.endDate, total: price.total, paid: Number(body.amount), due: price.due };
   }
 
@@ -372,18 +406,22 @@ export default async function handler(input, ctx) {
     if (!pass || pass.studioId !== studioId || pass.status === "archived" || pass.status === "voided") return answer(404, { error: "no_pass" });
     const w = when(body);
     if (!w.ok) return answer(400, { error: w.error });
+    const pay = checkMethod({ method: body.method, trxId: body.trxId });
+    if (!pay.ok) return answer(400, { error: pay.error });
     const check = checkInstalment({ due: pass.due, amount: Number(body.amount), promisedDate: body.promisedDate, now: Date.now() });
     if (!check.ok) return answer(400, { error: check.error, due: check.due });
 
-    const { paymentId, receiptNo } = await takePayment({ memberId: pass.memberId, memberPassId: pass.itemId, amount: Number(body.amount), ...stamp(w) });
+    const taken = await takePayment({ memberId: pass.memberId, memberPassId: pass.itemId, amount: Number(body.amount), method: pay.method, trxId: pay.trxId, ...stamp(w) });
+    if (taken.error) return answer(400, { error: taken.error });
+    const { paymentId, receiptNo } = taken;
     if (!paymentId) return answer(500, { error: "payment_not_saved" });
     const after = { paid: pass.paid + Number(body.amount), due: check.left, promisedDate: check.left > 0 ? new Date(body.promisedDate).toISOString() : null };
     await write("MemberPass").update(pass.itemId, after);
-    await log("payment.taken", "Payment", paymentId, null, { receiptNo, amount: Number(body.amount), method: "cash", memberPassId: pass.itemId, ...(w.backdated ? { statedAt: new Date(w.at).toISOString() } : {}) });
+    await log("payment.taken", "Payment", paymentId, null, { receiptNo, amount: Number(body.amount), method: pay.method, ...(pay.trxId ? { trxId: pay.trxId } : {}), memberPassId: pass.itemId, ...(w.backdated ? { statedAt: new Date(w.at).toISOString() } : {}) });
     await log("due.changed", "MemberPass", pass.itemId, { paid: pass.paid, due: pass.due, promisedDate: pass.promisedDate ?? null }, after);
     const member = items(await read("Member", ["fullName", "email"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: pass.memberId } }), "Members")[0];
     const passType = items(await read("PassType", ["name"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: pass.passTypeId } }), "PassTypes")[0];
-    if (member) await sendReceipt({ member, passName: passType?.name ?? "pass", receiptNo, amount: Number(body.amount), due: after.due, promisedDate: after.promisedDate, endDate: pass.endDate, paymentId });
+    if (member) await sendReceipt({ member, passName: passType?.name ?? "pass", receiptNo, amount: Number(body.amount), due: after.due, promisedDate: after.promisedDate, endDate: pass.endDate, paymentId, method: pay.method, trxId: pay.trxId });
     return { paymentId, receiptNo, paid: after.paid, due: after.due };
   }
 
@@ -498,7 +536,7 @@ export default async function handler(input, ctx) {
 
   if (input.path === "closeday") {
     const body = input.body ?? {};
-    const all = await listAll(read("Payment", ["amount", "receivedByStaffId", "status", "cashDayId"]), { studioId, receivedByStaffId: me.itemId }, "Payments");
+    const all = await listAll(read("Payment", ["amount", "receivedByStaffId", "status", "cashDayId", "method"]), { studioId, receivedByStaffId: me.itemId }, "Payments");
     const close = cashClose({ payments: all, staffId: me.itemId, counted: Number(body.counted), note: body.note });
     if (!close.ok) return answer(400, { error: close.error, expected: close.expected, difference: close.difference });
     if (close.open.length === 0 && Number(body.counted) === 0) return answer(400, { error: "nothing_to_close" });

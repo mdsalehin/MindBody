@@ -406,6 +406,51 @@ export const chapters = [
     }
   },
   {
+    name: "methods",
+    title: "bKash, Nagad, কার্ডে টাকা আর TrxID",
+    async run(t) {
+      await prepareCash().catch(() => false);
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      const trx = ("BK" + Date.now().toString(36)).toUpperCase().slice(0, 10);
+      const openCollect = async () => {
+        await t.menu("Payments", "/payments"); await t.waitFor(`!!document.querySelector('.payments-day')`);
+        if (!(await t.waitFor(`!!${t.byText("button", "Take payment")}`, 90000))) throw new Error("the due list did not load");
+        await t.press(t.byText("button", "Take payment")); await t.waitFor(`!!document.querySelector('.method-picker')`); await t.redraw();
+        await t.type(`${t.field("Paid now (৳)")}.querySelector('input')`, "300");
+        const promised = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+        await t.ev(`(() => { const el = document.querySelector('.modal input[type=date], [role=dialog] input[type=date]'); if (!el) return 0; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(promised)}); el.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+        await t.press(t.byText(".method-options button", "bKash")); await t.sleep(500); await t.redraw();
+        await t.type(`document.querySelector('.method-trx input')`, trx); await t.pause(1500);
+        await t.press(t.byText(".modal button, [role=dialog] button", "Check and save")); await t.waitFor(`!!document.querySelector('.sell-confirm')`); await t.redraw();
+      };
+
+      await t.caption("শুধু নগদ না: bKash, Nagad, Rocket, কার্ড, ব্যাংক", "মেম্বার নিজের ফোন থেকে পাঠান; কাউন্টারে শুধু কোন উপায়ে আর TrxID লিখে রাখি।");
+      await openCollect();
+      await t.glow(`document.querySelector('.sell-confirm')`);
+      await t.caption("এক লাইনে: কত টাকা, bKash, কোন TrxID", "", true); await t.pause(4500);
+      await t.press(t.byText(".sell-confirm button", "Yes, save"));
+      if (!(await t.waitFor(`document.body.innerText.includes('Receipt R-') || !!document.querySelector('.alert-error')`, 150000))) throw new Error("no answer from the server (bKash payment)");
+      const err1 = await t.ev(`document.querySelector('.alert-error')?.textContent ?? ""`); if (err1) throw new Error(`the app said: ${err1}`);
+      await t.redraw(); await t.pause(3000);
+      await t.press(t.byText(".modal button, [role=dialog] button", "Close")); await t.sleep(1000); await t.redraw();
+      await t.glow(`[...document.querySelectorAll('.payments-day tr')].find(r => r.textContent.includes(${JSON.stringify(trx)}))`);
+      await t.caption("তালিকায় bKash আর TrxID সহ", "", true); await t.pause(4500);
+
+      await t.caption("একই TrxID আবার দিলে?", "কেউ একই bKash মেসেজ দেখিয়ে দুইবার টাকা দেখাতে পারবেন না।");
+      await openCollect();
+      await t.press(t.byText(".sell-confirm button", "Yes, save"));
+      if (!(await t.waitFor(`!!document.querySelector('.alert-error')`, 150000))) throw new Error("a repeated TrxID was not refused");
+      await t.redraw(); await t.glow(`document.querySelector('.alert-error')`);
+      console.log(`    repeated TrxID: ${await t.ev(`document.querySelector('.alert-error')?.textContent ?? ""`)}`);
+      await t.caption("আটকে দিল: এই TrxID আগেই ব্যবহার হয়েছে", "", true); await t.pause(5000);
+      await t.press(t.byText(".modal button, [role=dialog] button", "Cancel")); await t.sleep(800);
+
+      await t.menu("Cash", "/cash"); await t.waitFor(`!!document.querySelector('.cash-close')`); await t.sleep(1500); await t.redraw();
+      await t.glow(`document.querySelector('.cash-expected')`);
+      await t.caption("ক্যাশ জমায় শুধু নগদ গোনা হয়", "bKash-এর টাকা ড্রয়ারে থাকে না, তাই এখানে আসে না; রিপোর্টে আলাদা দেখায়।", true); await t.pause(5500);
+    }
+  },
+  {
     name: "payments",
     title: "টাকার তালিকা, বকেয়া, কিস্তি আর বাতিল",
     async run(t) {

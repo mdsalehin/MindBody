@@ -23,6 +23,8 @@ import { toDateInput } from "../schedule/scheduling";
 import { taka } from "../sell/saleRules";
 import { daysOverdue, dueList, income } from "./dueRules";
 import { PaperDateField } from "../../shared/ui/PaperDateField";
+import { MethodPicker } from "../sell/MethodPicker";
+import { cleanTrx, methodProblem } from "../sell/methodRules";
 
 type PaymentRow = Payment & WithId;
 type PassRow = MemberPass & WithId;
@@ -35,6 +37,10 @@ const ERRORS: Record<string, TranslationKey> = {
   already_voided: "payments.error.alreadyVoided",
   day_closed: "payments.error.dayClosed",
   refund_no_void: "payments.error.refundNoVoid",
+  trx_needed: "method.error.needed",
+  trx_bad: "method.error.bad",
+  trx_used: "method.error.used",
+  bad_method: "method.error.method",
   future_date: "paper.error.future",
   backdate_owner_only: "paper.error.ownerOnly",
   too_old: "paper.error.tooOld",
@@ -85,6 +91,7 @@ export function PaymentsPage() {
               { key: "time", header: t("payments.col.time"), render: (p) => time(p.receivedAt) },
               { key: "member", header: t("members.col.name"), render: (p) => members.get(p.memberId)?.fullName ?? "—" },
               { key: "amount", header: t("payments.col.amount"), render: (p) => <span className={`tabular ${p.status === "voided" ? "voided" : ""} ${p.amount < 0 ? "refund-amount" : ""}`}>{p.amount < 0 ? `−${taka(-p.amount)}` : taka(p.amount)}</span> },
+              { key: "method", header: t("sell.method"), render: (p) => <span>{t(`method.${p.method || "cash"}` as TranslationKey)}{p.trxId ? <small className="muted-text tabular"> · {p.trxId}</small> : null}</span> },
               { key: "by", header: t("payments.col.by"), render: (p) => staff.get(p.receivedByStaffId)?.fullName ?? "—" },
               { key: "status", header: t("staff.col.status"), render: (p) => p.status === "voided"
                 ? <span className="pill pill-neutral" title={p.voidReason}>{t("payments.voided")}: {p.voidReason}</span>
@@ -179,6 +186,8 @@ function CollectDialog({ pass, memberName, phone, onClose }: { pass: PassRow; me
   const [error, setError] = useState<string | undefined>();
   const [receipt, setReceipt] = useState<string | undefined>();
   const [paperAt, setPaperAt] = useState<string | undefined>();
+  const [method, setMethod] = useState("cash");
+  const [trxId, setTrxId] = useState("");
   const { roles } = useAppRoles();
   const left = pass.due - amount;
 
@@ -187,6 +196,8 @@ function CollectDialog({ pass, memberName, phone, onClose }: { pass: PassRow; me
     setError(undefined);
     if (!Number.isInteger(amount) || amount <= 0 || amount > pass.due) { setError(t("payments.error.amount")); return; }
     if (left > 0 && !promisedDate) { setError(t("sell.error.promise")); return; }
+    const wrongTrx = methodProblem(method, trxId);
+    if (wrongTrx) { setError(t(ERRORS[wrongTrx] ?? "staff.error.unknown")); return; }
     setConfirming(true);
   }
 
@@ -194,7 +205,8 @@ function CollectDialog({ pass, memberName, phone, onClose }: { pass: PassRow; me
     setBusy(true);
     try {
       const result = await callFunction<{ receiptNo: string }>(COUNTER_FUNCTION_ID, "pay", {
-        memberPassId: pass.itemId, amount, promisedDate: left > 0 ? new Date(`${promisedDate}T12:00:00`).toISOString() : undefined, at: paperAt
+        memberPassId: pass.itemId, amount, promisedDate: left > 0 ? new Date(`${promisedDate}T12:00:00`).toISOString() : undefined, at: paperAt,
+        method, trxId: method === "cash" ? undefined : cleanTrx(trxId)
       });
       await queryClient.invalidateQueries({ queryKey: ["records", studioId] });
       setReceipt(result.receiptNo);
@@ -218,11 +230,13 @@ function CollectDialog({ pass, memberName, phone, onClose }: { pass: PassRow; me
           <p className="full">{t("payments.owes", { due: taka(pass.due) })}</p>
           <FormField label={t("sell.paidNow")} type="number" value={amount} onChange={(e) => setAmount(e.target.value === "" ? 0 : Number(e.target.value))} />
           {left > 0 ? <FormField label={t("sell.promisedDate", { due: taka(left) })} type="date" required min={toDateInput(new Date())} value={promisedDate} onChange={(e) => setPromisedDate(e.target.value)} /> : null}
+          <MethodPicker method={method} trxId={trxId} onMethod={(m) => { setMethod(m); setConfirming(false); }} onTrx={(v) => { setTrxId(v); setConfirming(false); }} />
           <PaperDateField isOwner={hasAnyRole(roles, ["owner"])} onChange={(at) => { setPaperAt(at); setConfirming(false); }} />
           {error ? <Alert tone="error">{error}</Alert> : null}
           {confirming ? (
             <div className="sell-confirm full" role="alertdialog" aria-label={t("sell.confirmTitle")}>
-              <p>{t("payments.confirm", { amount: taka(amount), name: memberName, phone: maskPhone(phone) })}</p>
+              <p>{method === "cash" ? t("payments.confirm", { amount: taka(amount), name: memberName, phone: maskPhone(phone) })
+                : t("payments.confirmMethod", { amount: taka(amount), method: t(`method.${method}` as TranslationKey), trx: cleanTrx(trxId) || "—", name: memberName, phone: maskPhone(phone) })}</p>
               {paperAt ? <p className="paper-note">{t("paper.confirm", { when: new Date(paperAt).toLocaleString() })}</p> : null}
               <div className="form-actions">
                 <button type="button" className="icon-button" disabled={busy} onClick={() => setConfirming(false)}>{t("sell.edit")}</button>
