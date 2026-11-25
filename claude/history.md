@@ -1,5 +1,19 @@
 # Mindbody — history (newest first)
 
+## 2026-11-25 — M2.3 checked: a real member login
+- The user created the IAM role `member` (itemId `fe70229c-…`) and added `member` to the machine-key secret's access list.
+- **Test member login:** `test-member.pulse@example.com` (IAM `8acc1e94-f2e1-4f7e-b9a8-6aa88558fb8e`), roles clouduser and member, demo password from `.env.demo`. Created with the CLI (dry-run first, password never printed); **the user activated it** themselves. Linked to the demo member Nusrat Jahan (M-0006) by `prepareMemberPortal()`.
+- **Bug in my demo prep:** the access token's `sub` is `blocks|<id>`, while IAM and the functions use the plain id (the `user_id` claim). The prep stored `sub`, so the function answered `no_member_link`. It now uses `user_id`. The app's "Give app login" stores IAM's own id and never had this problem.
+- **Checked through the API as the member:**
+  - `portal` shows only Nusrat's passes (12-visit pack: 12) and this week's classes with seats left;
+  - `book` with Mim's memberId still books **Nusrat** (the member is always the caller);
+  - a full class → waitlist #1;
+  - `walkin` → 403 `member_not_allowed`;
+  - reading the Member table directly → 403 "No policy grants access".
+- **Demo chapter `member`:** sign in as the member → `/me` → passes → book tomorrow's class in 3 taps ("You're in") → join the full class's line → cancel with "visit is back". Played clean in a visible window. The runner's `signOut` knows the member page's own Log out button.
+- **Not yet exercised end to end:** the desk's "Give app login" (`memberAccess`). It creates a real IAM account and sends a real email, so it waits for the user's go-ahead (for example on Karim's yopmail address).
+- **Still in M2.3:** the public studio page with its own link and self sign-up (FR-ACC-05, FR-COM-04).
+
 ## 2026-11-25 — M2.3a/b: member logins and the member's own page (built; waiting for the role)
 - **Security design:** members get no Data access at all. Role-based Data rules can't limit a member to their own rows, so direct reads would expose every member's phone and payments. Everything a member sees or does goes through the booking function, which looks the member up by their login and returns only their own rows.
 - **Schema:** Member `userId` links a member to their login. Data rules: pulse-service may now also read StaffMember, ClassType and ClassSession, for the member page. Pushed with `data sync`.

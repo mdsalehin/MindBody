@@ -8,7 +8,7 @@ import path from "node:path";
 // Each chapter gets `t` (see run.mjs): caption, go, press, type, pick, glow, menu, signIn,
 // signOut, waitFor, pause, ev, byText, field.
 
-import { prepareAttendance, prepareBooking, prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages, prepareQr, setStudioType } from "./prepare.mjs";
+import { MEMBER, prepareAttendance, prepareBooking, prepareMemberPortal, prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages, prepareQr, setStudioType } from "./prepare.mjs";
 
 const OWNER = "test-owner.pulse@example.com";
 const DESK = "test-frontdesk.pulse@example.com";
@@ -916,6 +916,44 @@ export const chapters = [
       await t.glow(`document.querySelector('.today-numbers')`);
       await t.caption("Front desk দেখেন নিজের হিসাব", "আজ নিজে কত টাকা নিলেন, চেক-ইন, বকেয়া। মোট আয় শুধু Owner দেখেন।", true); await t.pause(6000);
       await t.signOut();
+    }
+  },
+  {
+    name: "member",
+    title: "মেম্বারের নিজের পাতা: পাস দেখা আর ৩ চাপে বুক",
+    async run(t) {
+      const prep = await prepareMemberPortal();
+      const [tomorrow, soon] = prep.sessions;
+      await t.caption("এবার মেম্বার নিজে: Nusrat Jahan", "Front desk \"app লগইন দিন\" চাপলে মেম্বার email পান। নিজের password দিয়ে লগইন।");
+      if (await t.ev(`!!document.querySelector('.brand-studio, .portal')`)) await t.signOut().catch(() => undefined);
+      await t.signIn(MEMBER);
+      if (!(await t.waitFor(`location.pathname === "/me" && !!document.querySelector('.portal-section')`, 90000))) throw new Error("the member page did not open");
+      await t.sleep(1500); await t.redraw();
+      await t.caption("শুধু নিজের জিনিস", "নিজের পাস, কতবার আসতে পারবেন, বকেয়া। স্টাফের কোনো menu নেই, অন্য কারো তথ্যও না।", true);
+      await t.glow(`document.querySelector('.portal-cards')`); await t.pause(5500);
+
+      const card = (id) => `document.querySelector('.portal-class[data-session-id="${id}"]')`;
+      if (!(await t.waitFor(`!!${card(tomorrow.id)}`, 30000))) throw new Error("tomorrow's class is not on the member page");
+      await t.caption("৩ চাপে বুক: ক্লাস → বুক করুন → হ্যাঁ", "কোন পাস থেকে যাবে সেটাও বলে দেয়।");
+      await t.press(`${card(tomorrow.id)}.querySelector('.primary-button')`); await t.waitFor(`!!document.querySelector('.portal-confirm')`); await t.redraw(); await t.pause(3500);
+      await t.press(t.byText(".portal-confirm button", "Yes, book"));
+      if (!(await t.waitFor(`(${card(tomorrow.id)}?.textContent ?? "").includes("You're in")`, 150000))) throw new Error("booking did not show 'You're in'");
+      await t.redraw(); await t.glow(card(tomorrow.id));
+      await t.caption("বুক হলো: \"আপনার সিট আছে\"", "", true); await t.pause(4500);
+
+      await t.caption("ভরা ক্লাসে: অপেক্ষার তালিকা", "সিট খালি হলে নিজে থেকে বুক হয়ে email আসে।");
+      await t.press(`${card(soon.id)}.querySelector('.primary-button')`); await t.waitFor(`!!document.querySelector('.portal-confirm')`); await t.redraw(); await t.pause(3000);
+      await t.press(t.byText(".portal-confirm button", "Yes, book"));
+      if (!(await t.waitFor(`(${card(soon.id)}?.textContent ?? "").includes("in line")`, 150000))) throw new Error("waitlist did not show the position");
+      await t.redraw(); await t.glow(card(soon.id)); await t.pause(4500);
+
+      await t.caption("যেতে না পারলে বাতিল", "আগে বলে দেয় ভিজিট ফেরত আসবে কিনা (১২ ঘণ্টার বেশি বাকি, তাই আসবে)।");
+      await t.press(`${card(tomorrow.id)}.querySelector('.link-button')`); await t.waitFor(`!!document.querySelector('.portal-confirm')`); await t.redraw(); await t.pause(4000);
+      await t.press(`document.querySelector('.portal-confirm .danger')`);
+      if (!(await t.waitFor(`document.body.innerText.includes("visit is back")`, 150000))) throw new Error("cancel did not say the visit is back");
+      await t.redraw(); await t.glow(`document.querySelector('.portal-main .alert')`);
+      await t.caption("বাতিল, ভিজিট পাসে ফেরত", "", true); await t.pause(5000);
+      await t.signOut().catch(() => undefined);
     }
   },
   {

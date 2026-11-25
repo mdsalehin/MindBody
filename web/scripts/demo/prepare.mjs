@@ -248,3 +248,29 @@ export async function prepareAttendance() {
   await book(mim.id);
   return { ...prep, nowSession: { id: nowId, startAt: new Date(start).toISOString() }, nusrat, mim, lamia };
 }
+
+// M2.3 (the member's own page): the test member login (test-member.pulse@example.com) belongs to
+// Nusrat Jahan. Fresh booking data first; then Mim and Lamia take both seats of the 5-hour class,
+// so Nusrat sees a full class and can join its waitlist.
+export const MEMBER = "test-member.pulse@example.com";
+export async function prepareMemberPortal() {
+  const prep = await prepareBooking();
+  const env = readEnv("../../.env");
+  const password = readEnv("../../.env.demo").DEMO_PASSWORD;
+  const make = (token) => createBlocksClient({
+    accessToken: () => token, apiUrl: env.VITE_BLOCKS_API_URL, appDomain: env.VITE_BLOCKS_APP_DOMAIN, xBlocksKey: env.VITE_BLOCKS_X_BLOCKS_KEY,
+    oidc: { clientId: env.VITE_BLOCKS_OIDC_CLIENT_ID, url: env.VITE_BLOCKS_OIDC_URL, scope: "openid profile", redirectUri: `${env.VITE_BLOCKS_APP_DOMAIN}/login/callback` }
+  });
+  const memberLogin = await make().auth.login({ username: MEMBER, password, grant_type: "password" });
+  const token = memberLogin.access_token ?? memberLogin.accessToken;
+  // The token's `sub` is "blocks|<id>"; the plain id (what IAM and the functions use) is `user_id`.
+  const claims = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString());
+  const userId = claims.user_id ?? String(claims.sub ?? "").replace(/^blocks\|/, "");
+  const owner = await ownerClient();
+  const [nusrat, mim, lamia] = prep.people;
+  await owner.data.collection("Member", { fields: ["studioId", "userId"] }).update(nusrat.id, { userId });
+  const book = (memberId) => owner.logic.functions.call(env.VITE_BOOKING_FUNCTION_ID, { method: "POST", path: "book", body: { sessionId: prep.sessions[1].id, memberId } });
+  await book(mim.id);
+  await book(lamia.id);
+  return { ...prep, userId, nusrat };
+}

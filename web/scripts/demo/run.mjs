@@ -186,6 +186,10 @@ const t = {
     }
   },
   async signOut() {
+    // The member page (/me) has its own Log out button instead of the staff user menu.
+    if (await ev(`!!document.querySelector('.portal')`)) {
+      await t.press(t.byText(".portal-head-actions button", "Log out")); await waitFor(`location.pathname === "/login"`); await sleep(1500); await drawCaption(); return;
+    }
     await t.press(`document.querySelector('.user-menu-trigger')`); await pause(1000);
     await t.press(t.byText("[role=menuitem]", "Log out")); await waitFor(`location.pathname === "/login"`); await sleep(1500); await drawCaption();
   },
