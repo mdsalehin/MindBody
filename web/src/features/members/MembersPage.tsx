@@ -16,6 +16,8 @@ import { MemberPassesDialog } from "./MemberPassesDialog";
 import { useRemove } from "../studio/removal";
 import { MemberQrCard } from "./MemberQrCard";
 import { MemberAppLogin } from "./MemberAppLogin";
+import { RoadPill } from "./RoadPill";
+import { useRoads } from "./useRoads";
 import { byId, useRecordMutations, useRecords } from "../studio/model";
 import type { Member } from "../studio/model";
 import type { WithId } from "../../lib/blocks/records";
@@ -41,6 +43,7 @@ export function MembersPage() {
   const [importing, setImporting] = useState(false);
   const [passesOf, setPassesOf] = useState<Row | null>(null);
   const [qrOf, setQrOf] = useState<Row | null>(null);
+  const roads = useRoads();
   const studioName = useMyStudio()?.studioName ?? "";
   const all = members.data ?? [];
   const rows = useMemo(
@@ -82,6 +85,7 @@ export function MembersPage() {
             { key: "phone", header: t("members.col.phone"), render: (m) => <span className="tabular">{phoneOf(m)}</span> },
             { key: "branch", header: t("members.col.branch"), render: (m) => branches.get(m.homeLocationId)?.name ?? "—" },
             { key: "joined", header: t("members.col.joined"), render: (m) => joined(m.joinedOn) },
+            { key: "road", header: t("road.col"), render: (m) => { const road = roads.get(m.itemId); return road ? <RoadPill road={road} /> : null; } },
             ...(canEdit ? [{ key: "edit", header: "", render: (m: Row) => (
               <span className="row-actions">
                 <button className="icon-button" onClick={() => setPassesOf(m)}><Ticket size={16} aria-hidden="true" /> {t("memberPasses.button")}</button>

@@ -8,7 +8,7 @@ import path from "node:path";
 // Each chapter gets `t` (see run.mjs): caption, go, press, type, pick, glow, menu, signIn,
 // signOut, waitFor, pause, ev, byText, field.
 
-import { MEMBER, prepareAttendance, prepareBooking, prepareMemberPortal, prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages, prepareQr, setStudioType } from "./prepare.mjs";
+import { MEMBER, prepareAttendance, prepareBooking, prepareMemberPortal, prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages, prepareQr, prepareRoad, setStudioType } from "./prepare.mjs";
 
 const OWNER = "test-owner.pulse@example.com";
 const DESK = "test-frontdesk.pulse@example.com";
@@ -981,6 +981,33 @@ export const chapters = [
       await t.redraw(); await t.glow(`document.querySelector('.portal-main .alert')`);
       await t.caption("বাতিল, ভিজিট পাসে ফেরত", "", true); await t.pause(5000);
       await t.signOut().catch(() => undefined);
+    }
+  },
+  {
+    name: "road",
+    title: "৫ ভিজিটের পথ: নতুন মেম্বার যেন হারিয়ে না যান",
+    async run(t) {
+      const rumana = await prepareRoad();
+      if (!rumana) throw new Error("the demo member Rumana is missing");
+      if (await t.ev(`!!document.querySelector('.portal')`)) await t.signOut();
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      await t.go("/", `!!document.querySelector('.today')`);
+      if (!(await t.waitFor(`(document.querySelector('.at-risk')?.textContent ?? "").includes("Rumana")`, 90000))) throw new Error("Rumana is not in the drifting-away list");
+      await t.sleep(800); await t.redraw(); await t.glow(`document.querySelector('.at-risk')`);
+      await t.caption("নতুন মেম্বার সরে যাচ্ছেন: আজই ফোন করুন", "প্রথম ৩০ দিনে ৫ বার এলে মেম্বার সাধারণত থেকে যান। Rumana ৯ দিন আগে যোগ দিয়েছেন, একবারও আসেননি।", true); await t.pause(6500);
+
+      await t.menu("Members", "/members"); await t.waitFor(`!!document.querySelector('input[type=search]')`);
+      await t.type(`document.querySelector('input[type=search]')`, "Rumana"); await t.sleep(900); await t.redraw();
+      await t.glow(`[...document.querySelectorAll('tr')].find(r => r.textContent.includes('Rumana'))?.querySelector('.road-pill')`);
+      await t.caption("মেম্বার তালিকায় \"৫-এর পথে: ০/৫\"", "লাল মানে ৭ দিনের বেশি আসেননি।", true); await t.pause(5000);
+
+      await t.go("/", `!!document.querySelector('.messages')`); await t.sleep(1000);
+      await t.caption("সকালে নিজে থেকেই একটা email যায়", "এখানে \"এখনই মনে করান\" চেপে দেখাচ্ছি। একজন মেম্বার এই email একবারই পান।");
+      await t.press(t.byText(".messages button", "Send reminders now"));
+      if (!(await t.waitFor(`!!document.querySelector('.messages-result')`, 150000))) throw new Error("no answer from Send reminders now");
+      await t.redraw();
+      console.log(`    reminders: ${await t.ev(`document.querySelector('.messages-result')?.textContent ?? ""`)}`);
+      await t.glow(`document.querySelector('.messages')`); await t.pause(6000);
     }
   },
   {

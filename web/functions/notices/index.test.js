@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, noticeText, remindersFor } from "./index.js";
+import { addDays, noticeText, remindersFor, roadNudges } from "./index.js";
 
 const TZ = "Asia/Dhaka";
 const today = "2026-11-24";
@@ -31,5 +31,25 @@ describe("morning reminders (FR-COM-01, FR-GROW-01)", () => {
 
   it("writes plain words", () => {
     expect(noticeText("due", { studio: "Flow", member: "Farhana", pass: "Monthly", due: "BDT 1,000", promised: "23 November 2026" }).message).toContain("BDT 1,000");
+  });
+});
+
+describe("Road to 5 nudge (FR-COM-03)", () => {
+  const NOW = Date.parse("2026-11-25T06:00:00Z");
+  const ago = (d) => new Date(NOW - d * 86_400_000).toISOString();
+  const members = [
+    { itemId: "away", joinedOn: ago(12), status: "active" },
+    { itemId: "fresh", joinedOn: ago(3), status: "active" },
+    { itemId: "old", joinedOn: ago(90), status: "active" },
+    { itemId: "done", joinedOn: ago(20), status: "active" }
+  ];
+  const visits = [
+    { memberId: "away", at: ago(11), result: "ok" },
+    ...[19, 18, 17, 16, 15].map((d) => ({ memberId: "done", at: ago(d), result: "ok" }))
+  ];
+  it("nudges a new member away 7 days, once", () => {
+    expect(roadNudges({ members, visits, notices: [], now: NOW })).toEqual([{ kind: "road-nudge", refId: "away", memberId: "away", count: 1, away: 11 }]);
+    expect(roadNudges({ members, visits, notices: [{ kind: "road-nudge", refId: "away", status: "sent" }], now: NOW })).toEqual([]);
+    expect(noticeText("road-nudge", { studio: "Flow", member: "Shakil", count: 1, away: 11 }).message).toContain("1 of your first 5");
   });
 });

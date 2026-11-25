@@ -954,5 +954,12 @@ export const bnDictionary: Record<TranslationKey, string> = {
   "appLogin.sent": "পাঠানো হলো: {email}-এ password ঠিক করার email যাবে। তারপর নিজের পাস দেখতে আর ক্লাস বুক করতে পারবেন।",
   "appLogin.error.noEmail": "আগে মেম্বারের email দিন।",
   "appLogin.error.taken": "এই email-এ আগেই Pulse Studio লগইন আছে।",
-  "role.member": "মেম্বার"
+  "role.member": "মেম্বার",
+  "road.col": "৫ ভিজিটের পথ",
+  "road.progress": "৫-এর পথে: {count}/৫",
+  "road.done": "৫ বার হয়েছে ✓",
+  "road.away": "{days} দিন আসেননি",
+  "road.awayHint": "নতুন মেম্বার, {days} দিন আসেননি। ফোন বা মেসেজ করুন।",
+  "road.atRiskTitle": "যে নতুন মেম্বাররা সরে যাচ্ছেন ({count})",
+  "road.atRiskText": "এই মাসে যোগ দিয়েছেন, ৭ দিন বা বেশি আসেননি। প্রথম ৩০ দিনে ৫ বার এলে মেম্বার সাধারণত থেকে যান। সকালে তাঁরা একবার মনে করানোর email-ও পান।"
 };

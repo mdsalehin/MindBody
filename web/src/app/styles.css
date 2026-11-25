@@ -708,3 +708,9 @@ kbd { background: hsl(var(--secondary)); border: 1px solid hsl(var(--border)); b
 .app-login { align-items: center; border-top: 1px dashed hsl(var(--border)); display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; padding-top: 10px; }
 .app-login-text { align-items: center; display: inline-flex; gap: 6px; }
 .app-login .alert { flex-basis: 100%; }
+
+/* Road to 5 (FR-COM-03). */
+.road-pill { white-space: nowrap; }
+.checkin-who .road-pill { margin-top: 6px; }
+.at-risk { display: grid; gap: 8px; margin-top: 16px; }
+.at-risk h2 { align-items: center; display: flex; font-size: 17px; gap: 8px; margin: 0; }

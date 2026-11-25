@@ -952,7 +952,14 @@ export const defaultDictionary = {
   "appLogin.sent": "Sent: {email} gets an email to set a password. Then they can see their passes and book classes.",
   "appLogin.error.noEmail": "Add the member's email first.",
   "appLogin.error.taken": "This email already has a Pulse Studio login.",
-  "role.member": "Member"
+  "role.member": "Member",
+  "road.col": "Road to 5",
+  "road.progress": "Road to 5: {count}/5",
+  "road.done": "Reached 5 ✓",
+  "road.away": "away {days} days",
+  "road.awayHint": "New member, not seen for {days} days. Call or message them.",
+  "road.atRiskTitle": "New members drifting away ({count})",
+  "road.atRiskText": "They joined this month and haven't come for 7 days or more. A new member who comes 5 times in the first 30 days usually stays. They also get one reminder email in the morning."
 } as const;
 
 export type TranslationKey = keyof typeof defaultDictionary;

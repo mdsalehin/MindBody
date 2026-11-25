@@ -31,7 +31,8 @@ const TABLES = {
   MemberPass: [[...DESK, ...SERVICE], [...SERVICE, "owner"]],
   Payment: [DESK, SERVICE],
   CashDay: [DESK, SERVICE],
-  CheckIn: [DESK, SERVICE],
+  // M2.4: the morning reminders read check-ins for Road to 5.
+  CheckIn: [[...DESK, ...SERVICE], SERVICE],
   NoticeLog: [[...DESK, ...SERVICE], SERVICE],
   // M2.1 (FR-BKG-*): every staff member sees who is booked; only the booking function writes,
   // because a booking takes a pass credit.

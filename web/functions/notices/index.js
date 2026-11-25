@@ -47,6 +47,27 @@ export function remindersFor({ passes, members, notices, today, timeZone }) {
   return out.filter((r) => !sent.has(`${r.kind}|${r.refId}`));
 }
 
+/**
+ * Road to 5 (FR-COM-03), same rule as the app: a member who joined in the last 30 days, has fewer
+ * than 5 visits, and has been away 7 days or more (from the last visit, or from joining) gets one
+ * nudge. Members who never had a join date are left alone.
+ */
+export function roadNudges({ members, visits, notices, now }) {
+  const sent = new Set(notices.filter((n) => n.kind === "road-nudge" && n.status !== "failed").map((n) => n.refId));
+  const out = [];
+  for (const m of members) {
+    if (m.status === "archived" || sent.has(m.itemId)) continue;
+    const joined = Date.parse(m.joinedOn ?? "");
+    if (!Number.isFinite(joined) || now > joined + 30 * DAY) continue;
+    const mine = visits.filter((v) => v.memberId === m.itemId && v.result !== "blocked").map((v) => Date.parse(v.at)).filter((t) => t >= joined - DAY);
+    if (mine.length >= 5) continue;
+    const last = mine.length ? Math.max(...mine) : joined;
+    const away = Math.floor((now - last) / DAY);
+    if (away >= 7) out.push({ kind: "road-nudge", refId: m.itemId, memberId: m.itemId, count: mine.length, away });
+  }
+  return out;
+}
+
 const takaText = (n) => `BDT ${Number(n ?? 0).toLocaleString("en-IN")}`;
 const dayText = (iso, timeZone) => new Intl.DateTimeFormat("en-GB", { timeZone, day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
 
@@ -61,6 +82,11 @@ export function noticeText(kind, d) {
     subject: `${d.studio}: ${d.due} is due`,
     heading: `Hello ${d.member},`,
     message: `A reminder that ${d.due} for your ${d.pass} was due on ${d.promised}. You can pay at the desk.`
+  };
+  if (kind === "road-nudge") return {
+    subject: `${d.studio}: we miss you`,
+    heading: `Hello ${d.member},`,
+    message: `It has been ${d.away} days since your last visit. You've come ${d.count} of your first 5 times; members who make it to 5 in their first month love it here. See you this week?`
   };
   return { subject: d.subject ?? "Pulse Studio", heading: d.heading ?? "", message: d.message ?? "" };
 }
@@ -96,11 +122,12 @@ async function runStudio(svc, studio) {
   const studioId = studio.studioId;
   const timeZone = studio.timeZone || "Asia/Dhaka";
   const today = localDay(new Date().toISOString(), timeZone);
-  const [members, passes, types, notices] = await Promise.all([
-    listAll(col("Member", ["fullName", "email", "status"]), { studioId }, "Members"),
+  const [members, passes, types, notices, visits] = await Promise.all([
+    listAll(col("Member", ["fullName", "email", "status", "joinedOn"]), { studioId }, "Members"),
     listAll(col("MemberPass", ["memberId", "passTypeId", "endDate", "due", "promisedDate", "status"]), { studioId }, "MemberPasss"),
     listAll(col("PassType", ["name"]), { studioId }, "PassTypes"),
-    listAll(col("NoticeLog", ["kind", "refId", "status"]), { studioId }, "NoticeLogs")
+    listAll(col("NoticeLog", ["kind", "refId", "status"]), { studioId }, "NoticeLogs"),
+    listAll(col("CheckIn", ["memberId", "at", "result"]), { studioId }, "CheckIns")
   ]);
   const member = new Map(members.map((m) => [m.itemId, m]));
   const pass = new Map(passes.map((p) => [p.itemId, p]));
@@ -108,11 +135,12 @@ async function runStudio(svc, studio) {
   const log = col("NoticeLog", []);
   const result = { studioId, sent: 0, noEmail: 0, failed: 0 };
 
-  for (const r of remindersFor({ passes, members, notices, today, timeZone })) {
+  const due = [...remindersFor({ passes, members, notices, today, timeZone }), ...roadNudges({ members, visits, notices, now: Date.now() })];
+  for (const r of due) {
     const m = member.get(r.memberId);
     const p = pass.get(r.passId);
     const text = noticeText(r.kind, {
-      studio: studio.name, member: m?.fullName ?? "", pass: typeName.get(p?.passTypeId) ?? "pass",
+      studio: studio.name, member: m?.fullName ?? "", pass: typeName.get(p?.passTypeId) ?? "pass", count: r.count ?? 0, away: r.away ?? 0,
       endDate: p ? dayText(p.endDate, timeZone) : "", due: takaText(p?.due), promised: p?.promisedDate ? dayText(p.promisedDate, timeZone) : ""
     });
     let status = "sent";

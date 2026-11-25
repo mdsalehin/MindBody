@@ -7,6 +7,7 @@ import { isSetupDone } from "../setup/setupProgress";
 import { hasAnyRole } from "../../lib/auth/roles";
 import { MessagesPanel } from "./MessagesPanel";
 import { TodayNumbers } from "./TodayNumbers";
+import { AtRiskPanel } from "./AtRiskPanel";
 import { useAppRoles } from "../../lib/auth/useAppRoles";
 import type { AppRole } from "../../lib/auth/roles";
 import { useT } from "../../lib/i18n/LocalizationProvider";
@@ -81,6 +82,7 @@ export function TodayPage() {
       ) : null}
       {isOwner ? <MessagesPanel /> : null}
       {hasAnyRole(roles, ["owner", "frontdesk"]) && studio ? <TodayNumbers isOwner={isOwner} /> : null}
+      {hasAnyRole(roles, ["owner", "frontdesk"]) && studio ? <AtRiskPanel showPhone /> : null}
     </section>
   );
 }

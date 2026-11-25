@@ -1,5 +1,15 @@
 # Mindbody — history (newest first)
 
+## 2026-11-25 — M2.4b: Road to 5 (FR-COM-03)
+- A new member who comes 5 times in their first 30 days tends to stay. `roadTo5(joinedOn, visits, now)` in `features/members/roadRules.ts` gives on-road / done / missed / settled, the count, days away, and **at risk** (on the road and away 7+ days, counted from the last visit or from joining). Visits are check-ins that let the member in. 3 tests.
+- **App:**
+  - Members list: new "Road to 5" column (pill, red when away 7+ days).
+  - Check-in: the pill under the member's name after a check-in.
+  - Today (owner and front desk): "New members drifting away" panel with the people to call today.
+- **Server:** the notices function's new `roadNudges` sends one `road-nudge` email per member (never repeated), together with the morning reminders. Data rules: pulse-service may read CheckIn. Deployed (69 entries, 51 policies); translations pushed.
+- **Demo:** new `road` chapter. `prepareRoad()` sets Rumana Sultana's joinedOn to 9 days ago with a yopmail inbox. The first run failed because a bare "YYYY-MM-DD" in a date-time field is silently ignored by the gateway; the prep now sends a full ISO date-time and stops if the update reports errors. The app itself already saves full date-times.
+- Rerun passed: Rumana in the panel, pill "0/5" on Members, "Send reminders now" → Sent 1. NoticeLog has her `road-nudge` row, status sent. 249 app tests and tsc pass.
+
 ## 2026-11-25 — M2.4a: instructors never receive a member's full phone (FR-SAFE-06)
 - The open item from phase 4 (the user's "option 2, later") is now done server-side with Blocks **column-level security**:
   - `build-data-rules.mjs` gained `COLUMNS`: a security entry `{ schemaName: "Member", operation: 0, policyType: 1, accessLevel: 3, fieldNames: ["phone"] }`, plus an allow policy `Member-phone-read` (policyType 1, `fieldNames: ["phone"]`) for owner, front desk and pulse-service.

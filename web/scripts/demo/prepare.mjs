@@ -274,3 +274,19 @@ export async function prepareMemberPortal() {
   await book(lamia.id);
   return { ...prep, userId, nusrat };
 }
+
+// M2.4 (Road to 5): Rumana joined 9 days ago and hasn't come since, so she is drifting away and
+// is owed one nudge email (to a yopmail test inbox). Her pass runs for a month.
+export async function prepareRoad() {
+  const blocks = await ownerClient();
+  const col = (name, fields) => blocks.data.collection(name, { fields: ["studioId", ...fields] });
+  const members = (await col("Member", ["fullName", "status"]).list({ pageNo: 1, pageSize: 300, filter: { studioId: STUDIO } })).data.getMembers.items;
+  const rumana = members.find((m) => m.fullName.startsWith("Rumana") && m.status !== "archived");
+  if (!rumana) return undefined;
+  // joinedOn is a date-time field: a bare "YYYY-MM-DD" is ignored by the gateway.
+  const joined = new Date(Date.now() - 9 * DAY).toISOString();
+  const r = await col("Member", []).update(rumana.ItemId, { joinedOn: joined, email: DEMO_INBOX("Rumana") });
+  const errors = r?.data?.updateMember?.errors ?? r?.errors;
+  if (errors?.length) throw new Error(`Rumana update failed: ${JSON.stringify(errors)}`);
+  return { id: rumana.ItemId, name: rumana.fullName, joined };
+}

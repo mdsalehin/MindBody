@@ -15,6 +15,8 @@ import { maskPhone, matchesSearch } from "../members/memberRules";
 import { toDateInput } from "../schedule/scheduling";
 import { taka } from "../sell/saleRules";
 import { QrScanner } from "./QrScanner";
+import { RoadPill } from "../members/RoadPill";
+import { useRoads } from "../members/useRoads";
 import { memberIdFromQr } from "./memberQr";
 import { hasAnyRole } from "../../lib/auth/roles";
 import { useAppRoles } from "../../lib/auth/useAppRoles";
@@ -57,6 +59,7 @@ export function CheckInPage() {
   const [error, setError] = useState<string | undefined>();
   const [paperAt, setPaperAt] = useState<string | undefined>();
   const [scanning, setScanning] = useState(false);
+  const roads = useRoads();
   const isOwner = hasAnyRole(useAppRoles().roles, ["owner"]);
 
   const matches = useMemo(() => (query.trim().length >= 2 ? members.filter((m) => matchesSearch(m, query)).slice(0, 8) : []), [members, query]);
@@ -139,6 +142,7 @@ export function CheckInPage() {
           <div className="checkin-who">
             <h2>{member.fullName}</h2>
             <p className="muted-text">{member.memberNo} · {maskPhone(member.phone)}</p>
+            {outcome && roads.get(member.itemId) ? <RoadPill road={roads.get(member.itemId)!} /> : null}
           </div>
           {busy ? <p className="checkin-banner">{t("checkin.checking")}</p> : null}
           {error ? <Alert tone="error">{error}</Alert> : null}
