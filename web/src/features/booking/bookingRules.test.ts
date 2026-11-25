@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cancelPreview, sortForList } from "./bookingRules";
+import { attendOpen, cancelPreview, sortForList } from "./bookingRules";
 
 const NOW = Date.parse("2026-11-25T06:00:00Z");
 const h = (n: number) => new Date(NOW + n * 3_600_000).toISOString();
@@ -18,5 +18,14 @@ describe("booking list and cancel preview (FR-BKG-04)", () => {
     ]);
     expect(booked).toHaveLength(1);
     expect(waiting.map((w) => w.waitSince)).toEqual([h(-2), h(-1)]);
+  });
+});
+
+describe("check-in window (FR-CHK-03)", () => {
+  it("opens 30 minutes before and closes 30 minutes after", () => {
+    const cls = { startAt: h(1), endAt: h(2), status: "Scheduled" };
+    expect(attendOpen(cls, NOW)).toBe(false);
+    expect(attendOpen(cls, NOW + 31 * 60_000)).toBe(true);
+    expect(attendOpen(cls, NOW + 151 * 60_000)).toBe(false);
   });
 });

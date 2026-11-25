@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideBooking, decideCancel, overCapacity, pickPass, promotionMode, waitlistOrder } from "./index.js";
+import { attendWindow, decideBooking, decideCancel, overCapacity, pickPass, promotionMode, studioCancelEffects, waitlistOrder } from "./index.js";
 
 const NOW = Date.parse("2026-11-25T06:00:00Z");
 const h = (n) => new Date(NOW + n * 3_600_000).toISOString();
@@ -31,6 +31,11 @@ describe("booking (BR-01, BR-03)", () => {
     const bookings = [{ memberId: "x", status: "booked" }, { memberId: "y", status: "booked" }, { memberId: "z", status: "waitlist" }];
     expect(decideBooking({ ...base, bookings, passKind: "visits" })).toEqual({ ok: true, result: "waitlist", creditTaken: false, position: 2 });
   });
+  it("counts people already checked in as holding a seat", () => {
+    const bookings = [{ memberId: "x", status: "attended" }, { memberId: "y", status: "booked" }];
+    expect(decideBooking({ ...base, bookings, passKind: "visits" })).toMatchObject({ result: "waitlist", position: 1 });
+    expect(decideBooking({ ...base, bookings: [{ memberId: "m", status: "attended" }] })).toEqual({ ok: false, error: "already" });
+  });
   it("refuses no pass, a second place, and a started or cancelled class", () => {
     expect(decideBooking({ ...base, pass: undefined, bookings: [] })).toEqual({ ok: false, error: "no_pass" });
     expect(decideBooking({ ...base, bookings: [{ memberId: "m", status: "waitlist" }] })).toEqual({ ok: false, error: "already" });
@@ -59,5 +64,26 @@ describe("the waitlist (BR-04, FR-BKG-01, FR-BKG-03)", () => {
   it("finds who took the last seat second", () => {
     const booked = [{ itemId: "a", status: "booked", bookedAt: h(-2) }, { itemId: "c", status: "booked", bookedAt: h(0) }, { itemId: "b", status: "booked", bookedAt: h(-1) }];
     expect(overCapacity(booked, 2).map((b) => b.itemId)).toEqual(["c"]);
+  });
+});
+
+describe("class check-in by booking (FR-CHK-03)", () => {
+  const cls = { startAt: h(1), endAt: h(2), status: "Scheduled" };
+  it("opens 30 minutes before and closes 30 minutes after the class", () => {
+    expect(attendWindow(cls, NOW)).toBe("too_early");
+    expect(attendWindow(cls, NOW + 31 * 60_000)).toBe("open");
+    expect(attendWindow(cls, NOW + 150 * 60_000)).toBe("open");
+    expect(attendWindow(cls, NOW + 151 * 60_000)).toBe("too_late");
+    expect(attendWindow({ ...cls, status: "Cancelled" }, NOW + 60 * 60_000)).toBe("cancelled");
+  });
+});
+
+describe("the studio cancels a class (BR-08)", () => {
+  it("cancels every active place and returns used credits", () => {
+    const effects = studioCancelEffects([
+      { itemId: "a", status: "booked", creditTaken: true }, { itemId: "b", status: "booked", creditTaken: false },
+      { itemId: "c", status: "waitlist", creditTaken: false }, { itemId: "d", status: "cancelled", creditTaken: true }
+    ]);
+    expect(effects.map((e) => [e.bookingId, e.creditBack])).toEqual([["a", true], ["b", false], ["c", false]]);
   });
 });

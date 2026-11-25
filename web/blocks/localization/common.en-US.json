@@ -900,5 +900,16 @@
   "booking.error.noPass": "{name} has no pass that covers classes on that day.",
   "booking.error.already": "{name} already has a place or is on the waitlist.",
   "booking.error.closed": "This class has started or was cancelled.",
-  "booking.error.notActive": "That place was already cancelled."
+  "booking.error.notActive": "That place was already cancelled.",
+  "booking.checkIn": "Check in",
+  "booking.here": "Here",
+  "booking.attended": "{name} is checked in. The credit was taken at booking, so nothing more is charged.",
+  "booking.walkinHint": "Check-in is open: someone without a booking can be booked and checked in at once, if a seat is free.",
+  "booking.walkinPlaceholder": "Walk-in: name or last 4 digits (book and check in)",
+  "booking.walkedIn": "{name} is booked and checked in (with {pass}).",
+  "booking.error.full": "No free seat for a walk-in; book {name} on the waitlist before class instead.",
+  "booking.error.tooEarly": "Check-in opens 30 minutes before the class.",
+  "booking.error.tooLate": "Check-in closed 30 minutes after the class ended.",
+  "booking.error.ownClass": "Instructors can check people in only for their own classes.",
+  "schedule.cancelledWithBookings": "Class cancelled: {places} places cancelled, {credits} credits returned, and the members were emailed."
 }

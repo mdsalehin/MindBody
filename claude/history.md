@@ -1,5 +1,32 @@
 # Mindbody — history (newest first)
 
+## 2026-11-25 — M2.2 (part): class check-in by booking, walk-ins, studio-cancelled classes
+- **booking function v2** (roles: owner, frontdesk, **instructor**; instructors may call only `attend`, for their own class):
+  - `attend { bookingId }`: `attendWindow` opens 30 min before the class and closes 30 min after it ends. Sets the booking to `attended` and writes a CheckIn row (`ok`) so the day's visits count it. No extra credit: it was taken at booking.
+  - `walkin { sessionId, memberId }`: inside the window and only with a free seat (`full` otherwise; no waitlist). Book and attend in one step.
+  - `cancelSession { sessionId }` (owner, BR-08): sets the class to Cancelled with the owner's token (the machine key can't write ClassSession). Every active place becomes `studio-cancelled` (`studioCancelEffects`); a used visits credit comes back; each member is emailed. Logs `session.cancelled` with places and credits.
+  - **Fix found while writing it:** `attended` places now hold a seat in `decideBooking` and `overCapacity`; before, a checked-in person's seat looked free.
+  - 13 booking tests in all.
+- **App:**
+  - Bookings section: inside the window a "Check in" button per booked person and a "Here" pill once attended. Owner and front desk always see it; an instructor only on their own class (`useMyStudio().staffId`).
+  - The search switches to walk-in mode with a hint.
+  - The Owner's "Cancel this class" now goes through `cancelSession` and reports "N places cancelled, M credits returned, members emailed". Restoring a class doesn't bring bookings back.
+  - `attendOpen` in `bookingRules.ts`, test added. 11 keys added (913 in all).
+- **Not yet pushed:** the en-US translations, because the CLI login expired (`refresh_network_error`, then token expired); bn-BD pushed. The app falls back to its own English text for missing keys, so nothing breaks. Push after the user's `blocks login`.
+- **Instructor check-in needs the user's command:** `blocks secrets access b86132fa… --roles owner,platform-admin,frontdesk,instructor --yes`. Secrets resolve as the caller, and instructor isn't on the list.
+- **Checked through the API:**
+  - attend Nusrat → attended, then `already`;
+  - walk-in Lamia → attended, then `already`;
+  - walk-in when 3 of 3 → `full`;
+  - tomorrow's class → `too_early`;
+  - CheckIn rows written;
+  - studio cancel of the 5 h class with Mim → `{cancelled:1, creditsBack:1}`, Mim 10→11, booking `studio-cancelled`.
+- **Demo:** chapter `classcheckin`: check in Nusrat in the class starting in 20 min, walk in Lamia, book Mim tomorrow, then the Owner cancels that class. Played clean.
+  - `prepareAttendance()` adds the class starting in 20 minutes and books Nusrat and Mim.
+  - Fixes on the way: `setStudioType` waits until Blocks reads the new type; the chapter reloads until Schedule shows; it waits up to 90 s for the class card; the dialog's message is found with `[role=dialog] .alert`, since the window isn't `.modal`.
+  - One run failed with "fetch failed" from Blocks, and one couldn't open Schedule (intermittent); both passed on retry.
+- **Still in M2.2:** automatic no-show after the class. It needs a scheduled workflow, and the 07:00 one didn't fire today; check it tomorrow first.
+
 ## 2026-11-25 — M2.1b: booking on the class window
 - **Schedule → tap a class:** the class window now has a Bookings section (`BookingsPanel`).
   - Seats ("2 of 2 seats taken", yellow when full); booked people in booking order; the waitlist in line order (#1, #2…).

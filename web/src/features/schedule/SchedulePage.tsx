@@ -19,6 +19,7 @@ import { useT } from "../../lib/i18n/LocalizationProvider";
 import type { TranslationKey } from "../../lib/i18n/dictionary";
 import { dateLocale } from "../../lib/i18n/format";
 import { BookingsPanel } from "../booking/BookingsPanel";
+import { BOOKING_FUNCTION_ID } from "../../lib/blocks/functions";
 
 const WEEKDAYS: { day: number; label: TranslationKey }[] = [
   { day: 1, label: "schedule.day.mon" }, { day: 2, label: "schedule.day.tue" }, { day: 3, label: "schedule.day.wed" }, { day: 4, label: "schedule.day.thu" },
@@ -264,9 +265,22 @@ function SessionDialog({ session, canChange, onClose }: { session: Session; canC
   const [restoreError, setRestoreError] = useState("");
   const [restoring, setRestoring] = useState(false);
 
+  // BR-08: cancelling a class cancels every place, returns used credits and emails the members.
+  const [cancelInfo, setCancelInfo] = useState("");
+  const [cancelling, setCancelling] = useState(false);
   async function cancel() {
-    await update.mutateAsync({ itemId: session.itemId, input: { status: "Cancelled" } });
-    onClose();
+    setCancelling(true);
+    setRestoreError("");
+    try {
+      const r = await callFunction<{ cancelled: number; creditsBack: number }>(BOOKING_FUNCTION_ID, "cancelSession", { sessionId: session.itemId });
+      await queryClient.invalidateQueries({ queryKey: ["records"] });
+      if (r.cancelled === 0) { onClose(); return; }
+      setCancelInfo(t("schedule.cancelledWithBookings", { places: r.cancelled, credits: r.creditsBack }));
+    } catch (error) {
+      setRestoreError(scheduleErrorText(t, error));
+    } finally {
+      setCancelling(false);
+    }
   }
 
   // FR-SCH-05: restore only before the class starts; the server checks the slot is still free.
@@ -296,12 +310,13 @@ function SessionDialog({ session, canChange, onClose }: { session: Session; canC
       <p>{t("schedule.detail.onlyThis")}</p>
       {update.error ? <Alert tone="error">{String((update.error as Error).message)}</Alert> : null}
       {restoreError ? <Alert tone="error">{restoreError}</Alert> : null}
+      {cancelInfo ? <Alert tone="info">{cancelInfo}</Alert> : null}
       {cancelled && started ? <p className="muted-text">{t("schedule.cannotRestoreStarted")}</p> : null}
       <div className="modal-actions">
         <button className="icon-button" onClick={onClose}>{t("ui.close")}</button>
         {!canChange ? null : cancelled
           ? <button className="primary-button" disabled={restoring || started} onClick={() => void restore()}>{t("schedule.restore")}</button>
-          : <button className="primary-button danger" disabled={update.isPending || started} onClick={() => void cancel()}>{t("schedule.cancelClass")}</button>}
+          : <button className="primary-button danger" disabled={cancelling || started} onClick={() => void cancel()}>{t("schedule.cancelClass")}</button>}
       </div>
     </Modal>
   );

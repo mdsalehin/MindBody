@@ -1,4 +1,4 @@
-import { Search, UserPlus, X } from "lucide-react";
+import { CheckCircle2, DoorOpen, Search, UserPlus, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Alert } from "../../shared/ui/Alert";
@@ -9,9 +9,10 @@ import { BOOKING_FUNCTION_ID, callFunction, FunctionError } from "../../lib/bloc
 import { hasAnyRole } from "../../lib/auth/roles";
 import { useAppRoles } from "../../lib/auth/useAppRoles";
 import { useT } from "../../lib/i18n/LocalizationProvider";
+import { useMyStudio } from "../../lib/studio/StudioProvider";
 import type { TranslationKey } from "../../lib/i18n/dictionary";
 import { maskPhone, matchesSearch } from "../members/memberRules";
-import { cancelPreview, sortForList } from "./bookingRules";
+import { attendOpen, cancelPreview, sortForList } from "./bookingRules";
 
 type BookingRow = Booking & WithId;
 type BookResult = { result: "booked" | "waitlist"; position: number | null; passName: string };
@@ -23,6 +24,10 @@ const ERRORS: Record<string, TranslationKey> = {
   session_closed: "booking.error.closed",
   started: "booking.error.closed",
   not_active: "booking.error.notActive",
+  full: "booking.error.full",
+  too_early: "booking.error.tooEarly",
+  too_late: "booking.error.tooLate",
+  own_class_only: "booking.error.ownClass",
   network: "staff.error.network",
   pending: "ui.error.pending"
 };
@@ -41,7 +46,12 @@ export function BookingsPanel({ session }: { session: ClassSession & WithId }) {
   const { t } = useT();
   const queryClient = useQueryClient();
   const studioId = useStudioId();
-  const canBook = hasAnyRole(useAppRoles().roles, ["owner", "frontdesk"]);
+  const { roles } = useAppRoles();
+  const canBook = hasAnyRole(roles, ["owner", "frontdesk"]);
+  const me = useMyStudio();
+  // FR-CHK-03: the desk checks people in; an instructor only in their own class.
+  const canAttend = canBook || (hasAnyRole(roles, ["instructor"]) && session.instructorId === me?.staffId);
+  const attending = attendOpen(session, Date.now());
   const allMembers = useRecords("member").data;
   const members = useMemo(() => (allMembers ?? []).filter((m) => m.status !== "archived"), [allMembers]);
   const memberById = byId(allMembers);
@@ -74,6 +84,37 @@ export function BookingsPanel({ session }: { session: ClassSession & WithId }) {
     }
   }
 
+  async function attend(b: BookingRow) {
+    setBusy(true);
+    setMessage(undefined);
+    try {
+      await callFunction(BOOKING_FUNCTION_ID, "attend", { bookingId: b.itemId });
+      setMessage({ tone: "info", text: t("booking.attended", { name: name(b) }) });
+      await refresh();
+    } catch (caught) {
+      setMessage({ tone: "error", text: t(ERRORS[caught instanceof FunctionError ? caught.code : ""] ?? "staff.error.unknown", { name: name(b) }) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // A walk-in during the check-in window: booked and checked in at once, if a seat is free.
+  async function walkin(memberId: string, memberName: string) {
+    setBusy(true);
+    setMessage(undefined);
+    try {
+      const r = await callFunction<{ passName: string }>(BOOKING_FUNCTION_ID, "walkin", { sessionId: session.itemId, memberId });
+      setMessage({ tone: "info", text: t("booking.walkedIn", { name: memberName, pass: r.passName }) });
+      setQuery("");
+      await refresh();
+    } catch (caught) {
+      const code = caught instanceof FunctionError ? caught.code : "";
+      setMessage({ tone: "error", text: t(ERRORS[code] ?? "staff.error.unknown", { name: memberName }), sellTo: code === "no_pass" ? `/sell?member=${memberId}` : undefined });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function cancel(b: BookingRow) {
     setBusy(true);
     setMessage(undefined);
@@ -95,7 +136,11 @@ export function BookingsPanel({ session }: { session: ClassSession & WithId }) {
     <li key={b.itemId} className="booking-row">
       <span className="booking-label tabular">{label}</span>
       <span><strong>{name(b)}</strong> <small className="muted-text">{maskPhone(memberById.get(b.memberId)?.phone ?? "")}</small></span>
-      {canBook && open ? <button type="button" className="icon-button" aria-label={t("booking.cancel", { name: name(b) })} onClick={() => { setMessage(undefined); setCancelling(b); }}><X size={14} /></button> : null}
+      <span className="booking-actions">
+        {b.status === "attended" ? <span className="pill pill-good"><CheckCircle2 size={12} aria-hidden="true" /> {t("booking.here")}</span>
+          : b.status === "booked" && canAttend && attending ? <button type="button" className="icon-button attend-button" disabled={busy} onClick={() => void attend(b)}><CheckCircle2 size={14} aria-hidden="true" /> {t("booking.checkIn")}</button> : null}
+        {canBook && open && b.status !== "attended" ? <button type="button" className="icon-button" aria-label={t("booking.cancel", { name: name(b) })} onClick={() => { setMessage(undefined); setCancelling(b); }}><X size={14} /></button> : null}
+      </span>
     </li>
   );
 
@@ -132,17 +177,18 @@ export function BookingsPanel({ session }: { session: ClassSession & WithId }) {
         </Alert>
       ) : null}
 
-      {canBook && open ? (
+      {canBook && attending ? <p className="booking-sub"><DoorOpen size={14} aria-hidden="true" /> {t("booking.walkinHint")}</p> : null}
+      {canBook && (open || attending) ? (
         <div className="booking-add">
           <label className="search-box">
             <Search size={16} aria-hidden="true" />
-            <input type="search" value={query} placeholder={t("booking.searchPlaceholder")} aria-label={t("booking.add")} onChange={(e) => setQuery(e.target.value)} />
+            <input type="search" value={query} placeholder={attending ? t("booking.walkinPlaceholder") : t("booking.searchPlaceholder")} aria-label={t("booking.add")} onChange={(e) => setQuery(e.target.value)} />
           </label>
           {matches.length ? (
             <ul className="sell-matches">
               {matches.map((m) => (
                 <li key={m.itemId}>
-                  <button type="button" disabled={busy} onClick={() => void book(m.itemId, m.fullName)}>
+                  <button type="button" disabled={busy} onClick={() => void (attending ? walkin(m.itemId, m.fullName) : book(m.itemId, m.fullName))}>
                     <UserPlus size={16} aria-hidden="true" />
                     <span><strong>{m.fullName}</strong><small>{m.memberNo} · {maskPhone(m.phone)}</small></span>
                   </button>

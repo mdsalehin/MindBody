@@ -2,6 +2,11 @@
 //
 // POST book   { sessionId, memberId }  → { result: "booked" | "waitlist", bookingId, position?, passName }
 // POST cancel { bookingId }            → { result: "cancelled" | "late" | "left-waitlist", creditBack, promoted? }
+// POST attend { bookingId }            → { result: "attended" }              from 30 min before the class to 30 min after it ends (FR-CHK-03)
+// POST walkin { sessionId, memberId }  → { result: "attended", bookingId }  book and check in at once, if a seat is free
+// POST cancelSession { sessionId }     → { cancelled, creditsBack }          owner: the studio cancels a class (BR-08)
+//
+// Instructors may only use `attend`, and only for their own classes.
 //
 // The owner and the front desk book on a member's behalf (FR-BKG-05); members book for
 // themselves in M2.3. Reads use the caller's token; writes use the machine key (role
@@ -36,9 +41,10 @@ export function pickPass({ passes, types, startAt }) {
  */
 export function decideBooking({ session, bookings, memberId, pass, passKind, now }) {
   if (session.status === "Cancelled" || Date.parse(session.startAt) <= now) return { ok: false, error: "session_closed" };
-  if (bookings.some((b) => b.memberId === memberId && ACTIVE.includes(b.status))) return { ok: false, error: "already" };
+  if (bookings.some((b) => b.memberId === memberId && [...ACTIVE, "attended"].includes(b.status))) return { ok: false, error: "already" };
   if (!pass) return { ok: false, error: "no_pass" };
-  const booked = bookings.filter((b) => b.status === "booked").length;
+  // Someone already checked in still holds their seat.
+  const booked = bookings.filter((b) => b.status === "booked" || b.status === "attended").length;
   if (booked < session.capacity) return { ok: true, result: "booked", creditTaken: passKind === "visits" };
   const waiting = bookings.filter((b) => b.status === "waitlist").length;
   return { ok: true, result: "waitlist", creditTaken: false, position: waiting + 1 };
@@ -65,9 +71,24 @@ export const waitlistOrder = (bookings) => bookings.filter((b) => b.status === "
 export const promotionMode = (session, now) => (Date.parse(session.startAt) - now >= 2 * HOUR ? "auto" : "offer");
 
 /** Of the booked places, those beyond capacity when two people took the last seat at once (FR-BKG-01). */
-export const overCapacity = (bookings, capacity) => bookings.filter((b) => b.status === "booked")
+export const overCapacity = (bookings, capacity) => bookings.filter((b) => b.status === "booked" || b.status === "attended")
   .sort((a, b) => String(a.bookedAt).localeCompare(String(b.bookedAt)) || String(a.itemId).localeCompare(String(b.itemId)))
   .slice(capacity);
+
+const MIN = 60_000;
+
+/** Check-in by booking opens 30 minutes before the class and closes 30 minutes after it ends (FR-CHK-03). */
+export function attendWindow(session, now) {
+  if (session.status === "Cancelled") return "cancelled";
+  if (now < Date.parse(session.startAt) - 30 * MIN) return "too_early";
+  if (now > Date.parse(session.endAt) + 30 * MIN) return "too_late";
+  return "open";
+}
+
+/** When the studio cancels a class (BR-08): every active place is cancelled, and a used credit comes back. */
+export const studioCancelEffects = (bookings) => bookings
+  .filter((b) => ACTIVE.includes(b.status))
+  .map((b) => ({ bookingId: b.itemId, memberId: b.memberId, memberPassId: b.memberPassId, creditBack: b.status === "booked" && Boolean(b.creditTaken) }));
 
 // ---- Blocks calls ----
 
@@ -99,12 +120,13 @@ async function listAll(collection, filter, plural) {
 export default async function handler(input, ctx) {
   if (input.method !== "POST") return answer(405, { error: "post_only" });
   const roles = ctx.context.roles ?? [];
-  if (!ctx.context.isAuthenticated || !(roles.includes("owner") || roles.includes("frontdesk"))) return answer(403, { error: "desk_only" });
+  const isDesk = roles.includes("owner") || roles.includes("frontdesk");
+  if (!ctx.context.isAuthenticated || !(isDesk || (roles.includes("instructor") && input.path === "attend"))) return answer(403, { error: "desk_only" });
 
   const asCaller = client(ctx, await ctx.blocks.getAccessToken());
   const read = (name, fields) => asCaller.data.collection(name, { fields: ["studioId", ...fields] });
   const me = items(await read("StaffMember", ["userId", "role", "status", "isArchived", "fullName"]).list({ pageNo: 1, pageSize: 10, filter: { userId: ctx.context.userId } }), "StaffMembers")
-    .find((row) => row.studioId && row.studioId !== "rule-test" && ["owner", "frontdesk"].includes(row.role) && row.status === "active" && !row.isArchived);
+    .find((row) => row.studioId && row.studioId !== "rule-test" && ["owner", "frontdesk", "instructor"].includes(row.role) && row.status === "active" && !row.isArchived);
   if (!me) return answer(403, { error: "no_studio" });
   const studioId = me.studioId;
 
@@ -219,6 +241,79 @@ export default async function handler(input, ctx) {
       }
     }
     return { result: decision.result, creditBack: decision.creditBack, promoted };
+  }
+
+  // Class check-in by booking (FR-CHK-03): the credit was taken at booking, so nothing more is
+  // charged. A CheckIn row is written too, so the day's visits count it.
+  async function markAttended(booking, session) {
+    const at = new Date().toISOString();
+    await write("Booking").update(booking.itemId, { status: "attended", cancelledAt: null });
+    await write("CheckIn").create({ studioId, memberId: booking.memberId, memberPassId: booking.memberPassId, locationId: "", at, byStaffId: me.itemId, result: "ok", backdated: false, enteredAt: at });
+  }
+
+  if (input.path === "attend") {
+    const booking = await one("Booking", bookingFields, "Bookings", input.body?.bookingId);
+    if (!booking || booking.studioId !== studioId) return answer(404, { error: "no_booking" });
+    if (booking.status === "attended") return { result: "attended", already: true };
+    if (booking.status !== "booked") return answer(400, { error: "not_booked" });
+    const session = await one("ClassSession", ["startAt", "endAt", "status", "instructorId"], "ClassSessions", booking.sessionId);
+    if (me.role === "instructor" && session?.instructorId !== me.itemId) return answer(403, { error: "own_class_only" });
+    const window = attendWindow(session, Date.now());
+    if (window !== "open") return answer(400, { error: window });
+    await markAttended(booking, session);
+    const member = await one("Member", ["fullName"], "Members", booking.memberId);
+    await log("booking.attended", booking.itemId, { status: "booked" }, { member: member?.fullName ?? "", sessionId: session.itemId });
+    return { result: "attended" };
+  }
+
+  if (input.path === "walkin") {
+    // A walk-in: booked and checked in on the spot, only while a seat is free (no waitlist).
+    const body = input.body ?? {};
+    const session = await one("ClassSession", ["startAt", "endAt", "capacity", "status"], "ClassSessions", body.sessionId);
+    if (!session || session.studioId !== studioId) return answer(404, { error: "no_session" });
+    const window = attendWindow(session, Date.now());
+    if (window !== "open") return answer(400, { error: window });
+    const member = await one("Member", ["fullName", "status"], "Members", body.memberId);
+    if (!member || member.studioId !== studioId || member.status === "archived") return answer(404, { error: "no_member" });
+    const bookings = await sessionBookings(session.itemId);
+    if (bookings.some((b) => b.memberId === member.itemId && ["booked", "waitlist", "attended"].includes(b.status))) return answer(400, { error: "already" });
+    if (bookings.filter((b) => ["booked", "attended"].includes(b.status)).length >= session.capacity) return answer(400, { error: "full" });
+    const types = await typesOf();
+    const passes = await listAll(read("MemberPass", passFields), { studioId, memberId: member.itemId }, "MemberPasss");
+    const pass = pickPass({ passes, types, startAt: session.startAt });
+    if (!pass) return answer(400, { error: "no_pass" });
+    const credit = types.get(pass.passTypeId)?.kind === "visits";
+    const at = new Date().toISOString();
+    const bookingId = savedId(await write("Booking").create({ studioId, sessionId: session.itemId, memberId: member.itemId, memberPassId: pass.itemId, status: "booked", creditTaken: credit, bookedAt: at, waitSince: null, cancelledAt: null, byStaffId: me.itemId }));
+    if (!bookingId) return answer(500, { error: "booking_not_saved" });
+    if (credit) await setVisits(pass, -1);
+    await markAttended({ itemId: bookingId, memberId: member.itemId, memberPassId: pass.itemId }, session);
+    await log("booking.walkin", bookingId, null, { member: member.fullName, sessionId: session.itemId, credit });
+    return { result: "attended", bookingId, passName: types.get(pass.passTypeId)?.name ?? "" };
+  }
+
+  if (input.path === "cancelSession") {
+    // BR-08: the studio cancels a class: every place is cancelled, credits come back, everyone is told.
+    if (me.role !== "owner") return answer(403, { error: "owner_only" });
+    const session = await one("ClassSession", ["startAt", "endAt", "status", "classTypeId"], "ClassSessions", input.body?.sessionId);
+    if (!session || session.studioId !== studioId) return answer(404, { error: "no_session" });
+    if (Date.parse(session.startAt) <= Date.now()) return answer(400, { error: "started" });
+    if (session.status !== "Cancelled") await read("ClassSession", []).update(session.itemId, { status: "Cancelled" });
+    const studio = items(await read("Studio", ["name"]).list({ pageNo: 1, pageSize: 1, filter: { studioId } }), "Studios")[0] ?? {};
+    const when = new Date(session.startAt).toISOString().slice(0, 16).replace("T", " ");
+    let creditsBack = 0;
+    const effects = studioCancelEffects(await sessionBookings(session.itemId));
+    for (const e of effects) {
+      await write("Booking").update(e.bookingId, { status: "studio-cancelled", cancelledAt: new Date().toISOString() });
+      if (e.creditBack) {
+        const pass = await one("MemberPass", passFields, "MemberPasss", e.memberPassId);
+        if (pass) { await setVisits(pass, +1); creditsBack++; }
+      }
+      const who = await one("Member", ["fullName", "email"], "Members", e.memberId);
+      await tell(who, "class-cancelled", e.bookingId, `${studio.name ?? "Your studio"}: class cancelled`, `The class at ${when} (UTC) is cancelled by the studio.${e.creditBack ? " Your credit is back on your pass." : ""} Sorry for the change.`);
+    }
+    await log("session.cancelled", session.itemId, { status: session.status }, { places: effects.length, creditsBack });
+    return { cancelled: effects.length, creditsBack };
   }
 
   return answer(404, { error: "unknown_path" });

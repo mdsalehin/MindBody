@@ -909,5 +909,16 @@ export const bnDictionary: Record<TranslationKey, string> = {
   "booking.error.noPass": "{name}-এর ওই দিনের জন্য ক্লাসের পাস নেই।",
   "booking.error.already": "{name}-এর আগেই সিট আছে বা অপেক্ষার তালিকায় আছেন।",
   "booking.error.closed": "ক্লাস শুরু হয়ে গেছে বা বাতিল।",
-  "booking.error.notActive": "ওই সিট আগেই বাতিল।"
+  "booking.error.notActive": "ওই সিট আগেই বাতিল।",
+  "booking.checkIn": "চেক-ইন",
+  "booking.here": "এসেছেন",
+  "booking.attended": "{name} চেক-ইন হলেন। ক্রেডিট বুকিংয়ের সময়ই কাটা হয়েছে, আর কাটবে না।",
+  "booking.walkinHint": "চেক-ইন খোলা: বুকিং ছাড়া কেউ এলে, সিট খালি থাকলে এক চাপে বুক + চেক-ইন।",
+  "booking.walkinPlaceholder": "Walk-in: নাম বা শেষ ৪ সংখ্যা (বুক + চেক-ইন)",
+  "booking.walkedIn": "{name} বুক আর চেক-ইন হলেন ({pass} দিয়ে)।",
+  "booking.error.full": "walk-in-এর জন্য সিট খালি নেই; ক্লাসের আগে {name}-কে অপেক্ষার তালিকায় দিন।",
+  "booking.error.tooEarly": "চেক-ইন খোলে ক্লাসের ৩০ মিনিট আগে।",
+  "booking.error.tooLate": "ক্লাস শেষের ৩০ মিনিট পর চেক-ইন বন্ধ।",
+  "booking.error.ownClass": "Instructor শুধু নিজের ক্লাসে চেক-ইন করাতে পারেন।",
+  "schedule.cancelledWithBookings": "ক্লাস বাতিল: {places}টা সিট বাতিল, {credits}টা ক্রেডিট ফেরত, মেম্বারদের email গেছে।"
 };

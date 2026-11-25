@@ -8,7 +8,7 @@ import path from "node:path";
 // Each chapter gets `t` (see run.mjs): caption, go, press, type, pick, glow, menu, signIn,
 // signOut, waitFor, pause, ev, byText, field.
 
-import { prepareBooking, prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages, prepareQr, setStudioType } from "./prepare.mjs";
+import { prepareAttendance, prepareBooking, prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages, prepareQr, setStudioType } from "./prepare.mjs";
 
 const OWNER = "test-owner.pulse@example.com";
 const DESK = "test-frontdesk.pulse@example.com";
@@ -543,6 +543,67 @@ export const chapters = [
         if (!after.includes("Lamia")) throw new Error("Lamia was not promoted from the waitlist");
         await t.redraw(); await t.glow(`document.querySelector('.booking-list')`);
         await t.caption("Nusrat-এর ক্রেডিট ফেরত, আর Lamia নিজে থেকেই সিট পেলেন", "অপেক্ষার তালিকার প্রথম জন বুক হন, email পান। সব কাজের খাতায়।", true); await t.pause(6500);
+        await t.press(t.byText(".modal button, [role=dialog] button", "Close")); await t.sleep(800);
+      } finally {
+        await setStudioType("gym").catch(() => undefined);
+      }
+    }
+  },
+  {
+    name: "classcheckin",
+    title: "ক্লাসে চেক-ইন, walk-in, আর স্টুডিওর ক্লাস বাতিল",
+    async run(t) {
+      const prep = await prepareAttendance();
+      await setStudioType("studio");
+      try {
+        if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+        // The studio was just switched to class mode; reload until the menu shows Schedule.
+        for (let i = 0; i < 4; i++) {
+          await t.go("/", `!!document.querySelector('.today')`); await t.sleep(1500);
+          if (await t.ev(`!![...document.querySelectorAll('aside a')].find(a => a.getAttribute('href') === '/schedule')`)) break;
+          await t.sleep(3000);
+        }
+        const openClass = async (id) => {
+          await t.menu("Schedule", "/schedule");
+          if (!(await t.waitFor(`location.pathname === "/schedule"`, 30000))) throw new Error("Schedule did not open (is the studio in class mode?)");
+          const card = `document.querySelector('[data-session-id="${id}"]')`;
+          // The week's classes load after the page; on a slow Blocks day that takes a while.
+          if (!(await t.waitFor(`!!${card}`, 90000))) throw new Error(`the demo class is not on the schedule (${await t.ev(`document.querySelectorAll('[data-session-id]').length`)} classes shown)`);
+          await t.press(card); await t.waitFor(`!!document.querySelector('.bookings')`); await t.redraw();
+        };
+        const answer = async (label) => {
+          if (!(await t.waitFor(`!!document.querySelector('.bookings .alert')`, 150000))) throw new Error(`no answer (${label})`);
+          const text = await t.ev(`document.querySelector('.bookings .alert')?.textContent ?? ""`);
+          console.log(`    ${label}: ${text}`); await t.redraw(); return text;
+        };
+
+        await t.caption("ক্লাস ২০ মিনিট পরে: চেক-ইন খুলে গেছে", "বুক করা মানুষের পাশে \"চেক-ইন\" বোতাম। ক্রেডিট বুকিংয়েই কাটা, আর কাটে না।");
+        await openClass(prep.nowSession.id); await t.pause(3000);
+        await t.press(`[...document.querySelectorAll('.booking-row')].find(r => r.textContent.includes('Nusrat'))?.querySelector('.attend-button')`);
+        const a = await answer("check in Nusrat");
+        if (!a.includes("checked in")) throw new Error(`check-in failed: ${a}`);
+        await t.glow(`[...document.querySelectorAll('.booking-row')].find(r => r.textContent.includes('Nusrat'))`); await t.pause(4000);
+
+        await t.caption("বুকিং ছাড়া Lamia এলেন: walk-in", "সিট খালি থাকলে এক চাপে বুক + চেক-ইন।", true);
+        await t.type(`document.querySelector('.booking-add input[type=search]')`, "Lamia"); await t.sleep(900); await t.redraw();
+        await t.press(`[...document.querySelectorAll('.booking-add .sell-matches button')].find(b => b.textContent.includes('Lamia'))`);
+        const w = await answer("walk-in Lamia");
+        if (!w.includes("checked in")) throw new Error(`walk-in failed: ${w}`);
+        await t.glow(`document.querySelector('.booking-list')`); await t.pause(5000);
+        await t.press(t.byText(".modal button, [role=dialog] button", "Close")); await t.sleep(800);
+
+        await t.caption("স্টুডিও নিজে ক্লাস বাতিল করলে?", "কালকের ক্লাসে Mim বুক করা। Owner ক্লাস বাতিল করলে সবার ক্রেডিট ফেরত, সবাই email পান।");
+        await openClass(prep.sessions[0].id);
+        await t.type(`document.querySelector('.booking-add input[type=search]')`, "Mim"); await t.sleep(900);
+        await t.press(`[...document.querySelectorAll('.booking-add .sell-matches button')].find(b => b.textContent.includes('Mim'))`);
+        await answer("book Mim tomorrow"); await t.pause(2500);
+        await t.press(`document.querySelector('.modal-actions .danger')`);
+        const box = `[...document.querySelectorAll('.modal .alert, [role=dialog] .alert')].find(a => a.textContent.includes("credits returned"))`;
+        if (!(await t.waitFor(`!!${box}`, 150000))) throw new Error("the class cancel did not report returned credits");
+        await t.redraw();
+        console.log(`    class cancel: ${await t.ev(`${box}?.textContent ?? ""`)}`);
+        await t.glow(box);
+        await t.caption("ক্লাস বাতিল, Mim-এর ক্রেডিট ফেরত, email গেছে", "", true); await t.pause(6000);
         await t.press(t.byText(".modal button, [role=dialog] button", "Close")); await t.sleep(800);
       } finally {
         await setStudioType("gym").catch(() => undefined);

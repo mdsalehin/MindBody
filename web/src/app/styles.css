@@ -682,3 +682,6 @@ kbd { background: hsl(var(--secondary)); border: 1px solid hsl(var(--border)); b
 .booking-list.waiting .booking-label { color: hsl(var(--warning-fg)); }
 .booking-sub { font-weight: 600; margin: 4px 0 0; }
 .booking-add { display: grid; gap: 6px; }
+.booking-actions { align-items: center; display: inline-flex; gap: 6px; }
+.booking-actions .pill { align-items: center; gap: 4px; }
+.booking-sub { align-items: center; display: flex; gap: 6px; }

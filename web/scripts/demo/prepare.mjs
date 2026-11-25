@@ -220,5 +220,31 @@ export async function setStudioType(type) {
   const col = blocks.data.collection("Studio", { fields: ["studioId", "businessType"] });
   const studio = (await col.list({ pageNo: 1, pageSize: 1, filter: { studioId: STUDIO } })).data.getStudios.items[0];
   if (studio && studio.businessType !== type) await col.update(studio.ItemId, { businessType: type });
+  // Blocks can answer reads with the old value for a moment; wait until it reports the new type.
+  for (let i = 0; i < 20; i++) {
+    const now = (await col.list({ pageNo: 1, pageSize: 1, filter: { studioId: STUDIO } })).data.getStudios.items[0];
+    if (now?.businessType === type) break;
+    await new Promise((r) => setTimeout(r, 1500));
+  }
   return studio?.businessType;
+}
+
+// Milestone 2.2 (class check-in): one more Yoga Flow class starting in 20 minutes (so the check-in
+// window is open) with 3 seats, and Nusrat and Mim booked into it through the booking function.
+export async function prepareAttendance() {
+  const prep = await prepareBooking();
+  const blocks = await ownerClient();
+  const env = readEnv("../../.env");
+  const col = (name, fields) => blocks.data.collection(name, { fields: ["studioId", ...fields] });
+  const one = async (name, fields, plural, filter) => (await col(name, fields).list({ pageNo: 1, pageSize: 1, filter: { studioId: STUDIO, ...filter } })).data[`get${plural}`].items[0];
+  const savedId = (r) => /"itemId":"([^"]+)"/.exec(JSON.stringify(r ?? {}))?.[1];
+  const tomorrow = await one("ClassSession", ["classTypeId", "roomId", "instructorId"], "ClassSessions", { ItemId: prep.sessions[0].id });
+  const start = Math.ceil((Date.now() + 20 * 60_000) / 300_000) * 300_000;
+  const nowId = savedId(await col("ClassSession", []).create({ studioId: STUDIO, ruleId: "demo-booking", classTypeId: tomorrow.classTypeId, roomId: tomorrow.roomId, instructorId: tomorrow.instructorId,
+    startAt: new Date(start).toISOString(), endAt: new Date(start + 3_600_000).toISOString(), capacity: 3, status: "Scheduled" }));
+  const book = (memberId) => blocks.logic.functions.call(env.VITE_BOOKING_FUNCTION_ID, { method: "POST", path: "book", body: { sessionId: nowId, memberId } });
+  const [nusrat, mim, lamia] = prep.people;
+  await book(nusrat.id);
+  await book(mim.id);
+  return { ...prep, nowSession: { id: nowId, startAt: new Date(start).toISOString() }, nusrat, mim, lamia };
 }
