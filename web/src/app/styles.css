@@ -671,3 +671,14 @@ kbd { background: hsl(var(--secondary)); border: 1px solid hsl(var(--border)); b
 .today-tile b { font-size: 26px; }
 .today-tile.warn { border-color: hsl(var(--warning-fg)); }
 .today-tile.warn b { color: hsl(var(--warning-fg)); }
+
+/* Class bookings (M2.1). */
+.bookings { border-top: 1px solid hsl(var(--border)); display: grid; gap: 8px; margin-top: 10px; padding-top: 12px; }
+.bookings-head { align-items: center; display: flex; gap: 10px; justify-content: space-between; }
+.bookings-head h3 { font-size: 16px; margin: 0; }
+.booking-list { display: grid; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.booking-row { align-items: center; display: grid; gap: 10px; grid-template-columns: 34px 1fr auto; padding: 4px 0; }
+.booking-label { color: hsl(var(--muted-foreground)); font-weight: 700; }
+.booking-list.waiting .booking-label { color: hsl(var(--warning-fg)); }
+.booking-sub { font-weight: 600; margin: 4px 0 0; }
+.booking-add { display: grid; gap: 6px; }

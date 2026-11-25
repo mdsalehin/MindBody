@@ -8,7 +8,7 @@ import path from "node:path";
 // Each chapter gets `t` (see run.mjs): caption, go, press, type, pick, glow, menu, signIn,
 // signOut, waitFor, pause, ev, byText, field.
 
-import { prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages, prepareQr } from "./prepare.mjs";
+import { prepareBooking, prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages, prepareQr, setStudioType } from "./prepare.mjs";
 
 const OWNER = "test-owner.pulse@example.com";
 const DESK = "test-frontdesk.pulse@example.com";
@@ -500,6 +500,53 @@ export const chapters = [
       console.log(`    scanned: ${name}`);
       if (!String(name).includes("Karim")) throw new Error(`scanned the wrong member: ${name}`);
       await t.caption(`কার্ড পড়ল: ${name}`, "সবুজ হলে ঢুকলেন; আজ আগে এসে থাকলে আবার গোনা হয় না।", true); await t.pause(6000);
+    }
+  },
+  {
+    name: "booking",
+    title: "ক্লাস বুকিং: সিট, অপেক্ষার তালিকা, বাতিল",
+    async run(t) {
+      const prep = await prepareBooking();
+      const [tomorrow] = prep.sessions;
+      await setStudioType("studio");
+      try {
+        if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+        await t.go("/", `!!document.querySelector('.today')`); await t.sleep(1500);
+        await t.caption("ক্লাস স্টুডিওতে মেম্বার ক্লাস বুক করেন", "Schedule → ক্লাসে চাপুন → \"বুকিং\"। এই ক্লাসে মাত্র ২টা সিট রাখা আছে।");
+        await t.menu("Schedule", "/schedule");
+        const card = `document.querySelector('[data-session-id="${tomorrow.id}"]')`;
+        if (!(await t.waitFor(`!!${card}`, 30000))) throw new Error("tomorrow's Yoga Flow class is not on the schedule");
+        await t.press(card); await t.waitFor(`!!document.querySelector('.bookings')`); await t.redraw(); await t.pause(2500);
+        const book = async (name) => {
+          await t.type(`document.querySelector('.booking-add input[type=search]')`, name); await t.sleep(900); await t.redraw();
+          await t.press(`[...document.querySelectorAll('.booking-add .sell-matches button')].find(b => b.textContent.includes(${JSON.stringify(name)}))`);
+          if (!(await t.waitFor(`!!document.querySelector('.bookings .alert')`, 150000))) throw new Error(`no answer booking ${name}`);
+          const text = await t.ev(`document.querySelector('.bookings .alert')?.textContent ?? ""`);
+          console.log(`    ${name}: ${text}`);
+          await t.redraw(); return text;
+        };
+        await book("Nusrat"); await t.pause(2500);
+        await book("Mim");
+        await t.caption("২টা সিট ভরে গেল", "এবার Lamia: সিট নেই, তাই অপেক্ষার তালিকায় #১। ক্রেডিট কাটে না।", true); await t.pause(2500);
+        const third = await book("Lamia");
+        if (!third.includes("waitlist")) throw new Error("Lamia should be on the waitlist");
+        await t.glow(`document.querySelector('.booking-list.waiting')`); await t.pause(5000);
+
+        await t.caption("Nusrat আসতে পারবেন না: বাতিল", "বাতিলের আগে বলে দেয় ক্রেডিট ফেরত আসবে কিনা (১২ ঘণ্টার বেশি বাকি, তাই আসবে)।");
+        await t.press(`[...document.querySelectorAll('.booking-row')].find(r => r.textContent.includes('Nusrat'))?.querySelector('button')`);
+        await t.waitFor(`!!document.querySelector('.bookings .sell-confirm')`); await t.redraw();
+        await t.glow(`document.querySelector('.bookings .sell-confirm')`); await t.pause(5000);
+        await t.press(t.byText(".bookings .sell-confirm button", "Yes, cancel"));
+        if (!(await t.waitFor(`(document.querySelector('.bookings .alert')?.textContent ?? "").includes("cancelled")`, 150000))) throw new Error("no answer cancelling");
+        const after = await t.ev(`document.querySelector('.bookings .alert')?.textContent ?? ""`);
+        console.log(`    cancel: ${after}`);
+        if (!after.includes("Lamia")) throw new Error("Lamia was not promoted from the waitlist");
+        await t.redraw(); await t.glow(`document.querySelector('.booking-list')`);
+        await t.caption("Nusrat-এর ক্রেডিট ফেরত, আর Lamia নিজে থেকেই সিট পেলেন", "অপেক্ষার তালিকার প্রথম জন বুক হন, email পান। সব কাজের খাতায়।", true); await t.pause(6500);
+        await t.press(t.byText(".modal button, [role=dialog] button", "Close")); await t.sleep(800);
+      } finally {
+        await setStudioType("gym").catch(() => undefined);
+      }
     }
   },
   {

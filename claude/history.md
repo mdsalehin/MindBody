@@ -1,5 +1,20 @@
 # Mindbody — history (newest first)
 
+## 2026-11-25 — M2.1b: booking on the class window
+- **Schedule → tap a class:** the class window now has a Bookings section (`BookingsPanel`).
+  - Seats ("2 of 2 seats taken", yellow when full); booked people in booking order; the waitlist in line order (#1, #2…).
+  - Owner and front desk book a member: search by name or last 4 digits, one tap. They get booked (with which pass), waitlisted with position, or "no pass that covers classes" with a link to sell one.
+  - Cancel (✕) shows first whether the credit comes back: free / late / leave waitlist / started. That's `cancelPreview` in `bookingRules.ts`, the same rule as the server, 2 tests.
+  - The result names who was promoted or offered from the waitlist. Instructors see the list only.
+  - Errors include `pending` (server busy).
+- Model: `Booking` type and `booking` store; `BOOKING_FUNCTION_ID`. Session cards carry `data-session-id`.
+- 24 keys added (902 in all), pushed. 146 tests pass.
+- A Python heredoc failed on Bangla text with a "non-UTF-8" error in this shell; scripts now run with `python3 -X utf8` and explicit encodings.
+- **Demo:**
+  - Chapter `booking`. `prepareBooking()` sets up the data; `setStudioType("studio")` before and `"gym"` after (in `finally`) makes Flow Fitness show Schedule.
+  - Nusrat and Mim booked; Lamia "#1 on the waitlist"; cancelling Nusrat says the credit comes back; then "Lamia … is now booked and was emailed".
+  - Played clean in a visible window; the studio type is back to gym.
+
 ## 2026-11-25 — Milestone 2 started; 2.1a: booking on the server
 - **M2 plan, step by step:**
   - 2.1 booking by the front desk: waitlist, auto-promote, free or late cancel;

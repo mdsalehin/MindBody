@@ -48,6 +48,12 @@ export type Payment = {
 export type AuditLog = { actorStaffId: string; action: string; entity: string; entityId: string; before: string; after: string; at: string };
 /** An email the app sent (or couldn't): receipt, expiry, due, void-alert, cash-alert. status: sent, no_email, failed. */
 export type NoticeLog = { memberId: string; kind: string; channel: string; refId: string; sentAt: string; status: string };
+/** A member's place in a class (M2.1). Written only by the booking function. */
+export type Booking = {
+  sessionId: string; memberId: string; memberPassId: string;
+  /** booked | waitlist | cancelled | late-cancelled (later attended | no-show) */
+  status: string; creditTaken: boolean; bookedAt: string; waitSince?: string | null; cancelledAt?: string | null; byStaffId: string;
+};
 export type CashDay = { staffId: string; date: string; expected: number; counted: number; difference: number; note: string; closedAt: string };
 /** A visit at the desk. result: "ok", "grace" (let in after the pass ended) or "blocked" (kept too). */
 export type CheckIn = { memberId: string; memberPassId: string; locationId: string; at: string; byStaffId: string; result: "ok" | "grace" | "blocked"; backdated?: boolean | null; enteredAt?: string | null };
@@ -89,6 +95,7 @@ export const stores = {
   checkIn: recordStore<CheckIn>("CheckIn", "CheckIns", ["memberId", "memberPassId", "locationId", "at", "byStaffId", "result", "backdated", "enteredAt"]),
   payment: recordStore<Payment>("Payment", "Payments", ["memberId", "memberPassId", "amount", "method", "receiptNo", "receivedByStaffId", "receivedAt", "status", "voidReason", "voidedByStaffId", "voidedAt", "cashDayId", "kind", "note", "backdated", "enteredAt", "trxId"]),
   auditLog: recordStore<AuditLog>("AuditLog", "AuditLogs", ["actorStaffId", "action", "entity", "entityId", "before", "after", "at"]),
+  booking: recordStore<Booking>("Booking", "Bookings", ["sessionId", "memberId", "memberPassId", "status", "creditTaken", "bookedAt", "waitSince", "cancelledAt", "byStaffId"]),
   noticeLog: recordStore<NoticeLog>("NoticeLog", "NoticeLogs", ["memberId", "kind", "channel", "refId", "sentAt", "status"]),
   cashDay: recordStore<CashDay>("CashDay", "CashDays", ["staffId", "date", "expected", "counted", "difference", "note", "closedAt"]),
   passType: recordStore<PassType>("PassType", "PassTypes", ["name", "kind", "durationDays", "visits", "price", "admissionFee", "isIntroOffer", "coversClasses", "allowFreeze", "maxFreezeDays", "freezeFee", "isActive"]),

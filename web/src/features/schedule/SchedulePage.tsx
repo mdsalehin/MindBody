@@ -18,6 +18,7 @@ import { MAX_WEEKS, planClasses, startOfWeek, toDateInput } from "./scheduling";
 import { useT } from "../../lib/i18n/LocalizationProvider";
 import type { TranslationKey } from "../../lib/i18n/dictionary";
 import { dateLocale } from "../../lib/i18n/format";
+import { BookingsPanel } from "../booking/BookingsPanel";
 
 const WEEKDAYS: { day: number; label: TranslationKey }[] = [
   { day: 1, label: "schedule.day.mon" }, { day: 2, label: "schedule.day.tue" }, { day: 3, label: "schedule.day.wed" }, { day: 4, label: "schedule.day.thu" },
@@ -116,7 +117,7 @@ export function SchedulePage() {
                   const type = types.get(s.classTypeId);
                   const cancelled = s.status === "Cancelled";
                   return (
-                    <button key={s.itemId} className={`session-card${cancelled ? " cancelled" : ""}`} style={{ borderLeftColor: type?.color ?? "#888" }} onClick={() => setOpen(s)}>
+                    <button key={s.itemId} data-session-id={s.itemId} className={`session-card${cancelled ? " cancelled" : ""}`} style={{ borderLeftColor: type?.color ?? "#888" }} onClick={() => setOpen(s)}>
                       <span className="session-time">{timeFormat.format(new Date(s.startAt))}</span>
                       <strong>{type?.name ?? t("schedule.class")}</strong>
                       <small>{staff.get(s.instructorId)?.fullName ?? "—"} · {rooms.get(s.roomId)?.name ?? "—"}</small>
@@ -291,6 +292,7 @@ function SessionDialog({ session, canChange, onClose }: { session: Session; canC
         <dt>{t("schedule.field.spots")}</dt><dd>{session.capacity}</dd>
         <dt>{t("schedule.detail.status")}</dt><dd><span className={`pill ${cancelled ? "pill-warn" : "pill-good"}`}>{t(STATUS_LABEL[session.status])}</span></dd>
       </dl>
+      {!cancelled ? <BookingsPanel session={session} /> : null}
       <p>{t("schedule.detail.onlyThis")}</p>
       {update.error ? <Alert tone="error">{String((update.error as Error).message)}</Alert> : null}
       {restoreError ? <Alert tone="error">{restoreError}</Alert> : null}

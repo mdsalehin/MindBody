@@ -212,3 +212,13 @@ export async function prepareBooking() {
   }
   return { sessions: made, people, passName: pack?.name ?? "" };
 }
+
+// Flow Fitness is a gym; the booking chapter shows it as a class studio (FR-SET-01: the type can
+// change without losing data) and puts it back afterwards.
+export async function setStudioType(type) {
+  const blocks = await ownerClient();
+  const col = blocks.data.collection("Studio", { fields: ["studioId", "businessType"] });
+  const studio = (await col.list({ pageNo: 1, pageSize: 1, filter: { studioId: STUDIO } })).data.getStudios.items[0];
+  if (studio && studio.businessType !== type) await col.update(studio.ItemId, { businessType: type });
+  return studio?.businessType;
+}
