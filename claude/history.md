@@ -1,5 +1,15 @@
 # Mindbody — history (newest first)
 
+## 2026-11-25 — Bangla and English name search (FR-EASY-09)
+- `src/features/members/nameMatch.ts`: each word is reduced to a consonant skeleton.
+  - Bangla letters map to Latin consonants; English goes through sh→s, ph→f, bh/v→b, kh→k, gh→g, ch→c, th→t, dh→d, z→j, q→k, x→ks, with vowels and w dropped, a final y dropped, and double letters collapsed.
+  - ড় ঢ় য় arrive as letter + nukta (U+09BC) after NFD and are read through a small nukta map. The first try read সুমাইয়া's য় as "j".
+  - `soundsLike(name, query)`: every query word must start a word of the name. It needs at least 2 skeleton letters for a Bangla query and 3 for English.
+  - Tests cover রহিম→Rahim, হোসেন→Hossain, চৌধুরী→Chowdhury, সুমাইয়া→Sumaiya, Shakil→শাকিল, Hosen→Hossain, and non-matches.
+- `matchesSearch` (Members, Sell, Check-in) falls back to `soundsLike` after the name, member-number and phone-digit checks. Bangla digits already worked.
+- 134 tests pass.
+- **Demo:** chapter `names` (রহিম on Members, হোসেন on Check-in). Played clean in a visible window.
+
 ## 2026-11-25 — Payment methods and bKash TrxID (FR-PAY-01, FR-SAFE-03)
 - Earlier I told the user bKash needed a merchant account. That was wrong: recording a wallet or card payment and its TrxID needs no integration. Online gateway payment (FR-PAY-02) is the M2 item that does.
 - **Schema:** Payment `trxId` (String), pushed with `data sync`.

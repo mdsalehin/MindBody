@@ -1,3 +1,4 @@
+import { soundsLike } from "./nameMatch";
 // Pure rules for members; no Blocks calls, so tests can import them.
 
 const BANGLA_DIGITS = "০১২৩৪৫৬৭৮৯";
@@ -41,7 +42,9 @@ export function matchesSearch(member: Searchable, query: string): boolean {
   if ((member.fullName ?? "").toLowerCase().includes(q)) return true;
   if ((member.memberNo ?? "").toLowerCase().includes(q)) return true;
   const digits = q.replace(/\D/g, "");
-  return digits.length >= 3 && digits === q.replace(/[\s-]/g, "") && (member.phone ?? "").replace(/\D/g, "").endsWith(digits);
+  if (digits.length >= 3 && digits === q.replace(/[\s-]/g, "")) return (member.phone ?? "").replace(/\D/g, "").endsWith(digits);
+  // FR-EASY-09: "রহিম" finds "Rahim" and "Hossain" finds "হোসেন".
+  return soundsLike(member.fullName ?? "", query);
 }
 
 /** The next member number after the highest existing one: M-0001, M-0002, … */

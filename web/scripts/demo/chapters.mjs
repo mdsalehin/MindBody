@@ -150,6 +150,23 @@ export const chapters = [
     }
   },
   {
+    name: "names",
+    title: "বাংলায় লিখলেও ইংরেজি নাম খুঁজে পায়",
+    async run(t) {
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      await t.caption("নাম বাংলায় লিখুন বা ইংরেজিতে, দুটোই চলে", "\"রহিম\" লিখলে \"Rahim\" আসে; বানান একটু আলাদা হলেও চলে।");
+      await t.menu("Members", "/members"); await t.waitFor(`!!document.querySelector('input[type=search]')`);
+      await t.type(`document.querySelector('input[type=search]')`, "রহিম"); await t.sleep(1200); await t.redraw();
+      if (!(await t.waitFor(`[...document.querySelectorAll('tr')].some(r => r.textContent.includes('Rahim'))`, 15000))) throw new Error("রহিম did not find Rahim");
+      await t.glow(`[...document.querySelectorAll('tr')].find(r => r.textContent.includes('Rahim'))`); await t.pause(5000);
+      await t.caption("দরজাতেও একই: \"হোসেন\" লিখলে Karim Hossain", "", true);
+      await t.menu("Check-in", "/check-in"); await t.waitFor(`!!document.querySelector('.checkin-search input')`);
+      await t.type(`document.querySelector('.checkin-search input')`, "হোসেন"); await t.sleep(1200); await t.redraw();
+      if (!(await t.waitFor(`[...document.querySelectorAll('.sell-matches button')].some(b => b.textContent.includes('Hossain'))`, 15000))) throw new Error("হোসেন did not find Hossain");
+      await t.glow(`[...document.querySelectorAll('.sell-matches button')].find(b => b.textContent.includes('Hossain'))`); await t.pause(5000);
+    }
+  },
+  {
     name: "passes",
     title: "পাস: মেম্বাররা যা কেনেন",
     async run(t) {
