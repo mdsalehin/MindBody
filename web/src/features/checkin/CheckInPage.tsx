@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Clock, Search, XCircle } from "lucide-react";
+import { AlertTriangle, Camera, CheckCircle2, Clock, Search, XCircle } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { PageHeader } from "../../shared/ui/PageHeader";
@@ -14,6 +14,8 @@ import type { TranslationKey } from "../../lib/i18n/dictionary";
 import { maskPhone, matchesSearch } from "../members/memberRules";
 import { toDateInput } from "../schedule/scheduling";
 import { taka } from "../sell/saleRules";
+import { QrScanner } from "./QrScanner";
+import { memberIdFromQr } from "./memberQr";
 import { hasAnyRole } from "../../lib/auth/roles";
 import { useAppRoles } from "../../lib/auth/useAppRoles";
 import { PaperDateField } from "../../shared/ui/PaperDateField";
@@ -54,6 +56,7 @@ export function CheckInPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const [paperAt, setPaperAt] = useState<string | undefined>();
+  const [scanning, setScanning] = useState(false);
   const isOwner = hasAnyRole(useAppRoles().roles, ["owner"]);
 
   const matches = useMemo(() => (query.trim().length >= 2 ? members.filter((m) => matchesSearch(m, query)).slice(0, 8) : []), [members, query]);
@@ -80,6 +83,14 @@ export function CheckInPage() {
     }
   }
 
+  // A QR card, from the camera or a USB scanner typing into the search box (FR-CHK-01).
+  const byQr = (memberId: string) => {
+    setScanning(false);
+    const found = members.find((m) => m.itemId === memberId);
+    if (found) void checkIn(found);
+    else { setQuery(""); setError(t("qr.unknown")); }
+  };
+
   function nextMember() {
     setMember(undefined); setOutcome(undefined); setError(undefined); setQuery("");
     window.setTimeout(() => searchRef.current?.focus(), 0);
@@ -99,8 +110,16 @@ export function CheckInPage() {
           <label className="search-box checkin-search">
             <Search size={20} aria-hidden="true" />
             <input ref={searchRef} type="search" autoFocus value={query} placeholder={t("checkin.searchPlaceholder")} aria-label={t("members.search")} onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter" && matches[0]) { e.preventDefault(); void checkIn(matches[0]); } }} />
+              onKeyDown={(e) => {
+                if (e.key !== "Enter") return;
+                const scanned = memberIdFromQr(query);
+                if (scanned) { e.preventDefault(); byQr(scanned); return; }
+                if (matches[0]) { e.preventDefault(); void checkIn(matches[0]); }
+              }} />
           </label>
+          <button type="button" className="icon-button qr-scan-button" onClick={() => { setError(undefined); setScanning(true); }}><Camera size={16} aria-hidden="true" /> {t("qr.scan")}</button>
+          {scanning ? <QrScanner onFound={byQr} onClose={() => setScanning(false)} /> : null}
+          {error && !member ? <Alert tone="error">{error}</Alert> : null}
           {matches.length ? (
             <ul className="sell-matches">
               {matches.map((m) => (

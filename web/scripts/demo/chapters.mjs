@@ -8,7 +8,7 @@ import path from "node:path";
 // Each chapter gets `t` (see run.mjs): caption, go, press, type, pick, glow, menu, signIn,
 // signOut, waitFor, pause, ev, byText, field.
 
-import { prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages } from "./prepare.mjs";
+import { prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages, prepareQr } from "./prepare.mjs";
 
 const OWNER = "test-owner.pulse@example.com";
 const DESK = "test-frontdesk.pulse@example.com";
@@ -465,6 +465,33 @@ export const chapters = [
       await t.menu("Cash", "/cash"); await t.waitFor(`!!document.querySelector('.cash-close')`); await t.sleep(1500); await t.redraw();
       await t.glow(`document.querySelector('.cash-expected')`);
       await t.caption("ক্যাশ জমায় শুধু নগদ গোনা হয়", "bKash-এর টাকা ড্রয়ারে থাকে না, তাই এখানে আসে না; রিপোর্টে আলাদা দেখায়।", true); await t.pause(5500);
+    }
+  },
+  {
+    name: "qr",
+    title: "QR কার্ড দিয়ে চেক-ইন",
+    async run(t) {
+      const who = await prepareQr(t.cameraFile).catch((e) => { console.log(`    QR card not ready: ${e?.message ?? e}`); return undefined; });
+      if (!who) throw new Error("could not make Karim's QR card for the camera");
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      await t.caption("প্রতিটা মেম্বারের নিজের QR কার্ড", "Members-এ নামের পাশে QR বোতাম: প্রিন্ট করে দিন, বা মেম্বার ফোনে রাখুন।");
+      await t.menu("Members", "/members"); await t.waitFor(`!!document.querySelector('input[type=search]')`);
+      await t.type(`document.querySelector('input[type=search]')`, "Karim"); await t.sleep(900); await t.redraw();
+      await t.press(`[...document.querySelectorAll('tr')].find(r => r.textContent.includes('Karim'))?.querySelector('.qr-button')`);
+      if (!(await t.waitFor(`!!document.querySelector('.qr-card img')`, 20000))) throw new Error("the QR card did not show");
+      await t.redraw(); await t.glow(`document.querySelector('.qr-card')`); await t.pause(5500);
+      await t.press(t.byText(".modal button, [role=dialog] button", "Close")); await t.sleep(800);
+
+      await t.caption("দরজায়: \"QR কার্ড স্ক্যান\", তারপর কার্ড ক্যামেরার সামনে", "নাম লিখতেও হয় না; এক মুহূর্তে চেক-ইন।");
+      await t.menu("Check-in", "/check-in"); await t.waitFor(`!!document.querySelector('.qr-scan-button')`);
+      await t.press(`document.querySelector('.qr-scan-button')`);
+      if (!(await t.waitFor(`!!document.querySelector('.checkin-result[class*="is-"]') || !!document.querySelector('.alert-error')`, 150000))) throw new Error("the camera did not read the QR card");
+      const err = await t.ev(`document.querySelector('.alert-error')?.textContent ?? ""`); if (err) throw new Error(`the app said: ${err}`);
+      await t.redraw();
+      const name = await t.ev(`document.querySelector('.checkin-who h2')?.textContent ?? ""`);
+      console.log(`    scanned: ${name}`);
+      if (!String(name).includes("Karim")) throw new Error(`scanned the wrong member: ${name}`);
+      await t.caption(`কার্ড পড়ল: ${name}`, "সবুজ হলে ঢুকলেন; আজ আগে এসে থাকলে আবার গোনা হয় না।", true); await t.pause(6000);
     }
   },
   {

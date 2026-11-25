@@ -133,3 +133,38 @@ export async function prepareFreezeRefund() {
   }
   return ready;
 }
+
+// The QR chapter: writes a member's QR card as the fake camera's video (one Y4M frame, which
+// Chrome loops). The QR modules come from qrcode and are drawn as black and white pixels.
+export async function writeCameraQr(text, file) {
+  const { default: QRCode } = await import("../../node_modules/qrcode/lib/index.js");
+  const { writeFileSync, readFileSync, existsSync } = await import("node:fs");
+  const qr = QRCode.create(text, { errorCorrectionLevel: "M" });
+  const n = qr.modules.size;
+  const W = 640, H = 480;
+  const scale = Math.floor((H - 80) / (n + 8));
+  const side = scale * (n + 8);
+  const left = Math.floor((W - side) / 2), top = Math.floor((H - side) / 2);
+  const y = Buffer.alloc(W * H, 235); // white
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    if (!qr.modules.get(r, c)) continue;
+    for (let dy = 0; dy < scale; dy++) {
+      const row = top + (r + 4) * scale + dy;
+      y.fill(16, row * W + left + (c + 4) * scale, row * W + left + (c + 5) * scale); // black
+    }
+  }
+  const chroma = Buffer.alloc((W / 2) * (H / 2), 128);
+  const video = Buffer.concat([Buffer.from(`YUV4MPEG2 W${W} H${H} F10:1 Ip A1:1 C420jpeg\nFRAME\n`), y, chroma, chroma]);
+  // Rewriting the file under a running Chrome can break its fake camera; leave it if unchanged.
+  if (existsSync(file) && readFileSync(file).equals(video)) return;
+  writeFileSync(file, video);
+}
+
+export async function prepareQr(file) {
+  const blocks = await ownerClient();
+  const members = (await blocks.data.collection("Member", { fields: ["studioId", "fullName", "status"] }).list({ pageNo: 1, pageSize: 200, filter: { studioId: STUDIO } })).data.getMembers.items;
+  const karim = members.find((m) => m.fullName.startsWith("Karim") && m.status !== "archived");
+  if (!karim) return undefined;
+  await writeCameraQr(`PULSE-M:${karim.ItemId}`, file);
+  return karim.fullName;
+}

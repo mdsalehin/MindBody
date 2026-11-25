@@ -1,4 +1,4 @@
-import { FileSpreadsheet, Pencil, Search, Ticket, UserPlus, UsersRound } from "lucide-react";
+import { FileSpreadsheet, Pencil, QrCode, Search, Ticket, UserPlus, UsersRound } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { PageHeader } from "../../shared/ui/PageHeader";
@@ -14,6 +14,7 @@ import { useMyStudio } from "../../lib/studio/StudioProvider";
 import { ImportMembersDialog } from "./ImportMembersDialog";
 import { MemberPassesDialog } from "./MemberPassesDialog";
 import { useRemove } from "../studio/removal";
+import { MemberQrCard } from "./MemberQrCard";
 import { byId, useRecordMutations, useRecords } from "../studio/model";
 import type { Member } from "../studio/model";
 import type { WithId } from "../../lib/blocks/records";
@@ -38,6 +39,8 @@ export function MembersPage() {
   const [editing, setEditing] = useState<Row | "new" | null>(() => (new URLSearchParams(window.location.search).get("new") === "1" ? "new" : null));
   const [importing, setImporting] = useState(false);
   const [passesOf, setPassesOf] = useState<Row | null>(null);
+  const [qrOf, setQrOf] = useState<Row | null>(null);
+  const studioName = useMyStudio()?.studioName ?? "";
   const all = members.data ?? [];
   const rows = useMemo(
     () => all.filter((m) => m.status !== "archived" && matchesSearch(m, query)).sort((a, b) => (a.memberNo ?? "").localeCompare(b.memberNo ?? "")),
@@ -81,12 +84,14 @@ export function MembersPage() {
             ...(canEdit ? [{ key: "edit", header: "", render: (m: Row) => (
               <span className="row-actions">
                 <button className="icon-button" onClick={() => setPassesOf(m)}><Ticket size={16} aria-hidden="true" /> {t("memberPasses.button")}</button>
+                <button className="icon-button qr-button" aria-label={t("qr.cardTitle", { name: m.fullName })} title={t("qr.cardTitle", { name: m.fullName })} onClick={() => setQrOf(m)}><QrCode size={16} /></button>
                 <button className="icon-button" aria-label={t("ui.edit", { name: m.fullName })} onClick={() => setEditing(m)}><Pencil size={16} /></button>
               </span>
             ) }] : [])
           ]}
         />
       )}
+      {qrOf ? <MemberQrCard member={qrOf} studioName={studioName} onClose={() => setQrOf(null)} /> : null}
       {passesOf ? <MemberPassesDialog member={passesOf} onClose={() => setPassesOf(null)} /> : null}
       {importing ? <ImportMembersDialog onClose={() => setImporting(false)} /> : null}
       {editing ? <MemberDialog key={editing === "new" ? "new" : editing.itemId} initial={editing === "new" ? undefined : editing} members={all} onOpen={(m) => setEditing(m)} onClose={() => setEditing(null)} /> : null}

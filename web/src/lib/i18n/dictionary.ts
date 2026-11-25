@@ -859,7 +859,17 @@ export const defaultDictionary = {
   "method.error.used": "This TrxID was already used for another payment.",
   "method.error.method": "Choose how the member paid.",
   "sell.confirmMethod": "{amount} by {method} (TrxID {trx}) from {name} ({phone}) for {pass}. Correct?",
-  "payments.confirmMethod": "{amount} by {method} (TrxID {trx}) from {name} ({phone}). Correct?"
+  "payments.confirmMethod": "{amount} by {method} (TrxID {trx}) from {name} ({phone}). Correct?",
+  "qr.scan": "Scan QR card",
+  "qr.scanTitle": "Hold the member's QR card to the camera",
+  "qr.hold": "Hold the card steady, about a hand away. A USB scanner also works: scan into the search box.",
+  "qr.notOurs": "That code is not a Pulse Studio member card.",
+  "qr.noCamera": "The camera could not be opened. Allow camera access, or search by name or phone.",
+  "qr.unknown": "This card belongs to no member of this studio (removed, or another studio).",
+  "qr.cardTitle": "QR card for {name}",
+  "qr.cardAlt": "QR code for {name}",
+  "qr.cardText": "Print it or show it on a phone. At the desk, \"Scan QR card\" reads it and checks the member in. The code holds no personal details.",
+  "qr.print": "Print"
 } as const;
 
 export type TranslationKey = keyof typeof defaultDictionary;

@@ -1,5 +1,18 @@
 # Mindbody — history (newest first)
 
+## 2026-11-25 — QR card check-in (FR-CHK-01)
+- New libraries: `qrcode` 1.5.4 (draw) and `jsqr` 1.4.0 (read camera frames, works in any browser), plus `@types/qrcode`.
+- `memberQr.ts`: a card holds `PULSE-M:<member record id>`, nothing personal. `memberIdFromQr` accepts only that shape; 1 test.
+- **Members:** a QR button per row opens `MemberQrCard`: the studio name, QR, name and member number, with Print (print CSS shows only the card).
+- **Check-in:** "Scan QR card" opens `QrScanner` (rear camera, a frame every 250 ms, jsQR) and checks in the member it finds. A USB QR scanner that types the code into the search box works too (Enter). An unknown or removed member's card says so.
+- **Bug found by the demo:** React's development double-start cancelled the first camera start, and its `play()` threw `AbortError`, which the scanner showed as "camera could not be opened". A cancelled start is now ignored, and only a real `getUserMedia` refusal shows an error, with the browser's reason (e.g. NotAllowedError).
+- **Demo runner:** Chrome gets a fake camera (`--use-fake-ui-for-media-stream --use-fake-device-for-media-stream --use-file-for-fake-video-capture=$TMPDIR/pulse-demo-camera.y4m`).
+  - `writeCameraQr` draws the QR modules into one Y4M frame (640×480) and leaves the file alone if unchanged.
+  - MJPEG didn't work; that was the scanner bug, not the format, but Y4M is kept.
+  - `prepareQr` writes Karim's card.
+- **Chapter `qr`:** show Karim's QR card, then Check-in → Scan → "Karim Hossain" checked in. Played clean in a visible window.
+- 10 keys added (864 in all), pushed. 135 tests pass.
+
 ## 2026-11-25 — Bangla and English name search (FR-EASY-09)
 - `src/features/members/nameMatch.ts`: each word is reduced to a consonant skeleton.
   - Bangla letters map to Latin consonants; English goes through sh→s, ph→f, bh/v→b, kh→k, gh→g, ch→c, th→t, dh→d, z→j, q→k, x→ks, with vowels and w dropped, a final y dropped, and double letters collapsed.

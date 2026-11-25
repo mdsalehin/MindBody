@@ -70,7 +70,12 @@ if (!(await ensureServer())) { console.error(`The app did not start at ${BASE}. 
 const CHROME = env.DEMO_CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const profile = fs.mkdtempSync((process.env.TMPDIR || "/tmp/") + "pulse-demo-");
 const debugPort = 9300 + Math.floor(Math.random() * 500);
+// A fake camera that "films" a picture file, so the QR chapter can scan a real member card.
+// The chapter writes the card into this file before opening the scanner; a blank start image keeps Chrome happy.
+const cameraFile = path.join(process.env.TMPDIR || "/tmp/", "pulse-demo-camera.y4m");
+if (!fs.existsSync(cameraFile)) { try { const { writeCameraQr } = await import("./prepare.mjs"); await writeCameraQr("PULSE-DEMO", cameraFile); } catch {} }
 const chrome = spawn(CHROME, [
+  "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${cameraFile}`,
   "--no-first-run", "--no-default-browser-check", "--disable-search-engine-choice-screen", "--disable-gpu",
   "--ignore-certificate-errors", `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`,
   "--window-size=1440,920", "--window-position=30,30", "about:blank"
@@ -126,7 +131,7 @@ const drawCaption = () => ev(`(() => {
 })()`);
 let stepNo = 0;
 const t = {
-  downloads,
+  downloads, cameraFile,
   BASE, PASSWORD: env.DEMO_PASSWORD, ev, waitFor, pause, sleep,
   /** Shows a caption; `same` keeps the step number. */
   async caption(text, sub = "", same = false) { if (!same) stepNo += 1; current = { n: String(stepNo), text, sub }; console.log(`  [${stepNo}] ${text}`); await drawCaption(); },

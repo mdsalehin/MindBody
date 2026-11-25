@@ -852,5 +852,15 @@
   "method.error.used": "এই TrxID আগেই আরেকটা টাকায় ব্যবহার হয়েছে।",
   "method.error.method": "মেম্বার কীভাবে টাকা দিলেন বাছুন।",
   "sell.confirmMethod": "{name} ({phone})-এর কাছ থেকে {pass}-এর জন্য {method}-এ {amount} (TrxID {trx})। ঠিক আছে?",
-  "payments.confirmMethod": "{name} ({phone})-এর কাছ থেকে {method}-এ {amount} (TrxID {trx})। ঠিক আছে?"
+  "payments.confirmMethod": "{name} ({phone})-এর কাছ থেকে {method}-এ {amount} (TrxID {trx})। ঠিক আছে?",
+  "qr.scan": "QR কার্ড স্ক্যান",
+  "qr.scanTitle": "মেম্বারের QR কার্ড ক্যামেরার সামনে ধরুন",
+  "qr.hold": "কার্ডটা এক হাত দূরে স্থির ধরুন। USB স্ক্যানারও চলে: খোঁজার ঘরে স্ক্যান করুন।",
+  "qr.notOurs": "এটা Pulse Studio-র মেম্বার কার্ড না।",
+  "qr.noCamera": "ক্যামেরা খোলা গেল না। ক্যামেরার অনুমতি দিন, অথবা নাম বা ফোন দিয়ে খুঁজুন।",
+  "qr.unknown": "এই কার্ড এই স্টুডিওর কোনো মেম্বারের না (সরানো হয়েছে, বা অন্য স্টুডিওর)।",
+  "qr.cardTitle": "{name}-এর QR কার্ড",
+  "qr.cardAlt": "{name}-এর QR কোড",
+  "qr.cardText": "প্রিন্ট করুন বা ফোনে দেখান। কাউন্টারে \"QR কার্ড স্ক্যান\" চাপলে পড়ে নিয়ে চেক-ইন করে। কোডে কোনো ব্যক্তিগত তথ্য নেই।",
+  "qr.print": "প্রিন্ট"
 }

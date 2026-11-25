@@ -646,3 +646,19 @@ kbd { background: hsl(var(--secondary)); border: 1px solid hsl(var(--border)); b
 .method-options { flex-wrap: wrap; }
 .method-trx { max-width: 280px; }
 .method-trx input { letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* QR card and scanner (FR-CHK-01). */
+.qr-scan-button { justify-self: start; }
+.qr-scanner { border: 1px solid hsl(var(--border)); border-radius: 12px; display: grid; gap: 8px; max-width: 420px; padding: 10px; }
+.qr-scanner-head { align-items: center; display: flex; justify-content: space-between; }
+.qr-scanner-head strong { align-items: center; display: inline-flex; gap: 6px; }
+.qr-video { background: #000; border-radius: 8px; max-height: 300px; width: 100%; }
+.qr-card { align-items: center; border: 1px dashed hsl(var(--border)); border-radius: 14px; display: grid; gap: 6px; justify-items: center; margin: 0 auto 10px; max-width: 300px; padding: 16px; }
+.qr-card img { image-rendering: pixelated; }
+.qr-placeholder { background: hsl(var(--secondary)); border-radius: 8px; height: 240px; width: 240px; }
+.qr-card-name { font-size: 18px; font-weight: 700; }
+@media print {
+  body * { visibility: hidden; }
+  #qr-card-print, #qr-card-print * { visibility: visible; }
+  #qr-card-print { border: 1px solid #000; left: 0; position: absolute; top: 0; }
+}
