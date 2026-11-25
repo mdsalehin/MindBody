@@ -1,4 +1,4 @@
-import { FileSpreadsheet, Pencil, QrCode, Search, Ticket, UserPlus, UsersRound } from "lucide-react";
+import { Download, FileSpreadsheet, Pencil, QrCode, Search, Ticket, UserPlus, UsersRound } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { PageHeader } from "../../shared/ui/PageHeader";
@@ -18,6 +18,12 @@ import { MemberQrCard } from "./MemberQrCard";
 import { MemberAppLogin } from "./MemberAppLogin";
 import { RoadPill } from "./RoadPill";
 import { useRoads } from "./useRoads";
+import { roadMatches } from "./roadRules";
+import type { RoadFilter } from "./roadRules";
+import { useViewMode } from "../../lib/view/ViewModeProvider";
+import { columnsFor } from "../../lib/view/viewMode";
+import { downloadCsv } from "../../shared/download";
+import { toCsv } from "../reports/reportRules";
 import { byId, useRecordMutations, useRecords } from "../studio/model";
 import type { Member } from "../studio/model";
 import type { WithId } from "../../lib/blocks/records";
@@ -44,13 +50,28 @@ export function MembersPage() {
   const [passesOf, setPassesOf] = useState<Row | null>(null);
   const [qrOf, setQrOf] = useState<Row | null>(null);
   const roads = useRoads();
+  // Detailed view (FR-EASY-11): branch and Road to 5 filters, more columns, download the list.
+  const { mode, detailed } = useViewMode();
+  const [branchFilter, setBranchFilter] = useState("");
+  const [roadFilter, setRoadFilter] = useState<RoadFilter>("all");
+  const branchList = (useRecords("location").data ?? []).filter((b) => !b.isArchived);
   const studioName = useMyStudio()?.studioName ?? "";
   const all = members.data ?? [];
   const rows = useMemo(
-    () => all.filter((m) => m.status !== "archived" && matchesSearch(m, query)).sort((a, b) => (a.memberNo ?? "").localeCompare(b.memberNo ?? "")),
-    [all, query]
+    () => all.filter((m) => m.status !== "archived" && matchesSearch(m, query)
+      && (!detailed || ((!branchFilter || m.homeLocationId === branchFilter) && roadMatches(roads.get(m.itemId), roadFilter))))
+      .sort((a, b) => (a.memberNo ?? "").localeCompare(b.memberNo ?? "")),
+    [all, query, detailed, branchFilter, roadFilter, roads]
   );
   const phoneOf = (m: Row) => (canEdit && m.phone ? displayPhone(m.phone) : maskMemberPhone(m));
+  // A bulk action of the Detailed view: the list as shown, as a spreadsheet. Full phone numbers
+  // only for owner and front desk, as on screen.
+  function downloadList() {
+    const header = [t("members.col.no"), t("members.col.name"), t("members.col.phone"), t("staff.col.email"), t("members.col.branch"), t("members.col.joined"), t("road.col")];
+    const roadText = (m: Row) => { const r = roads.get(m.itemId); return !r || r.state === "settled" || r.state === "missed" ? "" : r.state === "done" ? t("road.done") : t("road.progress", { count: r.count }); };
+    const body = rows.map((m) => [m.memberNo, m.fullName, phoneOf(m), canEdit ? m.email : "", branches.get(m.homeLocationId)?.name ?? "", (m.joinedOn ?? "").slice(0, 10), roadText(m)]);
+    downloadCsv(`pulse-studio-members-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(header, body));
+  }
   const joined = (iso: string) => (iso ? new Date(iso).toLocaleDateString(dateLocale(language), { day: "numeric", month: "short", year: "numeric" }) : "—");
 
   return (
@@ -71,7 +92,26 @@ export function MembersPage() {
           <Search size={16} aria-hidden="true" />
           <input type="search" value={query} placeholder={t("members.searchPlaceholder")} aria-label={t("members.search")} onChange={(e) => setQuery(e.target.value)} />
         </label>
+        {detailed ? (
+          <>
+            {branchList.length > 1 ? (
+              <select className="members-filter" aria-label={t("members.filter.branch")} value={branchFilter} onChange={(e) => setBranchFilter(e.target.value)}>
+                <option value="">{t("members.filter.allBranches")}</option>
+                {branchList.map((b) => <option key={b.itemId} value={b.itemId}>{b.name}</option>)}
+              </select>
+            ) : null}
+            <select className="members-filter" aria-label={t("members.filter.road")} value={roadFilter} onChange={(e) => setRoadFilter(e.target.value as RoadFilter)}>
+              <option value="all">{t("members.filter.roadAll")}</option>
+              <option value="atRisk">{t("members.filter.roadAtRisk")}</option>
+              <option value="onRoad">{t("members.filter.roadOn")}</option>
+              <option value="done">{t("members.filter.roadDone")}</option>
+            </select>
+          </>
+        ) : null}
         <span className="muted-text">{t("members.count", { shown: rows.length, total: all.length })}</span>
+        {detailed && rows.length ? (
+          <button type="button" className="icon-button members-download" onClick={() => downloadList()}><Download size={16} aria-hidden="true" /> {t("members.download", { count: rows.length })}</button>
+        ) : null}
       </div>
       {members.error ? <Alert tone="error">{String((members.error as Error).message)}</Alert> : null}
       {rows.length === 0 && !members.isLoading ? (
@@ -79,13 +119,13 @@ export function MembersPage() {
       ) : (
         <DataTable
           rows={rows}
-          columns={[
-            { key: "no", header: t("members.col.no"), render: (m) => <span className="tabular">{m.memberNo}</span> },
-            { key: "name", header: t("members.col.name"), render: (m) => <span className="member-name"><Photo fileId={m.photoFileId} name={m.fullName} /> <strong>{m.fullName}</strong></span> },
-            { key: "phone", header: t("members.col.phone"), render: (m) => <span className="tabular">{phoneOf(m)}</span> },
-            { key: "branch", header: t("members.col.branch"), render: (m) => branches.get(m.homeLocationId)?.name ?? "—" },
-            { key: "joined", header: t("members.col.joined"), render: (m) => joined(m.joinedOn) },
-            { key: "road", header: t("road.col"), render: (m) => { const road = roads.get(m.itemId); return road ? <RoadPill road={road} /> : null; } },
+          columns={columnsFor([
+            { key: "no", header: t("members.col.no"), detailed: true, render: (m: Row) => <span className="tabular">{m.memberNo}</span> },
+            { key: "name", header: t("members.col.name"), render: (m: Row) => <span className="member-name"><Photo fileId={m.photoFileId} name={m.fullName} /> <strong>{m.fullName}</strong></span> },
+            { key: "phone", header: t("members.col.phone"), render: (m: Row) => <span className="tabular">{phoneOf(m)}</span> },
+            { key: "branch", header: t("members.col.branch"), detailed: true, render: (m: Row) => branches.get(m.homeLocationId)?.name ?? "—" },
+            { key: "joined", header: t("members.col.joined"), detailed: true, render: (m: Row) => joined(m.joinedOn) },
+            { key: "road", header: t("road.col"), render: (m: Row) => { const road = roads.get(m.itemId); return road ? <RoadPill road={road} /> : null; } },
             ...(canEdit ? [{ key: "edit", header: "", render: (m: Row) => (
               <span className="row-actions">
                 <button className="icon-button" onClick={() => setPassesOf(m)}><Ticket size={16} aria-hidden="true" /> {t("memberPasses.button")}</button>
@@ -93,7 +133,7 @@ export function MembersPage() {
                 <button className="icon-button" aria-label={t("ui.edit", { name: m.fullName })} onClick={() => setEditing(m)}><Pencil size={16} /></button>
               </span>
             ) }] : [])
-          ]}
+          ], mode)}
         />
       )}
       {qrOf ? <MemberQrCard member={qrOf} studioName={studioName} onClose={() => setQrOf(null)} /> : null}
@@ -108,6 +148,9 @@ const GENDERS = ["", "female", "male", "other"] as const;
 
 function MemberDialog({ initial, members, onOpen, onClose }: { initial?: Row; members: Row[]; onOpen: (m: Row) => void; onClose: () => void }) {
   const { t } = useT();
+  // Simple view: 5 boxes (photo, name, phone, email, branch). Gender and notes are in Detailed;
+  // notes already written stay visible so nothing is hidden from the desk.
+  const { detailed } = useViewMode();
   const { create, update } = useRecordMutations("member");
   const remove = useRemove();
   const branches = (useRecords("location").data ?? []).filter((b) => !b.isArchived);
@@ -147,11 +190,11 @@ function MemberDialog({ initial, members, onOpen, onClose }: { initial?: Row; me
         <FormField label={t("members.col.name")} required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
         <FormField label={t("members.col.phone")} type="tel" required placeholder="01712-345678" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
         <FormField label={t("staff.col.email")} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-        <SelectField label={t("members.field.gender")} value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })}
-          options={GENDERS.map((g) => ({ value: g, label: t(g ? `members.gender.${g}` as const : "members.gender.none") }))} />
+        {detailed ? <SelectField label={t("members.field.gender")} value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })}
+          options={GENDERS.map((g) => ({ value: g, label: t(g ? `members.gender.${g}` as const : "members.gender.none") }))} /> : null}
         <SelectField label={t("members.col.branch")} value={form.homeLocationId} onChange={(e) => setForm({ ...form, homeLocationId: e.target.value })}
           options={branches.map((b) => ({ value: b.itemId, label: b.name }))} />
-        <FormField label={t("members.field.notes")} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+        {detailed || initial?.notes ? <FormField label={t("members.field.notes")} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /> : null}
         {problem ? <Alert tone="error">{problem}</Alert> : null}
         {duplicate ? (
           <Alert tone="warn">

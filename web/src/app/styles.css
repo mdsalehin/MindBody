@@ -714,3 +714,9 @@ kbd { background: hsl(var(--secondary)); border: 1px solid hsl(var(--border)); b
 .checkin-who .road-pill { margin-top: 6px; }
 .at-risk { display: grid; gap: 8px; margin-top: 16px; }
 .at-risk h2 { align-items: center; display: flex; font-size: 17px; gap: 8px; margin: 0; }
+
+/* Simple / Detailed switch (FR-EASY-11) */
+.view-switch { gap: 6px; font-weight: 600; }
+.view-switch.detailed { color: var(--accent, #0f766e); }
+.members-bar .members-filter { height: 38px; border-radius: 8px; border: 1px solid var(--border, #d4d4d8); padding: 0 10px; background: var(--surface, #fff); color: inherit; }
+@media (max-width: 880px) { .view-switch span { display: none; } }

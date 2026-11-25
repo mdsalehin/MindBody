@@ -1011,6 +1011,66 @@ export const chapters = [
     }
   },
   {
+    name: "views",
+    title: "সহজ আর বিস্তারিত দেখা: এক চাপে বদল",
+    async run(t) {
+      const rumana = await prepareRoad();
+      if (!rumana) throw new Error("the demo member Rumana is missing");
+      if (await t.ev(`!!document.querySelector('.portal')`)) await t.signOut();
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      const mode = () => t.ev(`document.querySelector('.view-switch')?.classList.contains('detailed') ? "detailed" : "simple"`);
+      const headers = () => t.ev(`[...document.querySelectorAll('thead th')].length`);
+      await t.menu("Members", "/members"); await t.waitFor(`document.querySelectorAll('tbody tr').length > 0`, 60000);
+      if ((await mode()) === "detailed") { await t.press(`document.querySelector('.view-switch')`); await t.sleep(800); }
+      await t.redraw(); await t.glow(`document.querySelector('.view-switch')`);
+      await t.caption("নতুনরা শুরু করেন \"সহজ\" দেখায়", "শুধু রোজ যা লাগে: নাম, ফোন, ৫-এর পথ আর বোতাম।"); await t.pause(4500);
+      const simpleCols = await headers();
+      if (simpleCols > 5 || (await t.ev(`!!document.querySelector('.members-filter, .members-download')`))) throw new Error(`Simple shows too much (${simpleCols} columns)`);
+      await t.glow(`document.querySelector('thead')`); await t.pause(3500);
+      await t.press(t.byText("button", "Add member")); await t.waitFor(`!!document.querySelector('[role=dialog]')`);
+      const simpleBoxes = await t.ev(`document.querySelectorAll('[role=dialog] .form-field, [role=dialog] .photo-picker').length`);
+      if (simpleBoxes > 5) throw new Error(`the Simple member form shows ${simpleBoxes} boxes`);
+      await t.glow(`document.querySelector('[role=dialog]')`);
+      await t.caption(`নতুন মেম্বারের ফর্মে ${String(simpleBoxes).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d])}টা ঘর`, "ছবি, নাম, ফোন, email আর শাখা। লিঙ্গ আর নোট আছে \"বিস্তারিত\"-এ।"); await t.pause(4500);
+      await t.key("Escape"); await t.sleep(600);
+      if (await t.ev(`!!document.querySelector('[role=dialog]')`)) await t.press(t.byText("[role=dialog] button", "Cancel"));
+
+      await t.press(`document.querySelector('.view-switch')`); await t.sleep(1000); await t.redraw();
+      if ((await mode()) !== "detailed") throw new Error("the switch did not turn on Detailed");
+      const detailedCols = await headers();
+      console.log(`    columns: simple ${simpleCols}, detailed ${detailedCols}`);
+      if (detailedCols <= simpleCols) throw new Error("Detailed shows no extra columns");
+      await t.glow(`document.querySelector('.members-bar')`);
+      await t.caption("\"বিস্তারিত\": সব কলাম, ফিল্টার আর তালিকা নামানো", "মেম্বার নম্বর, শাখা, যোগ দেওয়ার দিন; শাখা আর ৫-এর পথ দিয়ে ছাঁকা।"); await t.pause(5500);
+
+      await t.ev(`(() => { const el = [...document.querySelectorAll('.members-filter')].find(s => s.querySelector('option[value=atRisk]')); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, 'atRisk'); el.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+      await t.sleep(900); await t.redraw();
+      const shown = await t.ev(`[...document.querySelectorAll('tbody tr')].map(r => r.textContent).join("|")`);
+      if (!shown.includes("Rumana")) throw new Error("the drifting-away filter does not show Rumana");
+      await t.glow(`[...document.querySelectorAll('tbody tr')].find(r => r.textContent.includes('Rumana'))`);
+      await t.caption("শুধু \"নতুন, সরে যাচ্ছেন\"", "আজ কাকে ফোন করবেন, এক তালিকায়।"); await t.pause(5000);
+
+      const before = new Set(fs.readdirSync(t.downloads));
+      await t.press(`document.querySelector('.members-download')`);
+      await t.sleep(3000);
+      const got = fs.readdirSync(t.downloads).filter((f) => !before.has(f) && f.startsWith("pulse-studio-members-") && f.endsWith(".csv"));
+      if (!got.length) throw new Error("the member list did not download");
+      const csv = fs.readFileSync(path.join(t.downloads, got[0]), "utf8");
+      console.log(`    downloaded ${got[0]}: ${csv.trim().split(/\r?\n/).length - 1} member(s)`);
+      if (!csv.includes("Rumana")) throw new Error("the downloaded list misses Rumana");
+      await t.caption("তালিকাটা Excel ফাইলে নামানো হলো", "যা স্ক্রিনে দেখছেন ঠিক সেটাই।"); await t.pause(4000);
+
+      await t.ev(`location.reload(), 1`); await t.sleep(1500);
+      await t.waitFor(`document.querySelectorAll('tbody tr').length > 0`, 60000); await t.sleep(800); await t.redraw();
+      if ((await mode()) !== "detailed") throw new Error("Detailed was not remembered after reload");
+      await t.caption("পাতা আবার খুললেও \"বিস্তারিত\" থাকে", "যেটা বেছে নেন, সেটাই মনে রাখে।"); await t.pause(3500);
+
+      await t.press(`document.querySelector('.view-switch')`); await t.sleep(900); await t.redraw();
+      if ((await mode()) !== "simple" || (await headers()) !== simpleCols) throw new Error("back to Simple failed");
+      await t.caption("আবার \"সহজ\"-এ ফেরা: এক চাপে", "নতুন স্টাফের জন্য এটাই ভালো।"); await t.pause(4500);
+    }
+  },
+  {
     name: "help",
     title: "প্রতিটা পাতায় \"?\" সাহায্য",
     async run(t) {

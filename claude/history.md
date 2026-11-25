@@ -1,5 +1,22 @@
 # Mindbody — history (newest first)
 
+## 2026-11-25 — M2.4c: Simple and Detailed views (FR-EASY-11)
+- A switch in the top bar ("Simple" / "Detailed", one click). New users start in **Simple**. The choice is kept in this browser (`localStorage` key `pulse:view-mode`), like the language and the sidebar. Code: `src/lib/view/viewMode.ts` (`readViewMode`, `columnsFor`, 2 tests), `ViewModeProvider.tsx`, `app/layout/ViewModeSwitch.tsx`.
+- **Simple:**
+  - Members list: name, phone, Road to 5, buttons (4 columns).
+  - Add/edit member form: 5 boxes (photo, name, phone, email, branch). Notes already written stay visible.
+  - Activity: day filter only.
+- **Detailed:**
+  - Members list adds member no., branch and joined, plus filters for branch (when there is more than one) and Road to 5 (everyone / new, drifting away / on the road / reached 5).
+  - Bulk action: "Download list (N)" saves the shown members as CSV. Full phone and email only for owner and front desk.
+  - Forms add gender and notes; Activity adds the person and kind filters.
+- `shared/download.ts` (`downloadCsv`) now serves both Reports and Members. `roadMatches` filter rule plus 1 test. 18 texts (EN + BN) pushed to Blocks. 159 app tests and `npm run lint` pass.
+- **Demo:** new `views` chapter, passed in a visible window:
+  - Simple shows 4 columns and Detailed 7; the Simple form has 5 boxes.
+  - "New, drifting away" shows Rumana; the downloaded CSV holds 1 member (her).
+  - Detailed is still on after a reload; switching back to Simple works.
+- **Demo trouble on the way:** the first two runs stopped with "Chrome did not answer" on a click, and the next two had Chrome windows closing at once (even at sign-in). Chrome on its own was fine, and the earlier `road` chapter then passed as a control. Each page opened directly in Detailed drew fine (members 7 s, activity 11 s, today 7 s). After that, every run passed. Cause not proven; it looks like a passing machine/Chrome problem, not the app.
+
 ## 2026-11-25 — M2.4b: Road to 5 (FR-COM-03)
 - A new member who comes 5 times in their first 30 days tends to stay. `roadTo5(joinedOn, visits, now)` in `features/members/roadRules.ts` gives on-road / done / missed / settled, the count, days away, and **at risk** (on the road and away 7+ days, counted from the last visit or from joining). Visits are check-ins that let the member in. 3 tests.
 - **App:**

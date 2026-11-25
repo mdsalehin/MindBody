@@ -1,4 +1,5 @@
 import { Download } from "lucide-react";
+import { downloadCsv } from "../../shared/download";
 import { useMemo, useState } from "react";
 import { PageHeader } from "../../shared/ui/PageHeader";
 import { DataTable } from "../../shared/ui/DataTable";
@@ -17,14 +18,7 @@ import type { PeriodKind } from "./reportRules";
 
 const KINDS: PeriodKind[] = ["day", "week", "month"];
 
-function download(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
-  const link = Object.assign(document.createElement("a"), { href: url, download: name });
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 2000);
-}
+const download = downloadCsv;
 
 // The owner's numbers (FR-REP-01): income by method, check-ins, active members and each
 // person's cash against their cash closes, for a day, a week or a month. Plus "Export all"

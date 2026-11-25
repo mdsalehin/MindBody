@@ -25,3 +25,14 @@ export function roadTo5(joinedOn: string | null | undefined, visits: readonly st
   const daysAbsent = Math.floor((now - last) / DAY);
   return { state: "on-road", count, daysAbsent, atRisk: daysAbsent >= NUDGE_AFTER_DAYS };
 }
+
+export type RoadFilter = "all" | "atRisk" | "onRoad" | "done";
+
+/** The Detailed view's Road to 5 filter on the Members list. */
+export function roadMatches(road: Road | undefined, filter: RoadFilter): boolean {
+  if (filter === "all") return true;
+  if (!road) return false;
+  if (filter === "atRisk") return road.atRisk;
+  if (filter === "onRoad") return road.state === "on-road";
+  return road.state === "done";
+}

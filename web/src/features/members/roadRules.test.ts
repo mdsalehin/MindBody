@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { roadTo5 } from "./roadRules";
+import { roadMatches, roadTo5 } from "./roadRules";
 
 const NOW = Date.parse("2026-11-25T06:00:00Z");
 const ago = (d: number) => new Date(NOW - d * 86_400_000).toISOString();
@@ -18,5 +18,15 @@ describe("Road to 5 (FR-COM-03)", () => {
     expect(roadTo5(ago(40), [ago(39), ago(38)], NOW)).toMatchObject({ state: "missed", count: 2, atRisk: false });
     expect(roadTo5(ago(400), [], NOW).state).toBe("settled");
     expect(roadTo5(null, [], NOW).state).toBe("settled");
+  });
+  it("filters the Members list by road", () => {
+    const away = roadTo5(ago(9), [], NOW);
+    const done = roadTo5(ago(9), [ago(5), ago(4), ago(3), ago(2), ago(1)], NOW);
+    expect(roadMatches(away, "atRisk")).toBe(true);
+    expect(roadMatches(away, "onRoad")).toBe(true);
+    expect(roadMatches(done, "onRoad")).toBe(false);
+    expect(roadMatches(done, "done")).toBe(true);
+    expect(roadMatches(undefined, "all")).toBe(true);
+    expect(roadMatches(undefined, "atRisk")).toBe(false);
   });
 });

@@ -10,6 +10,7 @@ import { toDateInput } from "../schedule/scheduling";
 import { taka } from "../sell/saleRules";
 import { signedTaka } from "../cash/cashRules";
 import { describe, filterLog, MONEY } from "./activityRules";
+import { useViewMode } from "../../lib/view/ViewModeProvider";
 
 const MONEY_VARS = new Set(["total", "paid", "due", "amount", "from", "to", "fee", "expected", "counted"]);
 
@@ -25,7 +26,11 @@ export function ActivityPage() {
   const [staffId, setStaffId] = useState("");
   const [kind, setKind] = useState<"all" | "money" | "staff">("all");
   const time = (iso: string) => new Date(iso).toLocaleString(dateLocale(language), day ? { hour: "numeric", minute: "2-digit" } : { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-  const shown = useMemo(() => filterLog(rows.data ?? [], { day, staffId, kind }, (iso) => toDateInput(new Date(iso))), [rows.data, day, staffId, kind]);
+  // Person and kind filters are part of the Detailed view (FR-EASY-11); Simple shows everyone.
+  const { detailed } = useViewMode();
+  const who = detailed ? staffId : "";
+  const what = detailed ? kind : "all";
+  const shown = useMemo(() => filterLog(rows.data ?? [], { day, staffId: who, kind: what }, (iso) => toDateInput(new Date(iso))), [rows.data, day, who, what]);
 
   function sentence(row: (typeof shown)[number]) {
     const { key, vars } = describe(row);
@@ -39,6 +44,7 @@ export function ActivityPage() {
       <p className="activity-lock"><ShieldCheck size={16} aria-hidden="true" /> {t("activity.locked")}</p>
       <div className="panel activity-filters">
         <FormField label={t("activity.day")} type="date" value={day} max={toDateInput(new Date())} onChange={(e) => setDay(e.target.value)} />
+        {detailed ? (<>
         <label className="form-field"><span>{t("activity.who")}</span>
           <select value={staffId} onChange={(e) => setStaffId(e.target.value)}>
             <option value="">{t("activity.everyone")}</option>
@@ -52,6 +58,7 @@ export function ActivityPage() {
             <option value="staff">{t("activity.kind.staff")}</option>
           </select>
         </label>
+        </>) : null}
         {day ? <button type="button" className="link-button" onClick={() => setDay("")}>{t("activity.allDays")}</button> : null}
       </div>
       {shown.length === 0 && !rows.isLoading ? <p className="muted-text">{t("activity.none")}</p> : (

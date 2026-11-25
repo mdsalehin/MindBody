@@ -8,6 +8,8 @@ import { Shortcuts } from "./ShortcutKeys";
 import { UndoProvider } from "../../shared/undo/UndoProvider";
 import { NotificationsMenu } from "./NotificationsMenu";
 import { UserMenu } from "./UserMenu";
+import { ViewModeSwitch } from "./ViewModeSwitch";
+import { ViewModeProvider } from "../../lib/view/ViewModeProvider";
 import { useT } from "../../lib/i18n/LocalizationProvider";
 import { useAppRoles } from "../../lib/auth/useAppRoles";
 import { useMyStudio } from "../../lib/studio/StudioProvider";
@@ -52,6 +54,7 @@ export function AppShell({ activePath, children, onNavigate }: { activePath: str
 
   return (
     <UndoProvider>
+    <ViewModeProvider>
     <div className="shell">
       <aside className={collapsed ? "collapsed" : ""}>
         <div className="sidebar-header">
@@ -103,6 +106,7 @@ export function AppShell({ activePath, children, onNavigate }: { activePath: str
             </div>
           ) : null}
           <div className="topbar-spacer" />
+          <ViewModeSwitch />
           <WhatsAppHelp studio={studioName ?? ""} screen={activeItem ? t(activeItem.labelKey) : activePath} />
           <LanguageSwitcher />
           <NotificationsMenu />
@@ -112,6 +116,7 @@ export function AppShell({ activePath, children, onNavigate }: { activePath: str
         <Shortcuts allowed={items.map((item) => item.href)} onNavigate={onNavigate} />
       </div>
     </div>
+    </ViewModeProvider>
     </UndoProvider>
   );
 }
