@@ -8,7 +8,8 @@
   - Today (owner and front desk): "New members drifting away" panel with the people to call today.
 - **Server:** the notices function's new `roadNudges` sends one `road-nudge` email per member (never repeated), together with the morning reminders. Data rules: pulse-service may read CheckIn. Deployed (69 entries, 51 policies); translations pushed.
 - **Demo:** new `road` chapter. `prepareRoad()` sets Rumana Sultana's joinedOn to 9 days ago with a yopmail inbox. The first run failed because a bare "YYYY-MM-DD" in a date-time field is silently ignored by the gateway; the prep now sends a full ISO date-time and stops if the update reports errors. The app itself already saves full date-times.
-- Rerun passed: Rumana in the panel, pill "0/5" on Members, "Send reminders now" → Sent 1. NoticeLog has her `road-nudge` row, status sent. 249 app tests and tsc pass.
+- Rerun passed: Rumana in the panel, pill "0/5" on Members, "Send reminders now" → Sent 1. NoticeLog has her `road-nudge` row, status sent. 156 app tests and `npm run lint` pass.
+- **Cleanup:** I typechecked with `tsc -b`, which wrote 139 compiled `.js` files and a `tsbuildinfo` next to the sources, and that commit (b6e82aa) took them in. A follow-up commit removed them, and `.gitignore` now blocks them. Typecheck with `npm run lint` (`tsc --noEmit`) only.
 
 ## 2026-11-25 — M2.4a: instructors never receive a member's full phone (FR-SAFE-06)
 - The open item from phase 4 (the user's "option 2, later") is now done server-side with Blocks **column-level security**:

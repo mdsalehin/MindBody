@@ -5,3 +5,8 @@ dist/
 .env.*.local
 env.*
 .cert/
+
+# tsc -b output (the check is "npm run lint", tsc --noEmit)
+*.tsbuildinfo
+src/**/*.js
+vite.config.js
