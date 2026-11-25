@@ -1,5 +1,16 @@
 # Mindbody — history (newest first)
 
+## 2026-11-25 — Today page: today's numbers (FR-EASY-01, FR-REP-01)
+- The "numbers appear here from phase 5" placeholder is replaced by `TodayNumbers`, clickable tiles built from the same rules as Reports and Payments (`buildReport` for the day, `dueList`, `daysOverdue`).
+  - **Owner:** income today → Reports; check-ins (people, turned away) → Check-in; money due (members owing, how many late; yellow when any are late) → Payments; passes ending in 3 days → Members.
+  - **Front desk:** "Money I took today" (their own, all methods) → Cash; check-ins; money due. No studio income.
+- `endingSoon` in `reportRules.ts` counts members whose latest live pass ends within 3 days (cancelled, voided and archived left out); 1 test.
+- 11 keys added (878 in all), pushed. 136 tests pass.
+- **Demo:** chapter `todaynums`.
+  - Owner tiles: Income ৳300, Check-ins 1, Money due ৳1,200, ending in 3 days 1. Tapping Money due opens Payments.
+  - Desk tiles: Money I took / Check-ins / Money due.
+  - Played clean.
+
 ## 2026-11-25 — Log out on all devices (FR-ACC-06)
 - **Checked the SDK's `auth.logoutAll` first:**
   - Signed in as test-instructor four times: C and D as a control, A and B for the test.

@@ -125,3 +125,14 @@ function cell(value: unknown): string {
 export function toCsv(header: readonly string[], rows: readonly (readonly unknown[])[]): string {
   return "﻿" + [header, ...rows].map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
 }
+
+/**
+ * Members whose pass ends within `days` (and who have no later pass): the people to remind or
+ * offer a renewal today. Cancelled, voided and archived passes don't count.
+ */
+export function endingSoon(passes: readonly { memberId: string; endDate: string; status: string }[], now: number, days = 3): number {
+  const live = passes.filter((p) => !["archived", "voided", "cancelled"].includes(p.status));
+  const latest = new Map<string, number>();
+  for (const p of live) latest.set(p.memberId, Math.max(latest.get(p.memberId) ?? 0, Date.parse(p.endDate)));
+  return [...latest.values()].filter((end) => end >= now && end <= now + days * 86_400_000).length;
+}

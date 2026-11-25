@@ -6,6 +6,7 @@ import { useRecords } from "../studio/model";
 import { isSetupDone } from "../setup/setupProgress";
 import { hasAnyRole } from "../../lib/auth/roles";
 import { MessagesPanel } from "./MessagesPanel";
+import { TodayNumbers } from "./TodayNumbers";
 import { useAppRoles } from "../../lib/auth/useAppRoles";
 import type { AppRole } from "../../lib/auth/roles";
 import { useT } from "../../lib/i18n/LocalizationProvider";
@@ -79,7 +80,7 @@ export function TodayPage() {
         </div>
       ) : null}
       {isOwner ? <MessagesPanel /> : null}
-      {hasAnyRole(roles, ["owner", "frontdesk"]) ? <p className="alert alert-info">{t("today.numbersLater")}</p> : null}
+      {hasAnyRole(roles, ["owner", "frontdesk"]) && studio ? <TodayNumbers isOwner={isOwner} /> : null}
     </section>
   );
 }

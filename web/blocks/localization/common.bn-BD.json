@@ -865,5 +865,16 @@
   "qr.print": "প্রিন্ট",
   "nav.logoutAll": "সব ডিভাইস থেকে লগআউট",
   "login.everywhere": "সব ডিভাইস থেকে লগআউট হয়েছে। অন্য ফোন বা কম্পিউটার কয়েক মিনিটের মধ্যে বের হয়ে যাবে।",
-  "login.everywhereFailed": "এখানে লগআউট হয়েছে, কিন্তু অন্য ডিভাইস থেকে বের করা যায়নি। লগইন করে আবার চেষ্টা করুন, বা Owner-কে বলুন।"
+  "login.everywhereFailed": "এখানে লগআউট হয়েছে, কিন্তু অন্য ডিভাইস থেকে বের করা যায়নি। লগইন করে আবার চেষ্টা করুন, বা Owner-কে বলুন।",
+  "todayNum.income": "আজকের আয়",
+  "todayNum.payments": "{count}টা টাকা নেওয়া · চাপলে রিপোর্ট",
+  "todayNum.mine": "আজ আমি নিয়েছি",
+  "todayNum.mineNote": "নগদ, bKash, কার্ড · চাপলে ক্যাশ জমা",
+  "todayNum.visits": "আজ চেক-ইন",
+  "todayNum.visitors": "{count} জন · {away} জন ফেরত",
+  "todayNum.due": "বকেয়া",
+  "todayNum.dueCount": "{count} জনের কাছে বাকি",
+  "todayNum.late": "{count} জনের কাছে বাকি · {late} জন দেরি",
+  "todayNum.ending": "৩ দিনে পাস শেষ",
+  "todayNum.endingNote": "নবায়নের কথা মনে করিয়ে দিন"
 }

@@ -781,6 +781,28 @@ export const chapters = [
     }
   },
   {
+    name: "todaynums",
+    title: "Today পাতায় আজকের হিসাব এক নজরে",
+    async run(t) {
+      if (await t.ev(`!!document.querySelector('.brand-studio')`)) await t.signOut();
+      await t.signIn(OWNER);
+      await t.go("/", `!!document.querySelector('.today-numbers')`); await t.sleep(1500); await t.redraw();
+      const tiles = await t.ev(`[...document.querySelectorAll('.today-tile')].map(x => x.querySelector('.today-tile-head').textContent.trim() + ": " + x.querySelector('b').textContent).join(" | ")`);
+      console.log(`    owner tiles: ${tiles}`);
+      await t.glow(`document.querySelector('.today-numbers')`);
+      await t.caption("Owner সকালে খুললেই দেখেন", "আজকের আয়, কতজন এলেন, কত বকেয়া (দেরি হলে হলুদ), আর ৩ দিনে কার পাস শেষ।", true); await t.pause(6500);
+      await t.press(t.byText(".today-tile", "Money due")); await t.waitFor(`location.pathname === "/payments"`); await t.sleep(1200); await t.redraw();
+      await t.caption("চাপলেই সেই পাতায়: এখানে বকেয়ার তালিকা", "", true); await t.pause(4000);
+      await t.signOut();
+      await t.signIn(DESK);
+      await t.go("/", `!!document.querySelector('.today-numbers')`); await t.sleep(1500); await t.redraw();
+      console.log(`    desk tiles: ${await t.ev(`[...document.querySelectorAll('.today-tile')].map(x => x.querySelector('.today-tile-head').textContent.trim()).join(" | ")`)}`);
+      await t.glow(`document.querySelector('.today-numbers')`);
+      await t.caption("Front desk দেখেন নিজের হিসাব", "আজ নিজে কত টাকা নিলেন, চেক-ইন, বকেয়া। মোট আয় শুধু Owner দেখেন।", true); await t.pause(6000);
+      await t.signOut();
+    }
+  },
+  {
     name: "help",
     title: "প্রতিটা পাতায় \"?\" সাহায্য",
     async run(t) {

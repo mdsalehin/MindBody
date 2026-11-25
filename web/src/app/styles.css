@@ -662,3 +662,12 @@ kbd { background: hsl(var(--secondary)); border: 1px solid hsl(var(--border)); b
   #qr-card-print, #qr-card-print * { visibility: visible; }
   #qr-card-print { border: 1px solid #000; left: 0; position: absolute; top: 0; }
 }
+
+/* Today at a glance (FR-EASY-01, FR-REP-01). */
+.today-numbers { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin: 16px 0; }
+.today-tile { color: inherit; display: grid; gap: 4px; text-decoration: none; transition: border-color 0.15s ease, transform 0.15s ease; }
+.today-tile:hover { border-color: hsl(var(--primary)); }
+.today-tile-head { align-items: center; color: hsl(var(--muted-foreground)); display: flex; font-size: 13px; font-weight: 600; gap: 6px; }
+.today-tile b { font-size: 26px; }
+.today-tile.warn { border-color: hsl(var(--warning-fg)); }
+.today-tile.warn b { color: hsl(var(--warning-fg)); }

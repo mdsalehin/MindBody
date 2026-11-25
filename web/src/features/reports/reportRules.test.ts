@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildReport, periodOf, toCsv } from "./reportRules";
+import { buildReport, endingSoon, periodOf, toCsv } from "./reportRules";
 
 const at = (day: string, time = "10:00:00") => new Date(`${day}T${time}`).toISOString();
 
@@ -68,5 +68,19 @@ describe("CSV export (FR-REP-02)", () => {
     expect(csv).toContain('রহিম,"said ""hi"", left"');
     expect(csv).toContain("'=HYPERLINK(x),+8801712");
     expect(csv).toContain("-500,\r\n");
+  });
+});
+
+describe("passes ending soon (Today page)", () => {
+  it("counts members whose last pass ends in the next 3 days", () => {
+    const now = Date.parse("2026-11-25T06:00:00Z");
+    const day = (n: number) => new Date(now + n * 86_400_000).toISOString();
+    const passes = [
+      { memberId: "a", endDate: day(2), status: "active" },
+      { memberId: "b", endDate: day(2), status: "active" }, { memberId: "b", endDate: day(32), status: "active" },
+      { memberId: "c", endDate: day(5), status: "active" },
+      { memberId: "d", endDate: day(1), status: "cancelled" }
+    ];
+    expect(endingSoon(passes, now)).toBe(1);
   });
 });
