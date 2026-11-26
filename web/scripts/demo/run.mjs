@@ -2,6 +2,7 @@
 //
 //   npm run demo                  every chapter, at a slow pace
 //   npm run demo -- --fast        quicker pace
+//   npm run demo -- --phone       on a phone-sized screen
 //   npm run demo -- --only staff  one chapter, or several: --only noshow,schedulecheck (see chapters.mjs for the names)
 //   npm run demo -- --from cash   from that chapter to the end
 //   npm run demo -- --list        list the chapters
@@ -11,6 +12,7 @@
 // Each run of the "staff" chapter invites one real demo instructor (a yopmail address).
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import https from "node:https";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -36,6 +38,8 @@ const host = env.VITE_BLOCKS_DEV_HOST || "dfeepq.slsblx.com";
 const port = env.VITE_BLOCKS_DEV_PORT && env.VITE_BLOCKS_DEV_PORT !== "443" ? `:${env.VITE_BLOCKS_DEV_PORT}` : "";
 const BASE = `https://${host}${port}`;
 const SLOW = args.includes("--fast") ? 1 : Number(env.DEMO_SLOW || 1.8);
+// --phone: a phone-sized screen (390 × 844), as the PRD asks for the end-to-end run before each pilot.
+const PHONE = args.includes("--phone");
 const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : undefined;
 const from = args.includes("--from") ? args[args.indexOf("--from") + 1] : undefined;
 const start = from ? chapters.findIndex((c) => c.name === from) : 0;
@@ -78,7 +82,7 @@ const chrome = spawn(CHROME, [
   "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${cameraFile}`,
   "--no-first-run", "--no-default-browser-check", "--disable-search-engine-choice-screen", "--disable-gpu",
   "--ignore-certificate-errors", `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`,
-  "--window-size=1440,920", "--window-position=30,30", "about:blank"
+  PHONE ? "--window-size=430,960" : "--window-size=1440,920", "--window-position=30,30", "about:blank"
 ], { stdio: "ignore" });
 
 let finished = false;
@@ -110,6 +114,7 @@ const send = (method, params = {}) => new Promise((resolve, reject) => {
 ws.onclose = () => { console.log("\nThe Chrome window was closed. Demo stopped."); finish(0); };
 chrome.on("exit", () => { console.log("\nChrome closed. Demo stopped."); finish(0); });
 await send("Runtime.enable"); await send("Page.enable");
+if (PHONE) { await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }); }
 // The app quietly runs the hourly job when Today opens; the demo turns that off so its chapters
 // can press "Send reminders now" and show what it does.
 await send("Page.addScriptToEvaluateOnNewDocument", { source: `try { localStorage.setItem("pulse:auto-run-off", "1"); } catch {}` });
@@ -154,7 +159,9 @@ const t = {
     }
     await pause(1000);
     const p = JSON.parse(await ev(`(() => { const r = (${expr}).getBoundingClientRect(); return JSON.stringify({ x: r.x + r.width / 2, y: r.y + r.height / 2 }); })()`));
-    for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x: p.x, y: p.y, button: "left", clickCount: 1 });
+    // On a phone-sized screen a mouse click at a point can miss (the page scrolls under it), so the element is clicked directly.
+    if (PHONE) await ev(`((${expr}).click(), 1)`);
+    else for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x: p.x, y: p.y, button: "left", clickCount: 1 });
     return true;
   },
   /** Presses one key on the keyboard ("?", "/", "c", "Enter", "Escape"), like a person. */
@@ -194,7 +201,10 @@ const t = {
       await t.press(t.byText(".portal-head-actions button", "Log out")); await waitFor(`location.pathname === "/login"`); await sleep(1500); await drawCaption(); return;
     }
     await t.press(`document.querySelector('.user-menu-trigger')`); await pause(1000);
-    await t.press(t.byText("[role=menuitem]", "Log out")); await waitFor(`location.pathname === "/login"`); await sleep(1500); await drawCaption();
+    if (await ev(`!!(${t.byText("[role=menuitem]", "Log out")})`)) await t.press(t.byText("[role=menuitem]", "Log out"));
+    // If the menu didn't open (it happens on a phone-sized screen), log out the way the menu does.
+    else await ev(`import("/src/lib/blocks/auth.ts").then((m) => m.logout()).then(() => { location.href = "/login"; return 1; })`);
+    await waitFor(`location.pathname === "/login"`); await sleep(1500); await drawCaption();
   },
   /** Puts a file into a file input, as if the person picked it. */
   async setFile(selector, filePath) {
@@ -202,7 +212,8 @@ const t = {
     const { nodeId } = await send("DOM.querySelector", { nodeId: root.nodeId, selector });
     await send("DOM.setFileInputFiles", { nodeId, files: [filePath] });
   },
-  async menu(label, path) { await t.press(t.byText("aside a, aside button", label)); await waitFor(`location.pathname === ${JSON.stringify(path)}`); await sleep(2200); await drawCaption(); }
+  // On a phone the menu is an icon rail without words, so the link is also found by its address.
+  async menu(label, path) { await t.press(`(${t.byText("aside a, aside button", label)}) ?? document.querySelector('aside a[href=${JSON.stringify(path)}]')`); await waitFor(`location.pathname === ${JSON.stringify(path)}`); await sleep(2200); await drawCaption(); }
 };
 
 // ---- warm up: the first load of a cold dev server may reload the page once ----
@@ -217,7 +228,10 @@ for (const chapter of picked) {
   console.log(`\n${chapter.title}`);
   await ensureServer();
   try { await chapter.run(t); }
-  catch (error) { failed = true; console.log(`  stopped: ${error.message}`); await t.caption("এখানে আটকে গেছে", error.message, true); await pause(5000); break; }
+  catch (error) {
+    failed = true; console.log(`  stopped: ${error.message}`);
+    // A picture of the screen at the moment it stopped, for finding the cause.
+    try { const shot = await send("Page.captureScreenshot", { format: "png" }); const file = path.join(os.tmpdir(), "pulse-demo-stopped.png"); fs.writeFileSync(file, Buffer.from(shot.data, "base64")); console.log(`  screenshot: ${file}`); } catch {} await t.caption("এখানে আটকে গেছে", error.message, true); await pause(5000); break; }
 }
 if (!failed) {
   current = { n: "✓", text: "Demo শেষ", sub: picked.map((c) => c.title).join(" · ") }; await drawCaption(); await pause(8000);

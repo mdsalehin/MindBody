@@ -1138,7 +1138,8 @@ export const chapters = [
         await t.caption("Tania কাল সন্ধ্যা ৬টায় ক্লাস নেন। একই সময়ে আরেকটা ক্লাস দিলে?", "");
         await t.press(t.byText("button", "Add class")); await t.waitFor(`!!document.querySelector('.day-picker')`); await t.sleep(800); await t.redraw();
         await t.pick("Class type", prep.classTypeId); await t.pick("Instructor", prep.instructorId); await t.pick("Room", prep.roomId);
-        await t.press(`[...document.querySelectorAll('.day-picker label')].find(l => l.textContent.trim() === ${JSON.stringify(prep.weekday)})`);
+        const dayLabel = `[...document.querySelectorAll('.day-picker label')].find(l => l.textContent.trim() === ${JSON.stringify(prep.weekday)})`;
+        await t.glow(dayLabel); await t.ev(`(${dayLabel}.querySelector('input').click(), 1)`); await t.sleep(500);
         for (const [label, value] of [["Start time", "18:30"], ["First date", prep.date], ["Repeat for (weeks, max 52)", "1"]]) {
           await t.ev(`(() => { const el = ${t.field(label)}.querySelector('input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
         }
@@ -1165,12 +1166,12 @@ export const chapters = [
         if (!note.includes("bookings don't come back")) throw new Error(`no note about old bookings: ${note}`);
         await t.glow(`document.querySelector('.restore-note')`);
         await t.caption("ফেরানোর আগেই জানিয়ে দেয়: আগের বুকিং ফেরে না", note, true); await t.pause(5500);
-        await t.press(t.byText(".modal-actions button", "Restore")); await t.waitFor(`!document.querySelector('.modal')`, 60000); await t.sleep(1500);
+        await t.glow(t.byText(".modal-actions button", "Restore")); await t.ev(`(${t.byText(".modal-actions button", "Restore")}.click(), 1)`); await t.waitFor(`!document.querySelector('.modal')`, 60000); await t.sleep(1500);
         if (!(await t.waitFor(`!!${card} && !${card}.classList.contains('cancelled')`, 30000))) throw new Error("the class was not restored");
         await t.redraw(); await t.glow(card); await t.caption("ক্লাস ফিরে এল", ""); await t.pause(3500);
         // Cancel it again, so the demo data stays as it was.
         await t.press(card); await t.waitFor(`!!document.querySelector('.modal')`);
-        await t.press(t.byText(".modal-actions button", "Cancel this class")); await t.waitFor(`!document.querySelector('.modal')`, 60000); await t.sleep(1000);
+        await t.ev(`(${t.byText(".modal-actions button", "Cancel this class")}.click(), 1)`); await t.waitFor(`!document.querySelector('.modal')`, 60000); await t.sleep(1000);
       } finally {
         await setStudioType("gym").catch(() => undefined);
       }

@@ -742,3 +742,11 @@ kbd { background: hsl(var(--secondary)); border: 1px solid hsl(var(--border)); b
 .studio-page-signin { margin-top: 8px; }
 .studio-link { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 0.9rem; }
 .studio-link code { background: hsl(var(--accent)); border: 1px solid hsl(var(--border)); border-radius: 6px; padding: 3px 8px; overflow-wrap: anywhere; max-width: 100%; }
+
+/* Phone-sized screens: a dialog never gets wider than the screen; its fields shrink to fit. */
+.modal > *, .modal .form-grid > * { min-width: 0; }
+.form-field input, .form-field select { max-width: 100%; min-width: 0; }
+@media (max-width: 720px) {
+  .modal-backdrop { padding: 12px; }
+  .modal { padding: 16px; }
+}
