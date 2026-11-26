@@ -406,3 +406,20 @@ export async function prepareLastSeat() {
   }
   return { sessionId, startAt: new Date(start).toISOString(), people, race };
 }
+
+// Phase 7 checks for the schedule (FR-SCH-02, -03, -05): tomorrow's 18:00 Yoga Flow with Tania
+// (from prepareBooking) to clash with, and one cancelled class tomorrow at 10:00 to restore.
+export async function prepareScheduleChecks() {
+  const prep = await prepareBooking();
+  const blocks = await ownerClient();
+  const col = blocks.data.collection("ClassSession", { fields: ["studioId", "ruleId", "classTypeId", "roomId", "instructorId", "startAt", "endAt", "status"] });
+  const savedId = (r) => /"itemId":"([^"]+)"/.exec(JSON.stringify(r ?? {}))?.[1];
+  const base = (await col.list({ pageNo: 1, pageSize: 1, filter: { studioId: STUDIO, ItemId: prep.sessions[0].id } })).data.getClassSessions.items[0];
+  const todayDhaka = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const tomorrow = new Date(Date.parse(`${todayDhaka}T12:00:00+06:00`) + DAY);
+  const ten = Date.parse(`${tomorrow.toISOString().slice(0, 10)}T10:00:00+06:00`);
+  const restoreId = savedId(await col.create({ studioId: STUDIO, ruleId: "demo-restore", classTypeId: base.classTypeId, roomId: base.roomId, instructorId: base.instructorId,
+    startAt: new Date(ten).toISOString(), endAt: new Date(ten + 3_600_000).toISOString(), capacity: 2, status: "Cancelled" }));
+  return { classTypeId: base.classTypeId, roomId: base.roomId, instructorId: base.instructorId, busyId: prep.sessions[0].id, restoreId,
+    date: tomorrow.toISOString().slice(0, 10), weekday: tomorrow.toLocaleDateString("en-US", { weekday: "short", timeZone: "Asia/Dhaka" }) };
+}

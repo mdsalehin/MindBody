@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attendWindow, bdPhone, decideBooking, decideJoin, lineNumber, portalSummary, overCapacity as overCap, decideCancel, overCapacity, pickPass, promotionMode, studioCancelEffects, waitlistOrder } from "./index.js";
+import { attendWindow, bdPhone, canFixNoShow, decideBooking, decideJoin, lineNumber, portalSummary, overCapacity as overCap, decideCancel, overCapacity, pickPass, promotionMode, studioCancelEffects, waitlistOrder } from "./index.js";
 
 const NOW = Date.parse("2026-11-25T06:00:00Z");
 const h = (n) => new Date(NOW + n * 3_600_000).toISOString();
@@ -69,12 +69,19 @@ describe("the waitlist (BR-04, FR-BKG-01, FR-BKG-03)", () => {
 
 describe("class check-in by booking (FR-CHK-03)", () => {
   const cls = { startAt: h(1), endAt: h(2), status: "Scheduled" };
-  it("opens 30 minutes before and closes 30 minutes after the class", () => {
+  it("opens 30 minutes before and closes 15 minutes after the class (BR-07)", () => {
     expect(attendWindow(cls, NOW)).toBe("too_early");
     expect(attendWindow(cls, NOW + 31 * 60_000)).toBe("open");
-    expect(attendWindow(cls, NOW + 150 * 60_000)).toBe("open");
-    expect(attendWindow(cls, NOW + 151 * 60_000)).toBe("too_late");
+    expect(attendWindow(cls, NOW + 135 * 60_000)).toBe("open");
+    expect(attendWindow(cls, NOW + 136 * 60_000)).toBe("too_late");
     expect(attendWindow({ ...cls, status: "Cancelled" }, NOW + 60 * 60_000)).toBe("cancelled");
+  });
+  it("lets staff correct a wrong no-show until 24 hours after the class (FR-CHK-05)", () => {
+    expect(canFixNoShow(cls, NOW + 135 * 60_000)).toBe(false);
+    expect(canFixNoShow(cls, NOW + 136 * 60_000)).toBe(true);
+    expect(canFixNoShow(cls, NOW + (2 + 24) * 3_600_000)).toBe(true);
+    expect(canFixNoShow(cls, NOW + (2 + 24) * 3_600_000 + 60_000)).toBe(false);
+    expect(canFixNoShow({ ...cls, status: "Cancelled" }, NOW + 3 * 3_600_000)).toBe(false);
   });
 });
 

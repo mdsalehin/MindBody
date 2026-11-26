@@ -24,7 +24,16 @@ export function sortForList<T extends { status: string; bookedAt?: string | null
 }
 
 const MIN = 60_000;
-/** Check-in by booking is open from 30 minutes before the class to 30 minutes after it ends (FR-CHK-03). */
+/** BR-07: check-in closes 15 minutes after the class ends; an unchecked place is then a no-show. */
+export const CHECKIN_CLOSES_MIN = 15;
+
+/** Check-in by booking is open from 30 minutes before the class to 15 minutes after it ends (FR-CHK-03, BR-07). */
 export function attendOpen(session: { startAt: string; endAt: string; status: string }, now: number): boolean {
-  return session.status !== "Cancelled" && now >= Date.parse(session.startAt) - 30 * MIN && now <= Date.parse(session.endAt) + 30 * MIN;
+  return session.status !== "Cancelled" && now >= Date.parse(session.startAt) - 30 * MIN && now <= Date.parse(session.endAt) + CHECKIN_CLOSES_MIN * MIN;
+}
+
+/** FR-CHK-05: after check-in closes, staff can correct a wrong no-show until 24 hours after the class ends. */
+export function canFixNoShow(session: { endAt: string; status: string }, now: number): boolean {
+  const end = Date.parse(session.endAt);
+  return session.status !== "Cancelled" && now > end + CHECKIN_CLOSES_MIN * MIN && now <= end + 24 * 60 * MIN;
 }

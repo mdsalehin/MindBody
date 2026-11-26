@@ -29,7 +29,7 @@ describe("findClashes", () => {
 
   it("flags the same room at an overlapping time", () => {
     const existing = [{ itemId: "s1", roomId: "r1", instructorId: "other", startAt: new Date(2026, 10, 16, 7, 30), endAt: new Date(2026, 10, 16, 8, 30) }];
-    expect(findClashes([monday7], "r1", "i1", existing)).toEqual([{ when: monday7.startAt, reason: "room", otherId: "s1" }]);
+    expect(findClashes([monday7], "r1", "i1", existing)).toEqual([{ when: monday7.startAt, reason: "room", otherId: "s1", busyFrom: existing[0]!.startAt, busyTo: existing[0]!.endAt }]);
   });
 
   it("flags the same instructor in another room", () => {

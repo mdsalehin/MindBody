@@ -15,6 +15,8 @@ import { createBlocksClient } from "@seliseblocks/client";
 // ---- Pure checks (tested in index.test.js) ----
 
 export const MAX_SESSIONS = 52 * 7;
+/** FR-SCH-02: a weekly rule runs for at most 52 weeks. */
+export const MAX_WEEKS = 52;
 export const MIN_MINUTES = 5;
 export const MAX_MINUTES = 240;
 
@@ -47,8 +49,10 @@ export function findClashes(sessions, roomId, instructorId, existing) {
   for (const s of sessions) {
     for (const other of existing) {
       if (other.status === "Cancelled" || !overlaps(s, other)) continue;
-      if (other.roomId === roomId) clashes.push({ startAt: s.startAt, reason: "room", otherId: other.itemId });
-      else if (other.instructorId === instructorId) clashes.push({ startAt: s.startAt, reason: "instructor", otherId: other.itemId });
+      // The busy class's own times, so the message can say "Tania 07:00–08:00 busy" (FR-SCH-03).
+      const busy = { startAt: s.startAt, otherId: other.itemId, otherStartAt: other.startAt, otherEndAt: other.endAt };
+      if (other.roomId === roomId) clashes.push({ ...busy, reason: "room" });
+      else if (other.instructorId === instructorId) clashes.push({ ...busy, reason: "instructor" });
     }
   }
   return clashes;
@@ -98,6 +102,8 @@ export default async function handler(input, ctx) {
     const sessions = (input.body?.sessions ?? []).map((s) => ({ startAt: new Date(s.startAt).toISOString(), endAt: new Date(s.endAt).toISOString() }));
     const problem = checkSessions(sessions);
     if (problem) return answer(400, { error: problem });
+    const weeks = Number(rule.weeks);
+    if (!Number.isInteger(weeks) || weeks < 1 || weeks > MAX_WEEKS) return answer(400, { error: "too_many_weeks", max: MAX_WEEKS });
 
     const room = items(await col("Room", ["capacity", "isArchived"]).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(rule.roomId ?? "") } }), "Rooms")[0];
     if (!room || room.studioId !== studioId || room.isArchived) return answer(400, { error: "bad_room" });

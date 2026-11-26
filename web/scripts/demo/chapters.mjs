@@ -8,7 +8,7 @@ import path from "node:path";
 // Each chapter gets `t` (see run.mjs): caption, go, press, type, pick, glow, menu, signIn,
 // signOut, waitFor, pause, ev, byText, field.
 
-import { MEMBER, prepareAttendance, prepareBooking, prepareMemberPortal, prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages, prepareNoShow, bookingsOf, prepareQr, prepareRoad, prepareJoin, prepareLastSeat, prepareStudioPage, setStudioType } from "./prepare.mjs";
+import { MEMBER, prepareAttendance, prepareBooking, prepareMemberPortal, prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages, prepareNoShow, bookingsOf, prepareQr, prepareRoad, prepareScheduleChecks, prepareJoin, prepareLastSeat, prepareStudioPage, setStudioType } from "./prepare.mjs";
 
 const OWNER = "test-owner.pulse@example.com";
 const DESK = "test-frontdesk.pulse@example.com";
@@ -558,10 +558,11 @@ export const chapters = [
       try {
         if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
         // The studio was just switched to class mode; reload until the menu shows Schedule.
-        for (let i = 0; i < 4; i++) {
+        // The studio type was just switched to "class studio"; reload until the app shows Schedule.
+        for (let i = 0; i < 8; i++) {
           await t.go("/", `!!document.querySelector('.today')`); await t.sleep(1500);
           if (await t.ev(`!![...document.querySelectorAll('aside a')].find(a => a.getAttribute('href') === '/schedule')`)) break;
-          await t.sleep(3000);
+          await t.sleep(3000); await t.ev(`(location.reload(), 1)`); await t.sleep(2000);
         }
         const openClass = async (id) => {
           await t.menu("Schedule", "/schedule");
@@ -1121,6 +1122,61 @@ export const chapters = [
     }
   },
   {
+    name: "schedulecheck",
+    title: "রুটিনের নিয়ম: কে কখন ব্যস্ত, ৫২ সপ্তাহ, ফিরিয়ে আনা",
+    async run(t) {
+      // Phase 7 (M2 acceptance): FR-SCH-03 names the busy time, FR-SCH-02 at most 52 weeks, FR-SCH-05 restore says old bookings don't come back.
+      const prep = await prepareScheduleChecks();
+      await setStudioType("studio");
+      try {
+        if (await t.ev(`!!document.querySelector('.portal')`)) await t.signOut();
+        if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+        await t.go("/", `!!document.querySelector('.today')`); await t.ev(`(location.reload(), 1)`); await t.waitFor(`!!document.querySelector('.today')`, 30000); await t.sleep(1500);
+        await t.menu("Schedule", "/schedule");
+        if (!(await t.waitFor(`!!document.querySelector('[data-session-id="${prep.busyId}"]')`, 90000))) throw new Error("tomorrow's class is not on the schedule");
+
+        await t.caption("Tania কাল সন্ধ্যা ৬টায় ক্লাস নেন। একই সময়ে আরেকটা ক্লাস দিলে?", "");
+        await t.press(t.byText("button", "Add class")); await t.waitFor(`!!document.querySelector('.day-picker')`); await t.sleep(800); await t.redraw();
+        await t.pick("Class type", prep.classTypeId); await t.pick("Instructor", prep.instructorId); await t.pick("Room", prep.roomId);
+        await t.press(`[...document.querySelectorAll('.day-picker label')].find(l => l.textContent.trim() === ${JSON.stringify(prep.weekday)})`);
+        for (const [label, value] of [["Start time", "18:30"], ["First date", prep.date], ["Repeat for (weeks, max 52)", "1"]]) {
+          await t.ev(`(() => { const el = ${t.field(label)}.querySelector('input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+        }
+        if (!(await t.waitFor(`/busy|in use/.test(document.querySelector('.clash-list')?.textContent ?? "")`, 15000))) throw new Error(`no clash shown: ${await t.ev(`document.querySelector('.modal')?.innerText.slice(0, 300)`)}`);
+        const said = await t.ev(`document.querySelector('.clash-list').textContent`);
+        console.log(`    clash: ${said}`);
+        if (!/\d/.test(said) || !/–/.test(said)) throw new Error(`the clash does not name the busy time: ${said}`);
+        await t.redraw(); await t.glow(`document.querySelector('.clash-list')`);
+        await t.caption("আটকে দিল, আর বলে দিল কখন ব্যস্ত", said.trim(), true); await t.pause(6000);
+
+        await t.caption("৫২ সপ্তাহের বেশি দেওয়া যায় না", "৫৩ লিখলে লাল লেখা, সেভ হয় না। server-ও একই নিয়ম মানে।");
+        await t.ev(`(() => { const el = ${t.field("Repeat for (weeks, max 52)")}.querySelector('input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, "53"); el.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+        if (!(await t.waitFor(`document.querySelector('.modal')?.innerText.includes("Weeks must be between 1 and 52")`, 10000))) throw new Error("53 weeks was not refused");
+        await t.redraw(); await t.glow(`[...document.querySelectorAll('.modal .alert-error')].pop()`); await t.pause(5000);
+        await t.press(t.byText(".modal button", "Cancel")).catch(() => undefined);
+        if (await t.ev(`!!document.querySelector('.modal')`)) await t.ev(`(document.querySelector('.modal [aria-label="Close"], .modal .icon-button')?.click(), 1)`);
+        await t.sleep(800);
+
+        await t.caption("বাতিল ক্লাস ফিরিয়ে আনা", "কাল সকাল ১০টার ক্লাস বাতিল ছিল।");
+        const card = `document.querySelector('[data-session-id="${prep.restoreId}"]')`;
+        if (!(await t.waitFor(`!!${card}`, 60000))) throw new Error("the cancelled class is not on the schedule");
+        await t.press(card); await t.waitFor(`!!document.querySelector('.restore-note')`, 15000); await t.redraw();
+        const note = await t.ev(`document.querySelector('.restore-note')?.textContent ?? ""`);
+        if (!note.includes("bookings don't come back")) throw new Error(`no note about old bookings: ${note}`);
+        await t.glow(`document.querySelector('.restore-note')`);
+        await t.caption("ফেরানোর আগেই জানিয়ে দেয়: আগের বুকিং ফেরে না", note, true); await t.pause(5500);
+        await t.press(t.byText(".modal-actions button", "Restore")); await t.waitFor(`!document.querySelector('.modal')`, 60000); await t.sleep(1500);
+        if (!(await t.waitFor(`!!${card} && !${card}.classList.contains('cancelled')`, 30000))) throw new Error("the class was not restored");
+        await t.redraw(); await t.glow(card); await t.caption("ক্লাস ফিরে এল", ""); await t.pause(3500);
+        // Cancel it again, so the demo data stays as it was.
+        await t.press(card); await t.waitFor(`!!document.querySelector('.modal')`);
+        await t.press(t.byText(".modal-actions button", "Cancel this class")); await t.waitFor(`!document.querySelector('.modal')`, 60000); await t.sleep(1000);
+      } finally {
+        await setStudioType("gym").catch(() => undefined);
+      }
+    }
+  },
+  {
     name: "road",
     title: "৫ ভিজিটের পথ: নতুন মেম্বার যেন হারিয়ে না যান",
     async run(t) {
@@ -1216,10 +1272,11 @@ export const chapters = [
       try {
         if (await t.ev(`!!document.querySelector('.portal')`)) await t.signOut();
         if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
-        for (let i = 0; i < 4; i++) {
+        // The studio type was just switched to "class studio"; reload until the app shows Schedule.
+        for (let i = 0; i < 8; i++) {
           await t.go("/", `!!document.querySelector('.today')`); await t.sleep(1500);
           if (await t.ev(`!![...document.querySelectorAll('aside a')].find(a => a.getAttribute('href') === '/schedule')`)) break;
-          await t.sleep(3000);
+          await t.sleep(3000); await t.ev(`(location.reload(), 1)`); await t.sleep(2000);
         }
         const openClass = async () => {
           await t.menu("Schedule", "/schedule");
@@ -1231,12 +1288,15 @@ export const chapters = [
         const rowOf = (name) => `[...document.querySelectorAll('.booking-row')].find(r => r.textContent.includes('${name}'))`;
 
         // Blocks can hand back the class's old time for a few seconds after the prep moved it.
+        // The class's bookings can take a few seconds to load; Blocks can also hand back the class's old time for a moment.
+        let seen = "";
         for (let i = 0; i < 4; i++) {
           await openClass();
-          if (await t.ev(`!!${rowOf("Nusrat")}?.querySelector('.no-show')`)) break;
+          if (await t.waitFor(`!!${rowOf("Nusrat")}?.querySelector('.no-show')`, 30000)) break;
+          seen = await t.ev(`(document.querySelector('.modal')?.innerText ?? "no dialog").replace(/\\s+/g, " ").slice(0, 300)`);
           await t.sleep(5000); await t.go("/", `!!document.querySelector('.today')`);
         }
-        if (!(await t.ev(`!!${rowOf("Nusrat")}?.querySelector('.no-show')`))) throw new Error(`Nusrat is not shown as Didn't come; the class shows: ${await t.ev(`document.querySelector('.bookings')?.innerText.replace(/\\s+/g, " ").slice(0, 300) ?? "no booking list"`)}`);
+        if (!(await t.ev(`!!${rowOf("Nusrat")}?.querySelector('.no-show')`))) throw new Error(`Nusrat is not shown as Didn't come; the class dialog showed: ${seen}`);
         await t.glow(rowOf("Nusrat"));
         await t.caption("২ ঘণ্টা আগে শেষ হওয়া ক্লাস", "Mim এসেছিলেন (\"এখানে\")। Nusrat বুক করেও আসেননি: লাল \"আসেননি\"।"); await t.pause(6000);
 
@@ -1256,6 +1316,20 @@ export const chapters = [
         await openClass();
         await t.glow(rowOf("Nusrat"));
         await t.caption("খাতায় পাকা হয়ে গেল: Nusrat \"আসেননি\"", "ক্রেডিট ফেরত যায় না, দেরিতে বাতিলের মতোই।"); await t.pause(5500);
+
+        // FR-CHK-05: a wrong no-show can be corrected for 24 hours after the class.
+        const fix = `${rowOf("Nusrat")}?.querySelector('.fix-no-show')`;
+        if (!(await t.waitFor(`!!${fix}`, 20000))) throw new Error("no 'Was here' button on Nusrat's no-show");
+        await t.caption("ভুল হলে ঠিক করা যায়: \"এসেছিলেন\"", "আসলে এসেছিলেন কিন্তু চেক-ইন হয়নি? ক্লাসের পর ২৪ ঘণ্টা পর্যন্ত স্টাফ ঠিক করতে পারেন।");
+        await t.glow(fix); await t.pause(3000);
+        await t.press(fix);
+        if (!(await t.waitFor(`(document.querySelector('.bookings .alert')?.textContent ?? "").includes("Corrected")`, 150000))) throw new Error(`no answer correcting: ${await t.ev(`document.querySelector('.bookings .alert')?.textContent ?? ""`)}`);
+        await t.redraw();
+        const fixed = (await bookingsOf(prep.sessionId)).find((b) => b.memberId === prep.nusrat.id)?.status;
+        console.log(`    after the fix: Nusrat ${fixed}`);
+        if (fixed !== "attended") throw new Error(`Nusrat is ${fixed} after the fix`);
+        await t.glow(`document.querySelector('.bookings .alert')`);
+        await t.caption("Nusrat এখন \"এসেছেন\"", "ভিজিট ক্লাসের দিনেই গোনা হলো, কে ঠিক করলেন তা Activity-তে থাকে।", true); await t.pause(5500);
       } finally {
         await setStudioType("gym").catch(() => undefined);
       }

@@ -74,6 +74,10 @@ describe("automatic no-show (M2.2)", () => {
     ];
     expect(noShows({ sessions, bookings, now: NOW })).toEqual(["b1"]);
   });
+  it("marks a no-show 15 minutes after the class ends (BR-07)", () => {
+    const bookings = [{ itemId: "b4", sessionId: "justEnded", status: "booked" }];
+    expect(noShows({ sessions, bookings, now: NOW + 60_000 })).toEqual(["b4"]);
+  });
 });
 
 describe("hourly run (M2.2)", () => {

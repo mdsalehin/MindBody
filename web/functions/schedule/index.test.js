@@ -7,7 +7,7 @@ describe("schedule checks (FR-SCH-03, FR-SCH-04, FR-SET-06)", () => {
   const tania = { itemId: "s1", roomId: "r1", instructorId: "tania", startAt: at(7), endAt: at(8), status: "Scheduled" };
 
   it("blocks Tania at 07:30 while she teaches 07:00–08:00", () => {
-    expect(findClashes([{ startAt: at(7, 30), endAt: at(8, 30) }], "r2", "tania", [tania])).toEqual([{ startAt: at(7, 30), reason: "instructor", otherId: "s1" }]);
+    expect(findClashes([{ startAt: at(7, 30), endAt: at(8, 30) }], "r2", "tania", [tania])).toEqual([{ startAt: at(7, 30), reason: "instructor", otherId: "s1", otherStartAt: at(7), otherEndAt: at(8) }]);
   });
 
   it("blocks the same room and allows back-to-back", () => {

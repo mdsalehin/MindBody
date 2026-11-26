@@ -15,7 +15,8 @@ export type RuleInput = {
 
 export type BookedSlot = { itemId?: string; roomId: string; instructorId: string; startAt: Date; endAt: Date };
 
-export type Clash = { when: Date; reason: "room" | "instructor"; otherId?: string };
+/** `busyFrom`–`busyTo`: the class already in that room or with that instructor (FR-SCH-03 names it). */
+export type Clash = { when: Date; reason: "room" | "instructor"; otherId?: string; busyFrom: Date; busyTo: Date };
 
 export const MAX_WEEKS = 52;
 
@@ -64,8 +65,9 @@ export function findClashes(candidates: Occurrence[], roomId: string, instructor
   for (const candidate of candidates) {
     for (const slot of existing) {
       if (!overlaps(candidate, slot)) continue;
-      if (slot.roomId === roomId) clashes.push({ when: candidate.startAt, reason: "room", otherId: slot.itemId });
-      else if (slot.instructorId === instructorId) clashes.push({ when: candidate.startAt, reason: "instructor", otherId: slot.itemId });
+      const busy = { when: candidate.startAt, otherId: slot.itemId, busyFrom: slot.startAt, busyTo: slot.endAt };
+      if (slot.roomId === roomId) clashes.push({ ...busy, reason: "room" });
+      else if (slot.instructorId === instructorId) clashes.push({ ...busy, reason: "instructor" });
     }
   }
   return clashes;

@@ -2,7 +2,8 @@
 //
 // POST book   { sessionId, memberId }  → { result: "booked" | "waitlist", bookingId, position?, passName }
 // POST cancel { bookingId }            → { result: "cancelled" | "late" | "left-waitlist", creditBack, promoted? }
-// POST attend { bookingId }            → { result: "attended" }              from 30 min before the class to 30 min after it ends (FR-CHK-03)
+// POST attend { bookingId }            → { result: "attended", fixed }       from 30 min before the class to 15 min after it ends (FR-CHK-03);
+//                                          later, up to 24 h after the end, it corrects a wrong no-show (FR-CHK-05)
 // POST walkin { sessionId, memberId }  → { result: "attended", bookingId }  book and check in at once, if a seat is free
 // POST cancelSession { sessionId }     → { cancelled, creditsBack }          owner: the studio cancels a class (BR-08)
 //
@@ -105,8 +106,17 @@ const MIN = 60_000;
 export function attendWindow(session, now) {
   if (session.status === "Cancelled") return "cancelled";
   if (now < Date.parse(session.startAt) - 30 * MIN) return "too_early";
-  if (now > Date.parse(session.endAt) + 30 * MIN) return "too_late";
+  if (now > Date.parse(session.endAt) + CHECKIN_CLOSES_MIN * MIN) return "too_late";
   return "open";
+}
+
+/** BR-07: check-in closes 15 minutes after the class ends; then an unchecked place is a no-show. */
+export const CHECKIN_CLOSES_MIN = 15;
+
+/** FR-CHK-05: staff may correct a wrong no-show until 24 hours after the class ends. */
+export function canFixNoShow(session, now) {
+  const end = Date.parse(session.endAt);
+  return session.status !== "Cancelled" && now > end + CHECKIN_CLOSES_MIN * MIN && now <= end + 24 * HOUR;
 }
 
 /** When the studio cancels a class (BR-08): every active place is cancelled, and a used credit comes back. */
@@ -370,10 +380,12 @@ export default async function handler(input, ctx) {
 
   // Class check-in by booking (FR-CHK-03): the credit was taken at booking, so nothing more is
   // charged. A CheckIn row is written too, so the day's visits count it.
-  async function markAttended(booking, session) {
-    const at = new Date().toISOString();
+  // A corrected no-show is entered later, so its visit is dated to the class (backdated).
+  async function markAttended(booking, session, late = false) {
+    const now = new Date().toISOString();
+    const at = late ? session.startAt : now;
     await write("Booking").update(booking.itemId, { status: "attended", cancelledAt: null });
-    await write("CheckIn").create({ studioId, memberId: booking.memberId, memberPassId: booking.memberPassId, locationId: "", at, byStaffId: me.itemId, result: "ok", backdated: false, enteredAt: at });
+    await write("CheckIn").create({ studioId, memberId: booking.memberId, memberPassId: booking.memberPassId, locationId: "", at, byStaffId: me.itemId, result: "ok", backdated: late, enteredAt: now });
   }
 
   if (input.path === "portal") {
@@ -420,15 +432,17 @@ export default async function handler(input, ctx) {
     const booking = await one("Booking", bookingFields, "Bookings", input.body?.bookingId);
     if (!booking || booking.studioId !== studioId) return answer(404, { error: "no_booking" });
     if (booking.status === "attended") return { result: "attended", already: true };
-    if (booking.status !== "booked") return answer(400, { error: "not_booked" });
+    if (booking.status !== "booked" && booking.status !== "no-show") return answer(400, { error: "not_booked" });
     const session = await one("ClassSession", ["startAt", "endAt", "status", "instructorId"], "ClassSessions", booking.sessionId);
     if (me.role === "instructor" && session?.instructorId !== me.itemId) return answer(403, { error: "own_class_only" });
     const window = attendWindow(session, Date.now());
-    if (window !== "open") return answer(400, { error: window });
-    await markAttended(booking, session);
+    // FR-CHK-05: after check-in closes, staff can still correct a wrong no-show for 24 hours.
+    const fixing = window === "too_late" && canFixNoShow(session, Date.now());
+    if (window !== "open" && !fixing) return answer(400, { error: window });
+    await markAttended(booking, session, fixing);
     const member = await one("Member", ["fullName"], "Members", booking.memberId);
-    await log("booking.attended", booking.itemId, { status: "booked" }, { member: member?.fullName ?? "", sessionId: session.itemId });
-    return { result: "attended" };
+    await log(fixing ? "booking.noShowFixed" : "booking.attended", booking.itemId, { status: booking.status }, { member: member?.fullName ?? "", sessionId: session.itemId });
+    return { result: "attended", fixed: fixing };
   }
 
   if (input.path === "walkin") {

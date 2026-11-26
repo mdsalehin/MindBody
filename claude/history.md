@@ -1,5 +1,16 @@
 # Mindbody — history (newest first)
 
+## 2026-11-26 — M2, Phase 7 (acceptance check): gaps found and fixed
+- **Check:** every M2 acceptance criterion in the PRD was matched to code, tests and demo chapters. Gaps fixed, PRD text only:
+  - **FR-CHK-05 / BR-07:** a no-show is written 15 minutes after the class ends (was 30); check-in closes then too (booking `attendWindow`, notices `CHECKIN_AFTER_END_MIN`, app `attendOpen`).
+  - **FR-CHK-05:** staff can correct a wrong no-show for 24 hours after the class: a "Was here" button on the row → `attend` marks it attended, the visit is backdated to the class, the log says `booking.noShowFixed`.
+  - **FR-SCH-02:** the server refuses a weekly rule over 52 weeks (`too_many_weeks`); the form already did.
+  - **FR-SCH-03:** a clash names the busy time: "Tania is busy 18:00–19:00" / "Studio A is in use 18:00–19:00".
+  - **FR-SCH-05:** a cancelled class says, before restoring, that earlier bookings don't come back.
+- Functions deployed: booking, notices, schedule. 6 texts pushed.
+- Demo: new chapter `schedulecheck` (clash with its time, 53 weeks refused, restore note, restore); chapter `noshow` now ends with "Was here" (Nusrat no-show → attended) and waits for the booking list to load (145 bookings take a few seconds). Both passed in visible Chrome. The runner takes several chapters: `--only noshow,schedulecheck`.
+- Earlier runs stopped on Blocks slowness or a closed Chrome window, not on these features.
+
 ## 2026-11-26 — M2, step 3: the last seat with 10 people at once (exit criterion, small scale)
 - **PRD:** M2 exit "100 simultaneous requests for the last spot book exactly one"; FR-BKG-01 "two people taking the last spot at once: only one gets it, the other is offered the waitlist"; FR-BKG-02 "joining shows #n in line". The user asked for 10 people instead of 100.
 - **Test (demo chapter `lastseat`, `prepareLastSeat`):** Yoga Flow tomorrow 07:00 with 2 seats, Nusrat in one; 10 demo members (Arif … Jannat, made once, notes `demo-lastseat`) each get a fresh visits pass; all 10 bookings are sent at the same moment. Checks: exactly 1 booked, 9 on the waitlist #1–#9, each told their real place, 2 places for 2 seats, only the winner's pass lost a visit. Then the owner's class list shows it.

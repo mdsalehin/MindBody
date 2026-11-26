@@ -2,7 +2,7 @@
 //
 //   npm run demo                  every chapter, at a slow pace
 //   npm run demo -- --fast        quicker pace
-//   npm run demo -- --only staff  one chapter (see chapters.mjs for the names)
+//   npm run demo -- --only staff  one chapter, or several: --only noshow,schedulecheck (see chapters.mjs for the names)
 //   npm run demo -- --from cash   from that chapter to the end
 //   npm run demo -- --list        list the chapters
 //
@@ -39,7 +39,7 @@ const SLOW = args.includes("--fast") ? 1 : Number(env.DEMO_SLOW || 1.8);
 const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : undefined;
 const from = args.includes("--from") ? args[args.indexOf("--from") + 1] : undefined;
 const start = from ? chapters.findIndex((c) => c.name === from) : 0;
-const picked = only ? chapters.filter((c) => c.name === only) : chapters.slice(Math.max(start, 0));
+const picked = only ? only.split(",").map((n) => chapters.find((c) => c.name === n)).filter(Boolean) : chapters.slice(Math.max(start, 0));
 if ((only && picked.length === 0) || (from && start < 0)) { console.error(`No chapter "${only ?? from}". Try --list.`); process.exit(1); }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

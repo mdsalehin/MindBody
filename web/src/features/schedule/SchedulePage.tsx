@@ -47,6 +47,7 @@ const SCHEDULE_ERRORS: Record<string, TranslationKey> = {
   over_capacity: "schedule.error.serverCapacity",
   holiday: "schedule.error.holiday",
   already_started: "schedule.cannotRestoreStarted",
+  too_many_weeks: "schedule.error.weeksMax",
   network: "staff.error.network",
   pending: "ui.error.pending"
 };
@@ -228,7 +229,10 @@ function AddClassDialog({ existing, holidays, defaultDate, onClose }: { existing
               <strong>{t("schedule.clash.title")}</strong>
               <ul className="clash-list">
                 {check.clashes.slice(0, 5).map((c, i) => (
-                  <li key={i}>{dayFormat.format(c.when)} {timeFormat.format(c.when)}: {c.reason === "room" ? t("schedule.clash.room") : t("schedule.clash.instructor")}</li>
+                  <li key={i}>{dayFormat.format(c.when)}: {t(c.reason === "room" ? "schedule.clash.roomBusy" : "schedule.clash.instructorBusy", {
+                    name: (c.reason === "room" ? room?.name : teachers.find((s) => s.itemId === instructorId)?.fullName) ?? "",
+                    from: timeFormat.format(c.busyFrom), to: timeFormat.format(c.busyTo)
+                  })}</li>
                 ))}
               </ul>
               {check.clashes.length > 5 ? <span>{t("schedule.clash.more", { count: check.clashes.length - 5 })}</span> : null}
@@ -312,6 +316,7 @@ function SessionDialog({ session, canChange, onClose }: { session: Session; canC
       {restoreError ? <Alert tone="error">{restoreError}</Alert> : null}
       {cancelInfo ? <Alert tone="info">{cancelInfo}</Alert> : null}
       {cancelled && started ? <p className="muted-text">{t("schedule.cannotRestoreStarted")}</p> : null}
+      {cancelled && !started && canChange ? <p className="muted-text restore-note">{t("schedule.restoreNote")}</p> : null}
       <div className="modal-actions">
         <button className="icon-button" onClick={onClose}>{t("ui.close")}</button>
         {!canChange ? null : cancelled

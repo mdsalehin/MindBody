@@ -76,10 +76,10 @@ const takaText = (n) => `BDT ${Number(n ?? 0).toLocaleString("en-IN")}`;
 const dayText = (iso, timeZone) => new Intl.DateTimeFormat("en-GB", { timeZone, day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
 
 /** The words of each email: subject, heading and message, filled into the "pulse-notice" template. */
-// M2.2: a place booked in a class whose check-in has closed (30 minutes after the end) and that was
+// M2.2: a place booked in a class whose check-in has closed (15 minutes after the end, BR-07) and that was
 // never checked in becomes "no-show". The class credit stays used, like a late cancel.
 // Classes the studio cancelled are left alone (their bookings were already cancelled).
-export const CHECKIN_AFTER_END_MIN = 30;
+export const CHECKIN_AFTER_END_MIN = 15;
 export function noShows({ sessions, bookings, now }) {
   const closed = new Set(sessions
     .filter((s) => s.status !== "Cancelled" && Date.parse(s.endAt) + CHECKIN_AFTER_END_MIN * 60_000 < now)

@@ -12,7 +12,7 @@ import { useT } from "../../lib/i18n/LocalizationProvider";
 import { useMyStudio } from "../../lib/studio/StudioProvider";
 import type { TranslationKey } from "../../lib/i18n/dictionary";
 import { maskMemberPhone, matchesSearch } from "../members/memberRules";
-import { attendOpen, cancelPreview, sortForList } from "./bookingRules";
+import { attendOpen, canFixNoShow, CHECKIN_CLOSES_MIN, cancelPreview, sortForList } from "./bookingRules";
 
 type BookingRow = Booking & WithId;
 type BookResult = { result: "booked" | "waitlist"; position: number | null; passName: string };
@@ -64,7 +64,9 @@ export function BookingsPanel({ session }: { session: ClassSession & WithId }) {
   const [cancelling, setCancelling] = useState<BookingRow | undefined>();
   const open = session.status !== "Cancelled" && Date.parse(session.startAt) > Date.now();
   // After check-in closes, a booked place nobody checked in is a no-show; the morning job writes it.
-  const closed = session.status !== "Cancelled" && Date.parse(session.endAt) + 30 * 60_000 < Date.now();
+  const closed = session.status !== "Cancelled" && Date.parse(session.endAt) + CHECKIN_CLOSES_MIN * 60_000 < Date.now();
+  // FR-CHK-05: for 24 hours after the class, staff can correct a wrong "Didn't come".
+  const fixable = canFixNoShow(session, Date.now());
   const matches = query.trim().length >= 2 ? members.filter((m) => matchesSearch(m, query)).slice(0, 6) : [];
   const name = (b: BookingRow) => memberById.get(b.memberId)?.fullName ?? "—";
 
@@ -90,8 +92,8 @@ export function BookingsPanel({ session }: { session: ClassSession & WithId }) {
     setBusy(true);
     setMessage(undefined);
     try {
-      await callFunction(BOOKING_FUNCTION_ID, "attend", { bookingId: b.itemId });
-      setMessage({ tone: "info", text: t("booking.attended", { name: name(b) }) });
+      const r = await callFunction<{ fixed?: boolean }>(BOOKING_FUNCTION_ID, "attend", { bookingId: b.itemId });
+      setMessage({ tone: "info", text: t(r.fixed ? "booking.fixedNoShow" : "booking.attended", { name: name(b) }) });
       await refresh();
     } catch (caught) {
       setMessage({ tone: "error", text: t(ERRORS[caught instanceof FunctionError ? caught.code : ""] ?? "staff.error.unknown", { name: name(b) }) });
@@ -141,7 +143,8 @@ export function BookingsPanel({ session }: { session: ClassSession & WithId }) {
       <span className="booking-actions">
         {b.status === "no-show" || (b.status === "booked" && closed) ? <span className="pill pill-bad no-show">{t("booking.noShow")}</span> : null}
         {b.status === "attended" ? <span className="pill pill-good"><CheckCircle2 size={12} aria-hidden="true" /> {t("booking.here")}</span>
-          : b.status === "booked" && canAttend && attending ? <button type="button" className="icon-button attend-button" disabled={busy} onClick={() => void attend(b)}><CheckCircle2 size={14} aria-hidden="true" /> {t("booking.checkIn")}</button> : null}
+          : b.status === "booked" && canAttend && attending ? <button type="button" className="icon-button attend-button" disabled={busy} onClick={() => void attend(b)}><CheckCircle2 size={14} aria-hidden="true" /> {t("booking.checkIn")}</button>
+          : (b.status === "no-show" || b.status === "booked") && canAttend && fixable ? <button type="button" className="icon-button fix-no-show" disabled={busy} onClick={() => void attend(b)}><CheckCircle2 size={14} aria-hidden="true" /> {t("booking.wasHere")}</button> : null}
         {canBook && open && b.status !== "attended" ? <button type="button" className="icon-button" aria-label={t("booking.cancel", { name: name(b) })} onClick={() => { setMessage(undefined); setCancelling(b); }}><X size={14} /></button> : null}
       </span>
     </li>

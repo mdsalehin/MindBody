@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attendOpen, cancelPreview, sortForList } from "./bookingRules";
+import { attendOpen, canFixNoShow, cancelPreview, sortForList } from "./bookingRules";
 
 const NOW = Date.parse("2026-11-25T06:00:00Z");
 const h = (n: number) => new Date(NOW + n * 3_600_000).toISOString();
@@ -22,10 +22,17 @@ describe("booking list and cancel preview (FR-BKG-04)", () => {
 });
 
 describe("check-in window (FR-CHK-03)", () => {
-  it("opens 30 minutes before and closes 30 minutes after", () => {
+  it("opens 30 minutes before and closes 15 minutes after (BR-07)", () => {
     const cls = { startAt: h(1), endAt: h(2), status: "Scheduled" };
     expect(attendOpen(cls, NOW)).toBe(false);
     expect(attendOpen(cls, NOW + 31 * 60_000)).toBe(true);
-    expect(attendOpen(cls, NOW + 151 * 60_000)).toBe(false);
+    expect(attendOpen(cls, NOW + 135 * 60_000)).toBe(true);
+    expect(attendOpen(cls, NOW + 136 * 60_000)).toBe(false);
+  });
+  it("offers 'Was here' for a no-show until 24 hours after the class (FR-CHK-05)", () => {
+    const cls = { startAt: h(1), endAt: h(2), status: "Scheduled" };
+    expect(canFixNoShow(cls, NOW + 135 * 60_000)).toBe(false);
+    expect(canFixNoShow(cls, NOW + 136 * 60_000)).toBe(true);
+    expect(canFixNoShow(cls, NOW + 26 * 3_600_000 + 60_000)).toBe(false);
   });
 });
