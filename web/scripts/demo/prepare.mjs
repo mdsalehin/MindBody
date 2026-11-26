@@ -338,3 +338,18 @@ export async function prepareStudioPage() {
   const passes = (await blocks.data.collection("PassType", { fields: ["studioId", "name", "isActive"] }).list({ pageNo: 1, pageSize: 100, filter: { studioId: STUDIO } })).data.getPassTypes.items;
   return { name: studio.name, logoUrl, pass: passes.find((p) => p.isActive !== false)?.name ?? "", sessions: booking.sessions };
 }
+
+// FR-ACC-05 chapter: the desk already created this member (phone + email, no login yet). Signing up
+// on the studio link with the same phone and email links the new login to her. Fresh each run.
+export async function prepareJoin(stamp) {
+  const blocks = await ownerClient();
+  const col = blocks.data.collection("Member", { fields: ["studioId", "memberNo"] });
+  const all = (await col.list({ pageNo: 1, pageSize: 1000, filter: { studioId: STUDIO } })).data.getMembers.items;
+  const highest = all.reduce((max, m) => Math.max(max, Number(/^M-(\d+)$/.exec(m.memberNo ?? "")?.[1] ?? 0)), 0);
+  const phone = `+88017${stamp.slice(-8).padStart(8, "0")}`;
+  const member = { studioId: STUDIO, memberNo: `M-${String(highest + 1).padStart(4, "0")}`, fullName: "Sadia Islam", phone, phoneLast4: phone.slice(-4),
+    email: `pulse-join-${stamp}@yopmail.com`, joinedOn: new Date().toISOString(), status: "active", userId: "" };
+  const r = await col.create(member);
+  if (!/"itemId":"[^"]+"/.test(JSON.stringify(r ?? {}))) throw new Error(`desk member not created: ${JSON.stringify(r).slice(0, 200)}`);
+  return { ...member, localPhone: `0${phone.slice(4)}` };
+}

@@ -1,5 +1,19 @@
 # Mindbody — history (newest first)
 
+## 2026-11-26 — M2, step 2: client self sign-up on the studio link (FR-ACC-05)
+- **PRD text:** "Client self sign-up on studio link: phone (unique per studio), optional email." Acceptance: the account is created and linked to any member the desk already created; the client sees only this studio's data. OTP is cut by the feedback, so Blocks' email activation link confirms the account; that makes the email needed.
+- **Blocks settings:** sign-up on (email and password), new users get roles `clouduser, member`. Data rule: Member write and edit now also allow `pulse-service`, so the booking function can link or create the member. The user ran `blocks data sync --yes` (the safety check refuses it for me).
+- **Studio page** (`/studio/<id>`): a Sign up section (`JoinForm`) with name, mobile and email → `auth.signup` (the phone is kept on the IAM account) → "We emailed … a link". The studio id is kept in this browser (`joinStudio.ts`) until the first login.
+- **booking function, `portal`:** if the login has no member yet, it reads the person's own profile (`iam.me`: phone, email, name) and runs `decideJoin`:
+  - same phone in the studio, same email, no login yet → link (`userId`);
+  - same phone with another email → `phone_taken`; that phone already has a login → `phone_has_login` (both say "ask the desk");
+  - nobody with that phone → a new member (next M-number) in the studio of the link;
+  - each link or creation is written to the AuditLog.
+- After login the member's own page opens directly: no approval, no second form.
+- 5 new tests (170 in all); 13 texts (992 keys), pushed.
+- **Demo chapter `join`:** the desk's member Sadia (made fresh each run) signs up on the studio link, opens the yopmail activation link, sets a password, signs in and sees "Hello, Sadia Islam · M-0054": linked to the desk's record. Passed in visible Chrome. The new-member path is covered by the unit tests.
+- Probe account `pulse-probe-1126a@yopmail.com` deactivated.
+
 ## 2026-11-26 — M2, step 1: the studio's own page (FR-COM-04)
 - **PRD text:** the studio link shows its colours, logo, schedule and prices without login; no other studio is advertised there (API "DG: Studio (public)").
 - **Data:** Blocks "Public" read (accessLevel 2) on Studio, ClassType, ClassSession and PassType (`PUBLIC_READ` in `scripts/build-data-rules.mjs`). Write and edit stay under the role policies. **The user ran `blocks data sync --yes` themselves**, because the safety check wouldn't let me open tables to the public.

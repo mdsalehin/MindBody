@@ -6,6 +6,7 @@ import { dateLocale } from "../../lib/i18n/format";
 import { LanguageSwitcher } from "../../app/layout/LanguageSwitcher";
 import { taka } from "../sell/saleRules";
 import type { ClassSession, ClassType, PassType, Studio } from "../studio/model";
+import { JoinForm } from "./JoinForm";
 import { passesOnSale, upcomingClasses } from "./studioPageRules";
 import type { PageClass } from "./studioPageRules";
 
@@ -91,6 +92,8 @@ export function StudioPage({ studioId }: { studioId: string }) {
                 </ul>
               )}
             </section>
+
+            <JoinForm studioId={studioId} />
           </>
         ) : null}
       </main>

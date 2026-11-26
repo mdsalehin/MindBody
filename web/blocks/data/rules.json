@@ -1558,7 +1558,7 @@
     {
       "schemaName": "Member",
       "policyName": "Member-write",
-      "policyDescription": "write allowed for: owner, frontdesk",
+      "policyDescription": "write allowed for: owner, frontdesk, pulse-service",
       "policyType": 0,
       "operation": 1,
       "priority": 1,
@@ -1581,6 +1581,14 @@
             "rightSource": 2,
             "rightOperand": "frontdesk",
             "staticValue": "frontdesk"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
           }
         ],
         "nestedGroups": []
@@ -1589,7 +1597,7 @@
     {
       "schemaName": "Member",
       "policyName": "Member-edit",
-      "policyDescription": "edit allowed for: owner, frontdesk",
+      "policyDescription": "edit allowed for: owner, frontdesk, pulse-service",
       "policyType": 0,
       "operation": 2,
       "priority": 1,
@@ -1612,6 +1620,14 @@
             "rightSource": 2,
             "rightOperand": "frontdesk",
             "staticValue": "frontdesk"
+          },
+          {
+            "leftSource": 0,
+            "leftOperand": "Roles",
+            "operator": 6,
+            "rightSource": 2,
+            "rightOperand": "pulse-service",
+            "staticValue": "pulse-service"
           }
         ],
         "nestedGroups": []

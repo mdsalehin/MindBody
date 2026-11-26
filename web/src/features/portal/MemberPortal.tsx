@@ -5,6 +5,7 @@ import { Alert } from "../../shared/ui/Alert";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { LanguageSwitcher } from "../../app/layout/LanguageSwitcher";
 import { BOOKING_FUNCTION_ID, callFunction, FunctionError } from "../../lib/blocks/functions";
+import { forgetJoinStudio, joinStudio } from "../public/joinStudio";
 import { useT } from "../../lib/i18n/LocalizationProvider";
 import { dateLocale } from "../../lib/i18n/format";
 import type { TranslationKey } from "../../lib/i18n/dictionary";
@@ -30,6 +31,9 @@ const ERRORS: Record<string, TranslationKey> = {
   session_closed: "booking.error.closed",
   started: "booking.error.closed",
   no_member_link: "portal.error.noLink",
+  phone_taken: "portal.error.phoneTaken",
+  phone_has_login: "portal.error.phoneHasLogin",
+  no_phone: "portal.error.noPhone",
   network: "staff.error.network",
   pending: "ui.error.pending"
 };
@@ -42,7 +46,12 @@ export function MemberPortal({ onNavigate }: { onNavigate: (path: string) => voi
   const { t, language } = useT();
   const { logout } = useAuth();
   const queryClient = useQueryClient();
-  const portal = useQuery({ queryKey: ["portal"], queryFn: () => callFunction<Portal>(BOOKING_FUNCTION_ID, "portal", {}), retry: 1 });
+  const portal = useQuery({ queryKey: ["portal"], queryFn: async () => {
+    // FR-ACC-05: the first visit after signing up on a studio link sends that studio along.
+    const data = await callFunction<Portal>(BOOKING_FUNCTION_ID, "portal", joinStudio() ? { studioId: joinStudio() } : {});
+    forgetJoinStudio();
+    return data;
+  }, retry: 1 });
   const [pending, setPending] = useState<Pending | undefined>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "info" | "error"; text: string } | undefined>();

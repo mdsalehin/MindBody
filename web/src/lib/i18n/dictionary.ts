@@ -984,7 +984,20 @@ export const defaultDictionary = {
   "studioPage.linkLabel": "Your studio's page (opens without login):",
   "studioPage.open": "Open",
   "studioPage.copy": "Copy",
-  "studioPage.copied": "Copied"
+  "studioPage.copied": "Copied",
+  "studioPage.join": "Sign up",
+  "studioPage.joinLead": "Sign up to book classes and see your pass on your phone.",
+  "studioPage.joinName": "Your name",
+  "studioPage.joinPhone": "Mobile number",
+  "studioPage.joinEmail": "Email",
+  "studioPage.joinSending": "Signing up…",
+  "studioPage.joinSent": "We emailed {email} a link. Open it, set your password, then sign in.",
+  "studioPage.joinBadPhone": "Enter an 11-digit mobile number starting with 01.",
+  "studioPage.joinFailed": "Sign up didn't go through. Please try again.",
+  "studioPage.signIn": "Sign in",
+  "portal.error.phoneTaken": "This mobile number is already a member here with another email. Please ask the desk.",
+  "portal.error.phoneHasLogin": "This mobile number already has a login here. Sign in with that account, or ask the desk.",
+  "portal.error.noPhone": "Your account has no mobile number. Please ask the desk."
 } as const;
 
 export type TranslationKey = keyof typeof defaultDictionary;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attendWindow, decideBooking, portalSummary, decideCancel, overCapacity, pickPass, promotionMode, studioCancelEffects, waitlistOrder } from "./index.js";
+import { attendWindow, bdPhone, decideBooking, decideJoin, portalSummary, decideCancel, overCapacity, pickPass, promotionMode, studioCancelEffects, waitlistOrder } from "./index.js";
 
 const NOW = Date.parse("2026-11-25T06:00:00Z");
 const h = (n) => new Date(NOW + n * 3_600_000).toISOString();
@@ -110,5 +110,29 @@ describe("the member's own page (M2.3)", () => {
     expect(out.due).toBe(300);
     expect(out.classes.map((c) => [c.sessionId, c.seatsLeft, c.myStatus, c.position])).toEqual([["s1", 1, "booked", null], ["s2", 0, "waitlist", 1]]);
     expect(out.classes[0].instructor).toBe("Tania Rahman");
+  });
+});
+
+describe("self sign-up on the studio link (FR-ACC-05)", () => {
+  const desk = { itemId: "m1", studioId: "s1", phone: "+8801712345678", email: "Rina@example.com", status: "active", userId: "" };
+  it("reads a Bangladesh mobile in any usual form", () => {
+    expect(bdPhone("01712-345678")).toBe("+8801712345678");
+    expect(bdPhone("+880 1712 345678")).toBe("+8801712345678");
+    expect(bdPhone("12345")).toBe("");
+  });
+  it("links the member the desk already created when phone and email match", () => {
+    expect(decideJoin({ members: [desk], phone: desk.phone, email: "rina@example.com", studioId: "s1" })).toEqual({ link: desk });
+  });
+  it("creates a new member when nobody in the studio has the phone", () => {
+    expect(decideJoin({ members: [], phone: desk.phone, email: "x@example.com", studioId: "s1" })).toEqual({ create: true });
+    expect(decideJoin({ members: [desk], phone: desk.phone, email: "x@example.com", studioId: "s2" })).toEqual({ create: true });
+  });
+  it("keeps the phone unique per studio", () => {
+    expect(decideJoin({ members: [desk], phone: desk.phone, email: "other@example.com", studioId: "s1" })).toEqual({ error: "phone_taken" });
+    expect(decideJoin({ members: [{ ...desk, userId: "u9" }], phone: desk.phone, email: desk.email, studioId: "s1" })).toEqual({ error: "phone_has_login" });
+  });
+  it("needs a phone, and a studio link for someone new", () => {
+    expect(decideJoin({ members: [], phone: "", email: "x@example.com", studioId: "s1" })).toEqual({ error: "no_phone" });
+    expect(decideJoin({ members: [], phone: desk.phone, email: "x@example.com", studioId: "" })).toEqual({ error: "no_member_link" });
   });
 });

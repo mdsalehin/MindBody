@@ -25,7 +25,8 @@ const TABLES = {
   ScheduleRule: [STAFF, OWNER],
   ClassSession: [[...STAFF, ...SERVICE], OWNER],
   Holiday: [STAFF, OWNER],
-  Member: [["owner", "frontdesk", "instructor", ...SERVICE], DESK],
+  // FR-ACC-05: the booking function links or creates the member of a client who signed up on the studio link.
+  Member: [["owner", "frontdesk", "instructor", ...SERVICE], [...DESK, ...SERVICE]],
   // [read, write, edit]; edit defaults to write, and [] means nobody may edit.
   // MemberPass: the owner also writes (Excel import, adding a holiday to running passes).
   MemberPass: [[...DESK, ...SERVICE], [...SERVICE, "owner"]],

@@ -8,7 +8,7 @@ import path from "node:path";
 // Each chapter gets `t` (see run.mjs): caption, go, press, type, pick, glow, menu, signIn,
 // signOut, waitFor, pause, ev, byText, field.
 
-import { MEMBER, prepareAttendance, prepareBooking, prepareMemberPortal, prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages, prepareNoShow, bookingsOf, prepareQr, prepareRoad, prepareStudioPage, setStudioType } from "./prepare.mjs";
+import { MEMBER, prepareAttendance, prepareBooking, prepareMemberPortal, prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages, prepareNoShow, bookingsOf, prepareQr, prepareRoad, prepareJoin, prepareStudioPage, setStudioType } from "./prepare.mjs";
 
 const OWNER = "test-owner.pulse@example.com";
 const DESK = "test-frontdesk.pulse@example.com";
@@ -1011,6 +1011,56 @@ export const chapters = [
       if (!(await t.waitFor(`document.querySelector('.studio-page-prices')?.innerText.includes(${JSON.stringify(prep.pass)})`, 30000))) throw new Error("prices are missing");
       await t.glow(`document.querySelector('.studio-page-prices')`); await t.pause(5000);
       if (await t.ev(`!!document.querySelector('.brand-studio, .portal, input[type=password]')`)) throw new Error("the page asked for a login");
+    }
+  },
+  {
+    name: "join",
+    title: "মেম্বার নিজে sign up করেন: স্টুডিওর লিংক থেকে",
+    async run(t) {
+      // FR-ACC-05: a fresh yopmail address each run (public test inbox, made-up person).
+      const stamp = new Date().toISOString().slice(2, 16).replace(/[-T:]/g, "");
+      const sadia = await prepareJoin(stamp);
+      const inbox = sadia.email.split("@")[0];
+      if (await t.ev(`!!document.querySelector('.brand-studio, .portal')`)) await t.signOut().catch(() => undefined);
+
+      await t.caption("স্টুডিওর লিংক খুললেন Sadia", `ডেস্ক আগেই তাঁকে মেম্বার করেছিল (${sadia.memberNo}), কিন্তু লগইন ছিল না।`);
+      await t.go("/studio/demo-flow-fitness", `!!document.querySelector('.studio-page-join-form')`);
+      await t.ev(`(document.querySelector('.studio-page-join').scrollIntoView({ block: "center" }), 1)`); await t.sleep(800); await t.redraw(); await t.pause(3000);
+      await t.caption("নিজে sign up: নাম, মোবাইল, ইমেইল", "");
+      await t.type(`document.querySelectorAll('.studio-page-join-form input')[0]`, sadia.fullName);
+      await t.type(`document.querySelectorAll('.studio-page-join-form input')[1]`, sadia.localPhone);
+      await t.type(`document.querySelectorAll('.studio-page-join-form input')[2]`, sadia.email);
+      await t.press(`document.querySelector('.studio-page-join-form button[type=submit]')`);
+      if (!(await t.waitFor(`!!document.querySelector('.studio-page-join .alert-info, .studio-page-join .alert')`, 40000))) throw new Error("sign-up did not answer");
+      if (await t.ev(`!!document.querySelector('.studio-page-join .alert-error')`)) throw new Error(await t.ev(`document.querySelector('.studio-page-join .alert-error').innerText`));
+      await t.redraw(); await t.glow(`document.querySelector('.studio-page-join')`); await t.pause(5000);
+
+      await t.caption("Sadia-র inbox (yopmail): লিংক খুলে password দেওয়া", "");
+      const mailLink = `(() => { const d = document.querySelector('#ifmail')?.contentDocument; return [...(d?.querySelectorAll('a') ?? [])].map(a => a.href).find(h => /activ|verif|password|code=/i.test(h)) ?? ''; })()`;
+      let link = "";
+      for (let i = 0; i < 8 && !link; i++) {
+        await t.ev(`(location.href = "https://yopmail.com/?${inbox}", 1)`); await t.sleep(7000); await t.redraw();
+        link = await t.ev(mailLink);
+      }
+      if (!link) throw new Error(`no activation link in ${inbox}: ${await t.ev(`document.querySelector('#ifmail')?.contentDocument?.body?.innerText?.slice(0, 300) ?? document.body.innerText.slice(0, 200)`)}`);
+      await t.pause(3000);
+      await t.ev(`(location.href = ${JSON.stringify(link)}, 1)`);
+      if (!(await t.waitFor(`document.querySelectorAll('input[type=password]').length > 0`, 40000))) throw new Error(`activation page has no password box: ${await t.ev(`location.href + ' / ' + document.body.innerText.slice(0, 200)`)}`);
+      await t.sleep(1500); await t.redraw();
+      const boxes = await t.ev(`document.querySelectorAll('input[type=password]').length`);
+      for (let i = 0; i < boxes; i++) await t.type(`document.querySelectorAll('input[type=password]')[${i}]`, t.PASSWORD, true);
+      await t.press(`document.querySelector('button[type=submit]') ?? [...document.querySelectorAll('button')].find(b => /activ|set|save|confirm|submit/i.test(b.textContent))`);
+      if (!(await t.waitFor(`location.origin === ${JSON.stringify(t.BASE)} || /success|activated|log ?in/i.test(document.body.innerText)`, 60000))) throw new Error(`activation did not finish: ${await t.ev(`location.href + ' / ' + document.body.innerText.slice(0, 200)`)}`);
+      await t.sleep(2000); await t.redraw(); await t.pause(3000);
+
+      await t.caption("নিজের password দিয়ে লগইন", "আর কোনো ফর্ম নেই: সরাসরি নিজের পাতা।");
+      // Blocks sometimes refuses the very first sign-in for a few seconds after activation.
+      await t.signIn(sadia.email).catch(async () => { await t.sleep(20000); await t.signIn(sadia.email); });
+      if (!(await t.waitFor(`(document.querySelector('.portal-head')?.innerText ?? "").includes(${JSON.stringify(sadia.memberNo)})`, 150000)))
+        throw new Error(`not linked to ${sadia.memberNo}: ${await t.ev("location.pathname + ' / ' + document.body.innerText.slice(0, 300)")}`);
+      await t.redraw(); await t.glow(`document.querySelector('.portal-head')`);
+      await t.caption(`"Hello, Sadia Islam · ${sadia.memberNo}"`, "ডেস্কের খোলা মেম্বারের সাথেই জোড়া লাগল (একই ফোন আর ইমেইল)। শুধু এই স্টুডিওর ক্লাস আর পাস দেখেন।", true); await t.pause(7000);
+      await t.signOut().catch(() => undefined);
     }
   },
   {

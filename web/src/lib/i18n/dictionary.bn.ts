@@ -986,5 +986,18 @@ export const bnDictionary: Record<TranslationKey, string> = {
   "studioPage.linkLabel": "আপনার স্টুডিওর পাতা (লগইন ছাড়াই খোলে):",
   "studioPage.open": "খুলুন",
   "studioPage.copy": "কপি",
-  "studioPage.copied": "কপি হয়েছে"
+  "studioPage.copied": "কপি হয়েছে",
+  "studioPage.join": "Sign up করুন",
+  "studioPage.joinLead": "Sign up করে ফোন থেকেই ক্লাস বুক করুন আর নিজের পাস দেখুন।",
+  "studioPage.joinName": "আপনার নাম",
+  "studioPage.joinPhone": "মোবাইল নম্বর",
+  "studioPage.joinEmail": "ইমেইল",
+  "studioPage.joinSending": "Sign up হচ্ছে…",
+  "studioPage.joinSent": "{email}-এ একটা লিংক পাঠিয়েছি। লিংক খুলে পাসওয়ার্ড দিন, তারপর sign in করুন।",
+  "studioPage.joinBadPhone": "০১ দিয়ে শুরু ১১ সংখ্যার মোবাইল নম্বর দিন।",
+  "studioPage.joinFailed": "Sign up হয়নি। আবার চেষ্টা করুন।",
+  "studioPage.signIn": "Sign in",
+  "portal.error.phoneTaken": "এই মোবাইল নম্বরে এখানে অন্য ইমেইলে একজন মেম্বার আছেন। ডেস্কে বলুন।",
+  "portal.error.phoneHasLogin": "এই মোবাইল নম্বরের লগইন এখানে আগেই আছে। সেই অ্যাকাউন্টে sign in করুন, বা ডেস্কে বলুন।",
+  "portal.error.noPhone": "আপনার অ্যাকাউন্টে মোবাইল নম্বর নেই। ডেস্কে বলুন।"
 };

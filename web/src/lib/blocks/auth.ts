@@ -89,6 +89,21 @@ export async function requestPasswordReset(email: string): Promise<boolean> {
   }
 }
 
+/**
+ * FR-ACC-05: a client signs up on a studio's link. IAM creates the account (role "member", set in
+ * the project's sign-up settings) and emails an activation link where they choose a password.
+ * The phone is kept on the account; on first login the booking function links or creates the member.
+ */
+export async function signUp(input: { fullName: string; phone: string; email: string }): Promise<boolean> {
+  const parts = input.fullName.trim().split(/\s+/);
+  try {
+    const response = (await blocksClient.auth.signup({ email: input.email.trim(), firstName: parts[0] ?? "", lastName: parts.slice(1).join(" "), phoneNumber: input.phone })) as { isSuccess?: boolean } | undefined;
+    return response?.isSuccess !== false;
+  } catch {
+    return false;
+  }
+}
+
 // Passed to createBlocksClient as the `accessToken` resolver: returns the cached
 // token when it's still fresh, otherwise refreshes it. Resolves to undefined in
 // the cookie flow (nothing cached, nothing to refresh); the SDK still sends the

@@ -7,7 +7,8 @@
 // POST cancelSession { sessionId }     → { cancelled, creditsBack }          owner: the studio cancels a class (BR-08)
 //
 // POST memberAccess { memberId }       → { userId }                          owner/desk: give a member their own login (M2.3)
-// POST portal {}                       → the member's own page data           members only
+// POST portal { studioId? }             → the member's own page data           members only; the first call after
+//                                          signing up on a studio link links or creates the member (FR-ACC-05)
 //
 // Instructors may only use `attend`, and only for their own classes. Members (role "member")
 // may only use `portal`, `book` (for themselves) and `cancel` (their own places): they have no
@@ -124,6 +125,31 @@ export function portalSummary({ member, passes, types, bookings, sessions, class
   };
 }
 
+/** A Bangladesh mobile number as "+8801XXXXXXXXX" (same rule as the app's normalizePhone), or "". */
+export function bdPhone(input) {
+  const digits = String(input ?? "").replace(/[\s\-().]/g, "");
+  const local = digits.startsWith("+880") ? `0${digits.slice(4)}` : digits.startsWith("880") ? `0${digits.slice(3)}` : digits;
+  return /^01[3-9]\d{8}$/.test(local) ? `+88${local}` : "";
+}
+
+/**
+ * FR-ACC-05: a client who signed up on a studio's link logs in for the first time. Their phone is
+ * unique per studio, so a member the desk already created with this phone is theirs: it is linked
+ * when the sign-up email is the one the desk wrote down. Otherwise a new member is created in the
+ * studio whose link they used. `members` are the live members with this phone.
+ */
+export function decideJoin({ members, phone, email, studioId }) {
+  if (!phone) return { error: "no_phone" };
+  const sameEmail = (m) => String(m.email ?? "").trim().toLowerCase() === String(email ?? "").trim().toLowerCase();
+  const here = studioId ? members.filter((m) => m.studioId === studioId) : members;
+  const found = here.find((m) => m.status !== "archived");
+  if (found) {
+    if (found.userId) return { error: "phone_has_login" };
+    return sameEmail(found) ? { link: found } : { error: "phone_taken" };
+  }
+  return studioId ? { create: true } : { error: "no_member_link" };
+}
+
 // ---- Blocks calls ----
 
 const answer = (statusCode, body) => ({ statusCode, body });
@@ -170,6 +196,39 @@ export default async function handler(input, ctx) {
   if (isMember) {
     self = items(await asService.data.collection("Member", { fields: ["studioId", "fullName", "memberNo", "status", "email", "userId"] }).list({ pageNo: 1, pageSize: 5, filter: { userId: ctx.context.userId } }), "Members")
       .find((m) => m.studioId && m.studioId !== "rule-test" && m.status !== "archived");
+    if (!self && input.path === "portal") {
+      // FR-ACC-05: first login after signing up on a studio's link. The phone and email come from
+      // the person's own IAM profile (given at sign-up); the studio from the link they used.
+      const profile = await asCaller.iam.me().catch(() => undefined);
+      const user = profile?.data ?? profile ?? {};
+      const phone = bdPhone(user.phoneNumber);
+      const email = String(user.email ?? "").trim().toLowerCase();
+      let joinStudio = String(input.body?.studioId ?? "").trim();
+      if (joinStudio) {
+        const studio = items(await asService.data.collection("Studio", { fields: ["studioId", "isActive"] }).list({ pageNo: 1, pageSize: 1, filter: { studioId: joinStudio } }), "Studios")[0];
+        if (!studio || studio.isActive === false) joinStudio = "";
+      }
+      const members = phone ? items(await asService.data.collection("Member", { fields: ["studioId", "fullName", "memberNo", "status", "email", "phone", "userId"] }).list({ pageNo: 1, pageSize: 50, filter: { phone } }), "Members").filter((m) => m.studioId !== "rule-test") : [];
+      const join = decideJoin({ members, phone, email, studioId: joinStudio });
+      if (join.error) return answer(join.error === "no_member_link" ? 403 : 409, { error: join.error });
+      const memberRows = asService.data.collection("Member", { fields: ["studioId"] });
+      if (join.link) {
+        await memberRows.update(join.link.itemId, { userId: ctx.context.userId });
+        self = { ...join.link, userId: ctx.context.userId };
+      } else {
+        const numbers = await listAll(asService.data.collection("Member", { fields: ["studioId", "memberNo"] }), { studioId: joinStudio }, "Members");
+        const highest = numbers.reduce((max, m) => Math.max(max, Number(/^M-(\d+)$/.exec(m.memberNo ?? "")?.[1] ?? 0)), 0);
+        const row = { studioId: joinStudio, memberNo: `M-${String(highest + 1).padStart(4, "0")}`, fullName: [user.firstName, user.lastName].filter(Boolean).join(" ").trim() || email,
+          phone, phoneLast4: phone.slice(-4), email, joinedOn: new Date().toISOString(), status: "active", userId: ctx.context.userId };
+        const id = savedId(await memberRows.create(row));
+        if (!id) return answer(500, { error: "join_failed" });
+        self = { ...row, itemId: id };
+      }
+      await asService.data.collection("AuditLog", { fields: ["studioId"] }).create({
+        studioId: self.studioId, actorStaffId: "", action: join.link ? "member.selfLinked" : "member.selfSignup", entity: "Member", entityId: self.itemId,
+        before: "", after: JSON.stringify({ member: self.fullName, memberNo: self.memberNo }), at: new Date().toISOString()
+      });
+    }
     if (!self) return answer(403, { error: "no_member_link" });
     me = { itemId: "", role: "member", studioId: self.studioId, fullName: self.fullName };
   } else {
