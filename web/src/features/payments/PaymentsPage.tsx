@@ -87,12 +87,12 @@ export function PaymentsPage() {
           <DataTable
             rows={rows}
             columns={[
-              { key: "receipt", header: t("payments.col.receipt"), render: (p) => <span className="tabular">{p.receiptNo}</span> },
+              { key: "receipt", detailed: true, header: t("payments.col.receipt"), render: (p) => <span className="tabular">{p.receiptNo}</span> },
               { key: "time", header: t("payments.col.time"), render: (p) => time(p.receivedAt) },
               { key: "member", header: t("members.col.name"), render: (p) => members.get(p.memberId)?.fullName ?? "—" },
               { key: "amount", header: t("payments.col.amount"), render: (p) => <span className={`tabular ${p.status === "voided" ? "voided" : ""} ${p.amount < 0 ? "refund-amount" : ""}`}>{p.amount < 0 ? `−${taka(-p.amount)}` : taka(p.amount)}</span> },
               { key: "method", header: t("sell.method"), render: (p) => <span>{t(`method.${p.method || "cash"}` as TranslationKey)}{p.trxId ? <small className="muted-text tabular"> · {p.trxId}</small> : null}</span> },
-              { key: "by", header: t("payments.col.by"), render: (p) => staff.get(p.receivedByStaffId)?.fullName ?? "—" },
+              { key: "by", detailed: true, header: t("payments.col.by"), render: (p) => staff.get(p.receivedByStaffId)?.fullName ?? "—" },
               { key: "status", header: t("staff.col.status"), render: (p) => p.status === "voided"
                 ? <span className="pill pill-neutral" title={p.voidReason}>{t("payments.voided")}: {p.voidReason}</span>
                 : p.kind === "refund" ? <span className="pill pill-bad" title={p.note ?? ""}>{t("payments.refund")}: {p.note}</span>

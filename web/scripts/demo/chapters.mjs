@@ -1261,6 +1261,18 @@ export const chapters = [
       await t.press(`document.querySelector('.view-switch')`); await t.sleep(900); await t.redraw();
       if ((await mode()) !== "simple" || (await headers()) !== simpleCols) throw new Error("back to Simple failed");
       await t.caption("আবার \"সহজ\"-এ ফেরা: এক চাপে", "নতুন স্টাফের জন্য এটাই ভালো।"); await t.pause(4500);
+
+      // FR-EASY-11: in Simple no page's table has more than 5 columns.
+      await t.caption("\"সহজ\" দেখায় কোনো পাতায় ৫টার বেশি ঘর নেই", "Payments, Staff, Cash, Passes: বাড়তি কলাম শুধু \"বিস্তারিত\"-এ।");
+      for (const path of ["/payments", "/staff", "/cash", "/passes"]) {
+        await t.go(path, `!!document.querySelector('main')`);
+        if (!(await t.waitFor(`document.querySelectorAll('table thead th').length > 0`, 45000))) { console.log(`    ${path}: no table (no rows yet)`); continue; }
+        await t.sleep(600); await t.redraw();
+        const most = await t.ev(`Math.max(...[...document.querySelectorAll('table')].map((tb) => tb.querySelectorAll('thead th').length))`);
+        console.log(`    ${path}: at most ${most} columns in Simple`);
+        if (most > 5) throw new Error(`${path} shows ${most} columns in Simple`);
+        await t.glow(`document.querySelector('table')`); await t.pause(1800);
+      }
     }
   },
   {

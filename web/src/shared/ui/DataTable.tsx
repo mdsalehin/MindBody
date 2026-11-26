@@ -1,8 +1,13 @@
+import { useViewMode } from "../../lib/view/ViewModeProvider";
+import { columnsFor } from "../../lib/view/viewMode";
 import type { ReactNode } from "react";
 
-export type Column<T> = { key: string; header: ReactNode; render: (row: T) => ReactNode };
+/** `detailed`: shown only in the Detailed view (FR-EASY-11: Simple keeps at most 5 columns). */
+export type Column<T> = { key: string; header: ReactNode; render: (row: T) => ReactNode; detailed?: boolean };
 
-export function DataTable<T>({ columns, rows }: { columns: Column<T>[]; rows: T[] }) {
+export function DataTable<T>({ columns: all, rows }: { columns: Column<T>[]; rows: T[] }) {
+  const { mode } = useViewMode();
+  const columns = columnsFor(all, mode);
   return (
     <div className="table-shell">
       <table>

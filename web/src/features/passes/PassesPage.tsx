@@ -58,9 +58,9 @@ export function PassesPage() {
           columns={[
             { key: "name", header: t("passes.col.name"), render: (p) => <strong>{p.name}</strong> },
             { key: "price", header: t("passes.col.price"), render: (p) => <span className="tabular">{taka(p.price)}</span> },
-            { key: "covers", header: t("passes.col.covers"), render: (p) => t(p.coversClasses ? "passes.covers.classes" : "passes.covers.gym") },
+            { key: "covers", detailed: true, header: t("passes.col.covers"), render: (p) => t(p.coversClasses ? "passes.covers.classes" : "passes.covers.gym") },
             { key: "uses", header: t("passes.col.uses"), render: uses },
-            { key: "extras", header: t("passes.col.extras"), render: (p) => extras(p) || "—" },
+            { key: "extras", detailed: true, header: t("passes.col.extras"), render: (p) => extras(p) || "—" },
             { key: "status", header: t("staff.col.status"), render: (p) => <span className={`pill ${p.isActive === false ? "pill-neutral" : "pill-good"}`}>{t(p.isActive === false ? "passes.status.stopped" : "passes.status.selling")}</span> },
             ...(isOwner ? [{
               key: "actions", header: "", render: (p: Row) => (

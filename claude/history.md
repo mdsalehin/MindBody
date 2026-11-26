@@ -1,5 +1,15 @@
 # Mindbody — history (newest first)
 
+## 2026-11-26 — M2, Phase 7: Simple view keeps every table at 5 columns or fewer (FR-EASY-11)
+- PRD: "Simple never shows more than 5 boxes on a page." Only Members followed it.
+- `DataTable` now hides columns marked `detailed: true` in the Simple view, so any page just marks its extra columns. Marked:
+  - Payments: Receipt, By;
+  - Staff: Email, Teaches;
+  - Cash: Note;
+  - Passes: Covers.
+- Demo chapter `views` now also opens Payments, Staff, Cash and Passes in Simple and checks at most 5 columns each. Passed in visible Chrome (5, 5, 5, 5). 177 tests pass.
+- **Phase 7 is done:** every M2 acceptance criterion in the PRD now has its code and a test or demo chapter.
+
 ## 2026-11-26 — M2, Phase 7 (acceptance check): gaps found and fixed
 - **Check:** every M2 acceptance criterion in the PRD was matched to code, tests and demo chapters. Gaps fixed, PRD text only:
   - **FR-CHK-05 / BR-07:** a no-show is written 15 minutes after the class ends (was 30); check-in closes then too (booking `attendWindow`, notices `CHECKIN_AFTER_END_MIN`, app `attendOpen`).

@@ -73,8 +73,8 @@ export function StaffPage() {
             { key: "name", header: t("staff.col.name"), render: (s) => <strong>{s.fullName}</strong> },
             { key: "role", header: t("staff.col.role"), render: (s) => (ROLE_LABEL[s.role] ? t(ROLE_LABEL[s.role]) : s.role) },
             { key: "status", header: t("staff.col.status"), render: (s) => <span className={`pill ${s.status === "disabled" ? "pill-neutral" : "pill-good"}`}>{s.status === "disabled" ? t("staff.status.disabled") : t("staff.status.active")}</span> },
-            { key: "teach", header: t("staff.col.teaches"), render: (s) => (s.canTeach ? t("ui.yes") : t("ui.no")) },
-            { key: "email", header: t("staff.col.email"), render: (s) => s.email },
+            { key: "teach", detailed: true, header: t("staff.col.teaches"), render: (s) => (s.canTeach ? t("ui.yes") : t("ui.no")) },
+            { key: "email", detailed: true, header: t("staff.col.email"), render: (s) => s.email },
             { key: "phone", header: t("staff.col.phone"), render: (s) => s.phone },
             {
               key: "actions", header: "", render: (s) => (

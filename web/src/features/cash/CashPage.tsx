@@ -129,7 +129,7 @@ export function CashPage() {
             { key: "diff", header: t("cash.col.diff"), render: (d) => d.difference === 0
               ? <span className="pill pill-good">{t("cash.match")}</span>
               : <span className="pill pill-bad tabular">{signedTaka(d.difference)}</span> },
-            { key: "note", header: t("cash.col.note"), render: (d) => d.note || "—" }
+            { key: "note", detailed: true, header: t("cash.col.note"), render: (d) => d.note || "—" }
           ]}
         />
       )}
