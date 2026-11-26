@@ -1,5 +1,14 @@
 # Mindbody — history (newest first)
 
+## 2026-11-26 — M2, step 3: the last seat with 10 people at once (exit criterion, small scale)
+- **PRD:** M2 exit "100 simultaneous requests for the last spot book exactly one"; FR-BKG-01 "two people taking the last spot at once: only one gets it, the other is offered the waitlist"; FR-BKG-02 "joining shows #n in line". The user asked for 10 people instead of 100.
+- **Test (demo chapter `lastseat`, `prepareLastSeat`):** Yoga Flow tomorrow 07:00 with 2 seats, Nusrat in one; 10 demo members (Arif … Jannat, made once, notes `demo-lastseat`) each get a fresh visits pass; all 10 bookings are sent at the same moment. Checks: exactly 1 booked, 9 on the waitlist #1–#9, each told their real place, 2 places for 2 seats, only the winner's pass lost a visit. Then the owner's class list shows it.
+- **Found and fixed:**
+  - Two people were both told "#6" (and later "#1") in line. Each re-read happened before the other's place was saved.
+  - Worse risk in the same code: the seat went by `bookedAt`, the request's own start time. The data showed one request that started first but was saved second, so 3 people could have kept places in a 2-seat class.
+  - Fix: **first saved, first served.** Seats and the line are ordered by Blocks' own save time (`CreatedDate`): a place another request can't see yet was saved after it, so it always comes later. `savedAt`, `overCapacity`, `waitlistOrder`, new `lineNumber` (the reply's number is counted after saving). The app's bookings list uses the same order (`sortForList`).
+- Results: before the fix, 1 of 2 runs failed on the line number. After it, both runs that reached the bookings passed every check (winners Chandan, then Arif). Four later runs stopped before the bookings were sent, all on Blocks slowness: sign-in got no answer, the schedule took over 30 s (the wait is now 90 s), and twice "fetch failed". 4 new tests (174 in all).
+
 ## 2026-11-26 — M2, step 2: client self sign-up on the studio link (FR-ACC-05)
 - **PRD text:** "Client self sign-up on studio link: phone (unique per studio), optional email." Acceptance: the account is created and linked to any member the desk already created; the client sees only this studio's data. OTP is cut by the feedback, so Blocks' email activation link confirms the account; that makes the email needed.
 - **Blocks settings:** sign-up on (email and password), new users get roles `clouduser, member`. Data rule: Member write and edit now also allow `pulse-service`, so the booking function can link or create the member. The user ran `blocks data sync --yes` (the safety check refuses it for me).

@@ -70,16 +70,34 @@ export function decideCancel({ booking, session, freeCancelHours, now }) {
 }
 
 /** The waitlist in order: first in line first (BR-04). */
-export const waitlistOrder = (bookings) => bookings.filter((b) => b.status === "waitlist")
-  .sort((a, b) => String(a.waitSince).localeCompare(String(b.waitSince)) || String(a.itemId).localeCompare(String(b.itemId)));
+/**
+ * First saved, first served. Blocks stamps CreatedDate when it saves a place, so a place another
+ * booking can't see yet was saved after it and always comes after it. The request's own clock
+ * (bookedAt) can't decide this: a request that started first may be saved last.
+ */
+export const savedAt = (b) => String(b.CreatedDate || b.createdDate || b.bookedAt || "");
+const firstSaved = (a, b) => savedAt(a).localeCompare(savedAt(b)) || String(a.itemId).localeCompare(String(b.itemId));
+
+/** The waitlist in line order: whoever was saved first (a place moved off a full class keeps its save time). */
+export const waitlistOrder = (bookings) => bookings.filter((b) => b.status === "waitlist").sort(firstSaved);
 
 /** A freed seat goes to the first in line automatically, unless the class is under 2 hours away: then they are offered it (FR-BKG-03). */
 export const promotionMode = (session, now) => (Date.parse(session.startAt) - now >= 2 * HOUR ? "auto" : "offer");
 
 /** Of the booked places, those beyond capacity when two people took the last seat at once (FR-BKG-01). */
 export const overCapacity = (bookings, capacity) => bookings.filter((b) => b.status === "booked" || b.status === "attended")
-  .sort((a, b) => String(a.bookedAt).localeCompare(String(b.bookedAt)) || String(a.itemId).localeCompare(String(b.itemId)))
+  .sort(firstSaved)
   .slice(capacity);
+
+/**
+ * A waitlisted place's number in line (FR-BKG-02), read after saving. Booked places beyond capacity
+ * count as already in line: they are other bookings made at the same moment, about to be moved there.
+ */
+export function lineNumber(bookings, capacity, bookingId) {
+  const moving = new Set(overCapacity(bookings, capacity).map((b) => b.itemId));
+  const line = bookings.map((b) => (moving.has(b.itemId) ? { ...b, status: "waitlist" } : b));
+  return waitlistOrder(line).findIndex((b) => b.itemId === bookingId) + 1;
+}
 
 const MIN = 60_000;
 
@@ -242,7 +260,7 @@ export default async function handler(input, ctx) {
     studioId, actorStaffId: me.itemId, action, entity: "Booking", entityId,
     before: before ? JSON.stringify(before) : "", after: after ? JSON.stringify(after) : "", at: new Date().toISOString()
   });
-  const bookingFields = ["sessionId", "memberId", "memberPassId", "status", "creditTaken", "bookedAt", "waitSince", "cancelledAt", "byStaffId"];
+  const bookingFields = ["sessionId", "memberId", "memberPassId", "status", "creditTaken", "bookedAt", "waitSince", "cancelledAt", "byStaffId", "CreatedDate"];
   const passFields = ["memberId", "passTypeId", "startDate", "endDate", "visitsLeft", "status", "frozenFrom", "frozenUntil"];
   const one = async (name, fields, plural, id) => items(await read(name, fields).list({ pageNo: 1, pageSize: 1, filter: { ItemId: String(id ?? "") } }), plural)[0];
   const typesOf = async () => new Map((await listAll(read("PassType", ["name", "kind", "coversClasses"]), { studioId }, "PassTypes")).map((t) => [t.itemId, t]));
@@ -295,9 +313,10 @@ export default async function handler(input, ctx) {
         await write("Booking").update(bookingId, { status: "waitlist", creditTaken: false, waitSince: at });
         if (decision.creditTaken) await setVisits({ ...pass, visitsLeft: pass.visitsLeft - 1 }, +1);
         result = "waitlist";
-        position = waitlistOrder(await sessionBookings(session.itemId)).findIndex((b) => b.itemId === bookingId) + 1;
       }
     }
+    // The number in line is counted after saving, so people joining at the same moment get different numbers.
+    if (result === "waitlist") position = lineNumber(await sessionBookings(session.itemId), session.capacity, bookingId) || position;
     await log(result === "booked" ? "booking.booked" : "booking.waitlisted", bookingId, null, { member: member.fullName, sessionId: session.itemId, startAt: session.startAt, position: position ?? null, credit: decision.creditTaken && result === "booked" });
     return { result, bookingId, position: position ?? null, passName: types.get(pass.passTypeId)?.name ?? "" };
   }

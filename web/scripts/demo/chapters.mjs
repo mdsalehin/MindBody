@@ -8,7 +8,7 @@ import path from "node:path";
 // Each chapter gets `t` (see run.mjs): caption, go, press, type, pick, glow, menu, signIn,
 // signOut, waitFor, pause, ev, byText, field.
 
-import { MEMBER, prepareAttendance, prepareBooking, prepareMemberPortal, prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages, prepareNoShow, bookingsOf, prepareQr, prepareRoad, prepareJoin, prepareStudioPage, setStudioType } from "./prepare.mjs";
+import { MEMBER, prepareAttendance, prepareBooking, prepareMemberPortal, prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMessages, prepareNoShow, bookingsOf, prepareQr, prepareRoad, prepareJoin, prepareLastSeat, prepareStudioPage, setStudioType } from "./prepare.mjs";
 
 const OWNER = "test-owner.pulse@example.com";
 const DESK = "test-frontdesk.pulse@example.com";
@@ -1061,6 +1061,63 @@ export const chapters = [
       await t.redraw(); await t.glow(`document.querySelector('.portal-head')`);
       await t.caption(`"Hello, Sadia Islam · ${sadia.memberNo}"`, "ডেস্কের খোলা মেম্বারের সাথেই জোড়া লাগল (একই ফোন আর ইমেইল)। শুধু এই স্টুডিওর ক্লাস আর পাস দেখেন।", true); await t.pause(7000);
       await t.signOut().catch(() => undefined);
+    }
+  },
+  {
+    name: "lastseat",
+    title: "শেষ সিটে ১০ জন একসাথে: একজনই পান",
+    async run(t) {
+      // M2 exit criterion (last-spot load test), on a small scale with 10 people.
+      const prep = await prepareLastSeat();
+      await setStudioType("studio");
+      try {
+        if (await t.ev(`!!document.querySelector('.portal')`)) await t.signOut();
+        if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+        await t.go("/", `!!document.querySelector('.today')`); await t.ev(`(location.reload(), 1)`); await t.waitFor(`!!document.querySelector('.today')`, 30000); await t.sleep(1500);
+        await t.menu("Schedule", "/schedule");
+        const card = `document.querySelector('[data-session-id="${prep.sessionId}"]')`;
+        const open = async () => {
+          if (!(await t.waitFor(`!!${card}`, 90000))) throw new Error("the test class is not on the schedule");
+          await t.press(card); await t.waitFor(`!!document.querySelector('.bookings')`, 30000); await t.sleep(1500); await t.redraw();
+        };
+        await open();
+        await t.caption("কাল সকাল ৭টার Yoga Flow: ২টা সিট, Nusrat একটা নিয়েছেন", "বাকি মাত্র ১টা সিট।", true);
+        await t.glow(`document.querySelector('.bookings')`); await t.pause(5000);
+        await t.press(t.byText(".modal button, [role=dialog] button", "Close")); await t.sleep(800);
+
+        await t.caption("১০ জন একই মুহূর্তে শেষ সিটে বুক করছেন", prep.people.map((p) => p.name.split(" ")[0]).join(", "));
+        const { answers, rows, visits, full } = await prep.race();
+        for (const a of answers) console.log(`      ${a.name.padEnd(16)} ${a.result}${a.position ? ` #${a.position}` : ""}`);
+        const booked = answers.filter((a) => a.result === "booked");
+        const waiting = answers.filter((a) => a.result === "waitlist");
+        const errors = answers.filter((a) => !["booked", "waitlist"].includes(a.result));
+        if (errors.length) throw new Error(`some bookings failed: ${errors.map((e) => `${e.name}: ${e.result}`).join("; ")}`);
+        if (booked.length !== 1) throw new Error(`${booked.length} people got the last seat (should be exactly 1): ${booked.map((b) => b.name).join(", ")}`);
+        if (waiting.length !== 9) throw new Error(`${waiting.length} on the waitlist (should be 9)`);
+        const seatRows = rows.filter((r) => r.status === "booked" || r.status === "attended");
+        const lineRows = rows.filter((r) => r.status === "waitlist");
+        if (seatRows.length !== 2) throw new Error(`the class has ${seatRows.length} booked places for 2 seats`);
+        if (lineRows.length !== 9) throw new Error(`the class has ${lineRows.length} on the waitlist (should be 9)`);
+        const positions = waiting.map((w) => w.position).sort((a, b) => a - b).join(",");
+        if (positions !== "1,2,3,4,5,6,7,8,9") throw new Error(`waitlist places are not 1 to 9: ${positions}`);
+        // Each person was told their real place: the line in the data is first saved, first served.
+        const line = lineRows.sort((a, b) => String(a.CreatedDate).localeCompare(String(b.CreatedDate))).map((r) => r.memberId);
+        const wrong = waiting.filter((w) => line.indexOf(w.id) + 1 !== w.position);
+        if (wrong.length) throw new Error(`told the wrong place in line: ${wrong.map((w) => `${w.name} told #${w.position}, really #${line.indexOf(w.id) + 1}`).join("; ")}`);
+        const winner = booked[0];
+        if (visits.get(winner.passId) !== full - 1) throw new Error(`${winner.name}'s pass shows ${visits.get(winner.passId)} visits (should be ${full - 1})`);
+        const charged = waiting.filter((w) => visits.get(w.passId) !== full);
+        if (charged.length) throw new Error(`a visit was taken from people on the waitlist: ${charged.map((c) => c.name).join(", ")}`);
+        console.log(`      checked: 1 booked (${winner.name}), 9 on the waitlist #1–#9 (each told their real place), 2 places for 2 seats, only ${winner.name.split(" ")[0]}'s pass lost a visit`);
+
+        await open();
+        await t.caption(`শুধু ${winner.name} সিট পেলেন, বাকি ৯ জন অপেক্ষার তালিকায় #১–#৯`, "সিট ২টা, বুক ২ জন: সিটের বেশি একটাও না। পাস থেকে ভিজিট কাটা গেছে শুধু যিনি সিট পেলেন তাঁর।", true);
+        await t.glow(`document.querySelector('.booking-list')`); await t.pause(5000);
+        if (await t.ev(`!!document.querySelector('.booking-list.waiting')`)) { await t.glow(`document.querySelector('.booking-list.waiting')`); await t.pause(5000); }
+        await t.press(t.byText(".modal button, [role=dialog] button", "Close")); await t.sleep(800);
+      } finally {
+        await setStudioType("gym");
+      }
     }
   },
   {

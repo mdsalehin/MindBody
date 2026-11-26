@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attendWindow, bdPhone, decideBooking, decideJoin, portalSummary, decideCancel, overCapacity, pickPass, promotionMode, studioCancelEffects, waitlistOrder } from "./index.js";
+import { attendWindow, bdPhone, decideBooking, decideJoin, lineNumber, portalSummary, overCapacity as overCap, decideCancel, overCapacity, pickPass, promotionMode, studioCancelEffects, waitlistOrder } from "./index.js";
 
 const NOW = Date.parse("2026-11-25T06:00:00Z");
 const h = (n) => new Date(NOW + n * 3_600_000).toISOString();
@@ -134,5 +134,41 @@ describe("self sign-up on the studio link (FR-ACC-05)", () => {
   it("needs a phone, and a studio link for someone new", () => {
     expect(decideJoin({ members: [], phone: "", email: "x@example.com", studioId: "s1" })).toEqual({ error: "no_phone" });
     expect(decideJoin({ members: [], phone: desk.phone, email: "x@example.com", studioId: "" })).toEqual({ error: "no_member_link" });
+  });
+});
+
+describe("number in line when many book the last seat at once (FR-BKG-02)", () => {
+  const at = (s) => `2026-11-25T06:00:0${s}.000Z`;
+  it("counts simultaneous bookings that are about to move to the line", () => {
+    const rows = [
+      { itemId: "n", status: "booked", bookedAt: at(0) },
+      { itemId: "w", status: "booked", bookedAt: at(1) },
+      { itemId: "x", status: "booked", bookedAt: at(2) },
+      { itemId: "y", status: "waitlist", bookedAt: at(3), waitSince: at(3) },
+      { itemId: "z", status: "waitlist", bookedAt: at(4), waitSince: at(4) }
+    ];
+    expect(["x", "y", "z"].map((id) => lineNumber(rows, 2, id))).toEqual([1, 2, 3]);
+  });
+  it("gives 0 when the place is not in the list yet", () => {
+    expect(lineNumber([], 2, "q")).toBe(0);
+  });
+});
+
+describe("first saved, first served (the last seat under simultaneous bookings)", () => {
+  it("gives the seat to the place saved first, even if another request started earlier", () => {
+    const rows = [
+      { itemId: "n", status: "booked", bookedAt: "2026-11-26T08:00:00.000Z", CreatedDate: "2026-11-26T08:00:01.000Z" },
+      { itemId: "early", status: "booked", bookedAt: "2026-11-26T08:27:32.269Z", CreatedDate: "2026-11-26T08:27:33.479Z" },
+      { itemId: "saved", status: "booked", bookedAt: "2026-11-26T08:27:32.466Z", CreatedDate: "2026-11-26T08:27:33.405Z" }
+    ];
+    expect(overCap(rows, 2).map((b) => b.itemId)).toEqual(["early"]);
+  });
+  it("numbers the line by save time, so a place not visible yet always comes later", () => {
+    const rows = [
+      { itemId: "a", status: "waitlist", waitSince: "2026-11-26T08:27:20.748Z", CreatedDate: "2026-11-26T08:27:21.100Z" },
+      { itemId: "b", status: "waitlist", waitSince: "2026-11-26T08:27:20.746Z", CreatedDate: "2026-11-26T08:27:21.300Z" }
+    ];
+    expect([lineNumber(rows, 2, "a"), lineNumber(rows, 2, "b")]).toEqual([1, 2]);
+    expect(lineNumber(rows.slice(0, 1), 2, "a")).toBe(1);
   });
 });

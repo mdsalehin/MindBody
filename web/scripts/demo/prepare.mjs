@@ -353,3 +353,56 @@ export async function prepareJoin(stamp) {
   if (!/"itemId":"[^"]+"/.test(JSON.stringify(r ?? {}))) throw new Error(`desk member not created: ${JSON.stringify(r).slice(0, 200)}`);
   return { ...member, localPhone: `0${phone.slice(4)}` };
 }
+
+// M2 exit check (last-spot test, on a small scale: 10 people): a Yoga Flow class tomorrow at 07:00
+// with 2 seats, Nusrat already in one, so exactly 1 seat is free. Ten demo members, each with a
+// fresh visits pass, are made once and reused. `race()` sends all ten bookings at the same moment.
+const RACERS = ["Arif Hasan", "Bushra Akter", "Chandan Roy", "Dilruba Khan", "Emon Ahmed", "Farzana Haque", "Galib Chowdhury", "Hasina Begum", "Imran Kabir", "Jannat Ara"];
+export async function prepareLastSeat() {
+  const prep = await prepareBooking();
+  const blocks = await ownerClient();
+  const env = readEnv("../../.env");
+  const col = (name, fields) => blocks.data.collection(name, { fields: ["studioId", ...fields] });
+  const list = async (name, fields, plural, filter = {}) => (await col(name, fields).list({ pageNo: 1, pageSize: 1000, filter: { studioId: STUDIO, ...filter } })).data[`get${plural}`].items;
+  const savedId = (r) => /"itemId":"([^"]+)"/.exec(JSON.stringify(r ?? {}))?.[1];
+  const call = (path, body) => blocks.logic.functions.call(env.VITE_BOOKING_FUNCTION_ID, { method: "POST", path, body });
+
+  // The class: same type, room and instructor as tomorrow's demo class; older test classes are cancelled.
+  const base = (await list("ClassSession", ["classTypeId", "roomId", "instructorId"], "ClassSessions", { ItemId: prep.sessions[0].id }))[0];
+  for (const old of (await list("ClassSession", ["ruleId", "status"], "ClassSessions")).filter((s) => s.ruleId === "demo-lastseat" && s.status !== "Cancelled")) await col("ClassSession", []).update(old.ItemId, { status: "Cancelled" });
+  const todayDhaka = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const start = Date.parse(`${todayDhaka}T07:00:00+06:00`) + DAY;
+  const sessionId = savedId(await col("ClassSession", []).create({ studioId: STUDIO, ruleId: "demo-lastseat", classTypeId: base.classTypeId, roomId: base.roomId, instructorId: base.instructorId,
+    startAt: new Date(start).toISOString(), endAt: new Date(start + 3_600_000).toISOString(), capacity: 2, status: "Scheduled" }));
+  const nusrat = prep.people.find((p) => p.name.startsWith("Nusrat"));
+  const first = await call("book", { sessionId, memberId: nusrat.id });
+  if (first?.result !== "booked") throw new Error(`Nusrat was not booked: ${JSON.stringify(first)}`);
+
+  // The ten people, each with a fresh 1-month visits pass (older test passes are archived).
+  const members = await list("Member", ["fullName", "status", "memberNo"], "Members");
+  const pack = (await list("PassType", ["kind", "coversClasses", "isActive", "price", "durationDays", "visits"], "PassTypes")).find((p) => p.kind === "visits" && p.coversClasses && p.isActive !== false);
+  const passes = col("MemberPass", []);
+  for (const old of (await list("MemberPass", ["status", "soldByStaffId"], "MemberPasss")).filter((p) => p.soldByStaffId === "demo-lastseat" && p.status !== "archived")) await passes.update(old.ItemId, { status: "archived" });
+  let highest = members.reduce((max, m) => Math.max(max, Number(/^M-(\d+)$/.exec(m.memberNo ?? "")?.[1] ?? 0)), 0);
+  const people = [];
+  for (const [i, name] of RACERS.entries()) {
+    let id = members.find((m) => m.fullName === name && m.status !== "archived")?.ItemId;
+    if (!id) {
+      const phone = `+8801900000${String(i + 1).padStart(3, "0")}`;
+      id = savedId(await col("Member", []).create({ studioId: STUDIO, memberNo: `M-${String(++highest).padStart(4, "0")}`, fullName: name, phone, phoneLast4: phone.slice(-4), email: "",
+        joinedOn: new Date().toISOString(), status: "active", userId: "", notes: "demo-lastseat" }));
+    }
+    const passId = savedId(await passes.create({ studioId: STUDIO, memberId: id, passTypeId: pack.ItemId, soldByStaffId: "demo-lastseat",
+      startDate: new Date(Date.now() - DAY).toISOString(), endDate: new Date(Date.now() + pack.durationDays * DAY).toISOString(),
+      visitsLeft: pack.visits, price: pack.price, paid: pack.price, due: 0, status: "active", promisedDate: null, frozenFrom: null, frozenUntil: null, frozenDays: 0 }));
+    people.push({ id, name, passId });
+  }
+
+  async function race() {
+    const answers = await Promise.all(people.map((p) => call("book", { sessionId, memberId: p.id }).then((r) => ({ ...p, result: r?.result ?? "?", position: r?.position ?? null }), (e) => ({ ...p, result: `error ${e?.status ?? ""} ${String(e?.message ?? "").slice(0, 80)}` }))));
+    const rows = await list("Booking", ["sessionId", "memberId", "status", "creditTaken", "bookedAt", "CreatedDate"], "Bookings", { sessionId });
+    const visits = new Map((await list("MemberPass", ["visitsLeft", "soldByStaffId", "status"], "MemberPasss")).filter((p) => p.soldByStaffId === "demo-lastseat" && p.status !== "archived").map((p) => [p.ItemId, p.visitsLeft]));
+    return { answers, rows, visits, full: pack.visits };
+  }
+  return { sessionId, startAt: new Date(start).toISOString(), people, race };
+}

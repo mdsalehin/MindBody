@@ -10,11 +10,16 @@ export function cancelPreview(status: string, startAt: string, freeCancelHours: 
   return start - now >= (freeCancelHours ?? 12) * HOUR ? "free" : "late";
 }
 
-/** Booked first in booking order, then the waitlist in line order. */
-export function sortForList<T extends { status: string; bookedAt?: string | null; waitSince?: string | null }>(rows: readonly T[]) {
+/**
+ * Booked first, then the waitlist in line order. Both follow the booking function's rule: first
+ * saved (Blocks' CreatedDate), first served.
+ */
+export function sortForList<T extends { status: string; bookedAt?: string | null; CreatedDate?: string | null }>(rows: readonly T[]) {
+  const savedAt = (b: T) => String(b.CreatedDate || b.bookedAt || "");
+  const bySave = (a: T, b: T) => savedAt(a).localeCompare(savedAt(b));
   // A no-show held a place, so it stays in the list (marked "Didn't come").
-  const booked = rows.filter((b) => b.status === "booked" || b.status === "attended" || b.status === "no-show").sort((a, b) => String(a.bookedAt).localeCompare(String(b.bookedAt)));
-  const waiting = rows.filter((b) => b.status === "waitlist").sort((a, b) => String(a.waitSince).localeCompare(String(b.waitSince)));
+  const booked = rows.filter((b) => b.status === "booked" || b.status === "attended" || b.status === "no-show").sort(bySave);
+  const waiting = rows.filter((b) => b.status === "waitlist").sort(bySave);
   return { booked, waiting };
 }
 

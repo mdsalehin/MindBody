@@ -12,12 +12,12 @@ describe("booking list and cancel preview (FR-BKG-04)", () => {
     expect(cancelPreview("waitlist", h(5), 12, NOW)).toBe("leave-waitlist");
     expect(cancelPreview("booked", h(-1), 12, NOW)).toBe("started");
   });
-  it("lists booked people, then the waitlist in line order", () => {
+  it("lists booked people, then the waitlist in line order (first saved first)", () => {
     const { booked, waiting } = sortForList([
-      { status: "waitlist", waitSince: h(-1) }, { status: "booked", bookedAt: h(-3) }, { status: "waitlist", waitSince: h(-2) }, { status: "cancelled" }
+      { status: "waitlist", CreatedDate: h(-1) }, { status: "booked", CreatedDate: h(-3) }, { status: "waitlist", CreatedDate: h(-2) }, { status: "cancelled" }
     ]);
     expect(booked).toHaveLength(1);
-    expect(waiting.map((w) => w.waitSince)).toEqual([h(-2), h(-1)]);
+    expect(waiting.map((w) => w.CreatedDate)).toEqual([h(-2), h(-1)]);
   });
 });
 
