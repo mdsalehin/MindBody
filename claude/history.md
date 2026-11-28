@@ -1,5 +1,14 @@
 # Mindbody — history (newest first)
 
+## 2026-11-29 — Business walkthrough page with real screenshots
+- New `web/scripts/demo/tour.mjs`:
+  - `--tour`: the happy path on a brand-new studio. Admin opens "Sunrise Yoga" → owner email and password → setup → staff invites → classes and the studio link → front desk (member, sale, check-in) → member self sign-up and booking → instructor check-in → owner reports.
+  - `--edge`: wrong password, forgot password, same phone, invite to an existing email, waitlist, late cancel, promotion, clash, 53 weeks, no-show fix, instructor without payments.
+- Runner: `--shots <folder>` saves a screenshot at each meaningful step (caption hidden) with the next click's position, plus `manifest.json`. `TOUR_REUSE=<manifest>` continues a stopped tour with the same people.
+- Fixed in the tour: after Activate it waits for Blocks to finish, because leaving earlier cancelled the instructor's activation.
+- New test accounts this run: sunrise-owner/desk/coach/nabila-11281935@yopmail.com (studio "Sunrise Yoga 1935").
+- Walkthrough page: https://claude.ai/artifact/5qGXyFQwz3Y9S851DPx4qq (69 screenshots; private until shared).
+
 ## 2026-11-26 — M2, Phase 8.1: each M2 user story on a phone-sized screen (PRD: before each pilot)
 - Runner: `--phone` (390 × 844). At phone size it clicks elements directly, finds menu links by address (the menu is an icon rail), and logs out through the app if the user menu doesn't open. A stopped chapter now saves a screenshot.
 - **App bug found and fixed:** on a phone, form dialogs were wider than the screen (fields cut on the right). Dialog children may now shrink; smaller padding under 720 px.

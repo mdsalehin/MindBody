@@ -18,6 +18,7 @@ import https from "node:https";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { chapters } from "./chapters.mjs";
+import { tour, edge } from "./tour.mjs";
 
 const WEB = fileURLToPath(new URL("../../", import.meta.url));
 const readEnv = (file) => fs.existsSync(WEB + file)
@@ -47,7 +48,12 @@ const start = from ? chapters.findIndex((c) => c.name === from) : 0;
 // --flow: the whole business in order, from the Admin opening a new studio (the owner's email) to the end.
 const FLOW = "admin,setup,login,forgot,owner,staff,frontdesk,instructor,members,names,import,passes,sell,methods,checkin,qr,freeze,payments,cash,paper,classes,schedulecheck,booking,classcheckin,noshow,studiopage,join,applogin,member,lastseat,road,messages,reports,todaynums,activity,extras,undo,deskwork,views,help,language,logoutall";
 const order = only ?? (args.includes("--flow") ? FLOW : undefined);
-const picked = order ? order.split(",").map((n) => chapters.find((c) => c.name === n)).filter(Boolean) : chapters.slice(Math.max(start, 0));
+// --tour: the business walkthrough (a brand-new studio, start to end); --edge: the edge cases.
+// --shots <folder>: save a screenshot at each meaningful step, plus manifest.json, for the walkthrough page.
+const SHOTS = args.includes("--shots") ? path.resolve(args[args.indexOf("--shots") + 1]) : undefined;
+const pool = [...chapters, ...tour, ...edge];
+const picked = args.includes("--tour") ? tour : args.includes("--edge") ? edge
+  : order ? order.split(",").map((n) => pool.find((c) => c.name === n)).filter(Boolean) : chapters.slice(Math.max(start, 0));
 if ((only && picked.length === 0) || (from && start < 0)) { console.error(`No chapter "${only ?? from}". Try --list.`); process.exit(1); }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -152,6 +158,36 @@ const t = {
   byText: (selector, text) => `[...document.querySelectorAll(${JSON.stringify(selector)})].find(e => e.textContent.trim().includes(${JSON.stringify(text)}))`,
   field: (label) => `[...document.querySelectorAll('label.form-field')].find(l => l.querySelector('span')?.textContent.trim() === ${JSON.stringify(label)})`,
   glow: (expr) => ev(`(() => { const el = ${expr}; if (!el) return 0; el.scrollIntoView({ block: "center", behavior: "smooth" }); const old = el.style.boxShadow; el.style.transition = "box-shadow .2s"; el.style.boxShadow = "0 0 0 4px #f4a46a, 0 0 24px 8px rgba(244,164,106,.85)"; setTimeout(() => (el.style.boxShadow = old), 1600); return 1; })()`),
+  /**
+   * Walkthrough screenshot (only with --shots): the page without the caption, its address, and where
+   * the next click goes (as fractions of the screen), so the walkthrough page can mark it.
+   */
+  async shot(id, click) {
+    if (!SHOTS) return;
+    let rect = null;
+    if (click) {
+      await ev(`(() => { const el = ${click}; if (el) el.scrollIntoView({ block: "center" }); return 1; })()`); await sleep(500);
+      rect = JSON.parse((await ev(`(() => { const el = ${click}; if (!el) return "null"; const r = el.getBoundingClientRect(); return JSON.stringify({ x: r.x / innerWidth, y: r.y / innerHeight, w: r.width / innerWidth, h: r.height / innerHeight }); })()`)) ?? "null");
+    }
+    await ev(`(() => { const c = document.getElementById("demo-caption"); if (c) c.style.visibility = "hidden"; return 1; })()`);
+    const image = await send("Page.captureScreenshot", { format: "jpeg", quality: 72 });
+    await ev(`(() => { const c = document.getElementById("demo-caption"); if (c) c.style.visibility = ""; return 1; })()`);
+    fs.mkdirSync(SHOTS, { recursive: true });
+    fs.writeFileSync(path.join(SHOTS, `${id}.jpg`), Buffer.from(image.data, "base64"));
+    const file = path.join(SHOTS, "manifest.json");
+    const manifest = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { steps: [], facts: {} };
+    manifest.steps = manifest.steps.filter((s) => s.id !== id);
+    manifest.steps.push({ id, url: await ev("location.href"), rect });
+    fs.writeFileSync(file, JSON.stringify(manifest, null, 1));
+  },
+  /** Facts the walkthrough page shows (the emails and names a tour run used). */
+  fact(key, value) {
+    if (!SHOTS) return;
+    const file = path.join(SHOTS, "manifest.json");
+    const manifest = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { steps: [], facts: {} };
+    manifest.facts[key] = value;
+    fs.mkdirSync(SHOTS, { recursive: true }); fs.writeFileSync(file, JSON.stringify(manifest, null, 1));
+  },
   /** Lights an element up, then clicks it with the mouse. */
   async press(expr) {
     if (!(await t.glow(expr)) && (await ev("document.body.innerText.includes('refused to connect') || document.body.innerText.includes('can’t be reached')"))) {
