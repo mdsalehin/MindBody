@@ -371,9 +371,11 @@ export const chapters = [
       if (ready.includes("Mehedi Hasan")) {
         await t.caption("মেম্বার কিছুদিন আসতে পারবেন না? পাস freeze", "Members → মেম্বারের \"Passes\" → Freeze। যত দিন বন্ধ, মেয়াদ তত দিন বাড়ে।");
         await openPasses("Mehedi");
-        await t.press(t.byText(".member-pass button", "Freeze")); await t.waitFor(`!!document.querySelector('.member-pass-form')`); await t.redraw(); await t.pause(2500);
+        await t.press(t.byText(".member-pass button", "Freeze"));
+        if (!(await t.waitFor(`!!document.querySelector('.member-pass-form')`, 15000))) throw new Error(`the freeze form did not open; the dialog shows: ${await t.ev(`(document.querySelector('.modal')?.innerText ?? "no dialog").replace(/\\s+/g, " ").slice(0, 300)`)}`);
+        await t.redraw(); await t.pause(2500);
         await t.press(t.byText(".member-pass-form button", "Check and save"));
-        if (!(await t.waitFor(`!!document.querySelector('.sell-confirm')`, 15000))) throw new Error(`no confirm line; the form says: ${await t.ev(`(document.querySelector('.member-pass-form')?.innerText ?? "no form").replace(/\n+/g, " | ").slice(0, 300)`)}`);
+        if (!(await t.waitFor(`!!document.querySelector('.sell-confirm')`, 15000))) throw new Error(`no confirm line; the form says: ${await t.ev(`(document.querySelector('.member-pass-form')?.innerText ?? "no form").replace(/\\s+/g, " ").slice(0, 300)`)}`);
         await t.redraw();
         await t.caption("Save-এর আগে এক লাইনে: কবে শেষ হতো, এখন কবে হবে", "পাসের ধরনে যত দিন আর যত ফি ঠিক করা, তার বাইরে যাওয়া যায় না।", true); await t.pause(5500);
         await t.press(t.byText(".sell-confirm button", "Yes, freeze")); if (!(await t.waitFor(`!!document.querySelector('.member-passes > .alert, .member-pass-form .alert-error')`, 150000))) throw new Error("no answer from the server in 2½ minutes");

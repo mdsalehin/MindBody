@@ -2,6 +2,7 @@
 //
 //   npm run demo                  every chapter, at a slow pace
 //   npm run demo -- --fast        quicker pace
+//   npm run demo -- --flow        the whole business in order, from a new studio's email onwards
 //   npm run demo -- --phone       on a phone-sized screen
 //   npm run demo -- --only staff  one chapter, or several: --only noshow,schedulecheck (see chapters.mjs for the names)
 //   npm run demo -- --from cash   from that chapter to the end
@@ -43,7 +44,10 @@ const PHONE = args.includes("--phone");
 const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : undefined;
 const from = args.includes("--from") ? args[args.indexOf("--from") + 1] : undefined;
 const start = from ? chapters.findIndex((c) => c.name === from) : 0;
-const picked = only ? only.split(",").map((n) => chapters.find((c) => c.name === n)).filter(Boolean) : chapters.slice(Math.max(start, 0));
+// --flow: the whole business in order, from the Admin opening a new studio (the owner's email) to the end.
+const FLOW = "admin,setup,login,forgot,owner,staff,frontdesk,instructor,members,names,import,passes,sell,methods,checkin,qr,freeze,payments,cash,paper,classes,schedulecheck,booking,classcheckin,noshow,studiopage,join,applogin,member,lastseat,road,messages,reports,todaynums,activity,extras,undo,deskwork,views,help,language,logoutall";
+const order = only ?? (args.includes("--flow") ? FLOW : undefined);
+const picked = order ? order.split(",").map((n) => chapters.find((c) => c.name === n)).filter(Boolean) : chapters.slice(Math.max(start, 0));
 if ((only && picked.length === 0) || (from && start < 0)) { console.error(`No chapter "${only ?? from}". Try --list.`); process.exit(1); }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
