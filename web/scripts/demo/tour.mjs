@@ -3,6 +3,7 @@
 // is a real account: the owner, front desk, instructor and member are new yopmail inboxes each run
 // (public test inboxes, made-up people), and each sets the same demo password on Blocks' own page.
 // --edge plays the edge cases on the existing demo studio with the existing test logins.
+import fs from "node:fs";
 // --more plays every other feature on the demo studio (Flow Fitness), which has months of members,
 // passes and money, so freeze, dues, cash close and reports have something real to show.
 import { MEMBER, prepareAttendance, prepareBooking, prepareCash, prepareCheckIn, prepareFreezeRefund, prepareMemberPortal, prepareMessages, prepareNoShow, prepareQr, prepareRoad, prepareScheduleChecks, setStudioType } from "./prepare.mjs";
@@ -557,26 +558,71 @@ export const more = [
       await t.shot("m1-pass-form", `document.querySelector('.modal .check-field, [role=dialog] .check-field')`);
       await t.press(t.byText(".form-actions button", "Cancel")); await t.sleep(800);
 
+      await logout(t, "m1-logout");
+    }
+  },
+  {
+    name: "more-owner-staff",
+    title: "ঞ (শেষ). মালিক: স্টাফ বন্ধ আর আবার চালু",
+    async run(t) {
+      if (await t.ev(`!!document.querySelector('.brand-studio, .portal')`)) await logout(t);
+      await login(t, OWNER);
       await t.caption("স্টাফ বন্ধ আর আবার চালু", "চাকরি ছাড়লে");
       const email = `pulse-coach-${stamp}@yopmail.com`;
-      const row = `[...document.querySelectorAll('tr')].find(r => r.innerText.includes(${JSON.stringify(email)}))`;
+      const who = `Mou Akter ${stamp.slice(-4)}`;
+      // Simple view hides the email column, so the row is found by the (unique) name.
+      const row = `[...document.querySelectorAll('tr')].find(r => r.innerText.includes(${JSON.stringify(who)}))`;
       await t.menu("Staff", "/staff"); await t.waitFor(`!!document.querySelector('table')`); await t.sleep(1000);
       await t.press(t.byText("button", "Invite staff")); await t.waitFor(`!!document.querySelector('.modal')`); await t.sleep(700);
-      await fill(t, "Full name", "Mou Akter"); await fill(t, "Email", email); await t.pick("Role", "instructor");
+      await fill(t, "Full name", who); await fill(t, "Email", email); await t.pick("Role", "instructor");
       await t.press(t.byText("button", "Send invite"));
       await answered(t, `document.body.innerText.includes('Invite sent to')`, "invite Mou", 60000);
       if (await t.ev(`!!document.querySelector('.modal')`)) await closeDialog(t);
-      await t.waitFor(`!!${row}`, 30000); await t.sleep(800);
+      if (!(await t.waitFor(`!!${row}`, 30000))) throw new Error("the invited instructor is not in the staff list");
+      await t.sleep(800);
       await t.shot("m1-staff-row", `${row}.querySelector('button[title]')`);
       await t.press(`${row}.querySelector('button[title]')`); await t.waitFor(`!!document.querySelector('[role=dialog], .modal')`); await t.sleep(800);
       const confirm = `[...document.querySelectorAll('.form-actions button.primary-button')].pop()`;
       await t.shot("m1-staff-confirm", confirm);
-      await t.press(confirm); await t.waitFor(`${row}?.innerText.includes('Switched off')`, 40000); await t.sleep(800);
+      await t.press(confirm);
+      if (!(await t.waitFor(`${row}?.innerText.includes('Switched off')`, 60000))) throw new Error("the instructor was not switched off");
+      await t.sleep(800);
       await t.shot("m1-staff-off", row);
       await t.press(`${row}.querySelector('button[title]')`); await t.waitFor(`!!document.querySelector('[role=dialog], .modal')`); await t.sleep(600);
-      await t.press(confirm); await t.waitFor(`${row}?.innerText.includes('Active')`, 40000); await t.sleep(800);
+      await t.press(confirm);
+      if (!(await t.waitFor(`${row}?.innerText.includes('Active')`, 60000))) throw new Error("the instructor was not switched on again");
+      await t.sleep(800);
       await t.shot("m1-staff-on", row);
-      await logout(t, "m1-logout");
+      await logout(t);
+    }
+  },
+  {
+    name: "more-brand",
+    title: "ঞ (আরো). মালিক: স্টুডিওর রং, লগইন ছাড়া স্টুডিওর পাতা, মেম্বার তালিকা Excel-এ নামানো",
+    async run(t) {
+      if (await t.ev(`!!document.querySelector('.brand-studio, .portal')`)) await logout(t);
+      await login(t, OWNER);
+      await t.caption("স্টুডিওর রং", "Studio setup");
+      await t.go("/setup", `!!document.querySelector('input[type=color]')`); await t.sleep(1500);
+      await t.shot("m1-colour", `document.querySelector('input[type=color]')`);
+      await t.caption("মেম্বার তালিকা Excel-এ নামানো", "বিস্তারিত দেখায়");
+      await t.menu("Members", "/members"); await t.waitFor(`document.querySelectorAll('tbody tr').length > 0`, 60000);
+      if (!(await t.ev(`document.querySelector('.view-switch')?.classList.contains('detailed')`))) { await t.press(`document.querySelector('.view-switch')`); await t.sleep(1200); }
+      await t.shot("m7-download", `document.querySelector('.members-download')`);
+      const before = new Set(fs.readdirSync(t.downloads));
+      await t.press(`document.querySelector('.members-download')`); await t.sleep(3000);
+      const got = fs.readdirSync(t.downloads).filter((f) => !before.has(f) && f.endsWith(".csv"));
+      if (!got.length) throw new Error("the member list did not download");
+      console.log(`    downloaded ${got[0]}`);
+      await t.press(`document.querySelector('.view-switch')`); await t.sleep(800);
+      await logout(t);
+      await t.caption("লগইন ছাড়া স্টুডিওর পাতা", "নতুন লোগো আর রং");
+      await t.go("/studio/demo-flow-fitness", `!!document.querySelector('.studio-page-head h1')?.textContent`);
+      await t.waitFor(`document.querySelector('img.studio-page-logo')?.naturalWidth > 0`, 30000); await t.sleep(1500);
+      await t.shot("m1-studio-page", `document.querySelector('.studio-page-head')`);
+      await t.ev(`document.querySelector('.studio-page-schedule')?.scrollIntoView({ block: "start" }), 1`); await t.sleep(800);
+      await t.shot("m1-studio-schedule", `document.querySelector('.studio-page-prices') ?? document.querySelector('.studio-page-schedule')`);
+      await t.go("/login", `!!document.querySelector("input[type=email]")`);
     }
   },
   {
