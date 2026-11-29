@@ -1,5 +1,23 @@
 # Mindbody — history (newest first)
 
+## 2026-11-29 — Walkthrough: every other feature added (tab 2)
+- The user asked for nothing to be left out. The first walkthrough showed only about 15 features. Added `--more` to `web/scripts/demo/tour.mjs`: 7 parts on the demo studio (Flow Fitness), in business order.
+  - Owner: logo upload, holiday, passes, staff off/on.
+  - Front desk, members: member photo upload, Excel import, Bangla search, QR card and scan, app login.
+  - Front desk, money: yellow check-in, freeze, upgrade, dues and bKash instalment with TrxID, paper records, cash close and lock.
+  - Member: own passes, waitlist, cancel.
+  - Owner: Today, members drifting away, reminders, refund, void, monthly report, export, activity.
+  - Class day: check-in, walk-in, studio cancels a class.
+  - Everyone: Undo and Bin, Simple/Detailed, help, Bangla, WhatsApp, shortcuts, profile, log out on all devices.
+- New edge cases: same TrxID, expired (red), frozen pass at the door, bad Excel rows, class cancelled with credits back.
+- Upload images: `web/scripts/demo/assets/logo.png` and `photo.png`. The `--more` run archives the members it imports.
+- Runner fix: a screenshot without a name is skipped (it used to write `undefined.jpg`).
+- Two tour waits fixed:
+  - A payment can close the form without showing the receipt number, so the wait now accepts that too.
+  - On a Sunday, tomorrow's class is on next week's schedule page, so the tour now looks there as well.
+- The walkthrough page now has 4 tabs: new studio, every other feature, edge cases, accounts and URLs. It has 165 steps with real screenshots, at the same link.
+- Left out: the member's yopmail inbox (yopmail showed a human check).
+
 ## 2026-11-29 — Business walkthrough page with real screenshots
 - New `web/scripts/demo/tour.mjs`:
   - `--tour`: the happy path on a brand-new studio. Admin opens "Sunrise Yoga" → owner email and password → setup → staff invites → classes and the studio link → front desk (member, sale, check-in) → member self sign-up and booking → instructor check-in → owner reports.

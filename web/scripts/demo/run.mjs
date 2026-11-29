@@ -18,7 +18,7 @@ import https from "node:https";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { chapters } from "./chapters.mjs";
-import { tour, edge } from "./tour.mjs";
+import { tour, edge, more } from "./tour.mjs";
 
 const WEB = fileURLToPath(new URL("../../", import.meta.url));
 const readEnv = (file) => fs.existsSync(WEB + file)
@@ -48,11 +48,12 @@ const start = from ? chapters.findIndex((c) => c.name === from) : 0;
 // --flow: the whole business in order, from the Admin opening a new studio (the owner's email) to the end.
 const FLOW = "admin,setup,login,forgot,owner,staff,frontdesk,instructor,members,names,import,passes,sell,methods,checkin,qr,freeze,payments,cash,paper,classes,schedulecheck,booking,classcheckin,noshow,studiopage,join,applogin,member,lastseat,road,messages,reports,todaynums,activity,extras,undo,deskwork,views,help,language,logoutall";
 const order = only ?? (args.includes("--flow") ? FLOW : undefined);
-// --tour: the business walkthrough (a brand-new studio, start to end); --edge: the edge cases.
+// --tour: the business walkthrough (a brand-new studio, start to end); --edge: the edge cases;
+// --more: every other feature, on the demo studio.
 // --shots <folder>: save a screenshot at each meaningful step, plus manifest.json, for the walkthrough page.
 const SHOTS = args.includes("--shots") ? path.resolve(args[args.indexOf("--shots") + 1]) : undefined;
-const pool = [...chapters, ...tour, ...edge];
-const picked = args.includes("--tour") ? tour : args.includes("--edge") ? edge
+const pool = [...chapters, ...tour, ...edge, ...more];
+const picked = args.includes("--tour") ? tour : args.includes("--edge") ? edge : args.includes("--more") ? more
   : order ? order.split(",").map((n) => pool.find((c) => c.name === n)).filter(Boolean) : chapters.slice(Math.max(start, 0));
 if ((only && picked.length === 0) || (from && start < 0)) { console.error(`No chapter "${only ?? from}". Try --list.`); process.exit(1); }
 
@@ -163,7 +164,7 @@ const t = {
    * the next click goes (as fractions of the screen), so the walkthrough page can mark it.
    */
   async shot(id, click) {
-    if (!SHOTS) return;
+    if (!SHOTS || !id) return;
     let rect = null;
     if (click) {
       await ev(`(() => { const el = ${click}; if (el) el.scrollIntoView({ block: "center" }); return 1; })()`); await sleep(500);
