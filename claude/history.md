@@ -1,5 +1,17 @@
 # Mindbody — history (newest first)
 
+## 2026-12-03 — Explainer page "Pulse Studio গল্প" and fuller walkthrough stories
+- New page https://claude.ai/artifact/ABiDMsMbMV3LCGnvWYdKzj. It explains the app in simple Bangla through two studios' stories:
+  - why we build it, the aim, and who it is for;
+  - the 5 roles: what each can and can't do, and where each lands after login;
+  - how the parts connect, and how the money flows;
+  - one day at Flow Fitness;
+  - where each task lives (menu and URL), and the rules that can't be broken;
+  - a 30-second pitch and common questions, including why "Check in" isn't shown yet.
+- Walkthrough page:
+  - All steps are now in one continuous first tab (150 steps). Edge cases are in tab 2 (18).
+  - Every part has a story, plus one user story for each feature (93 in all).
+
 ## 2026-11-29 — Walkthrough: every other feature added (tab 2)
 - The user asked for nothing to be left out. The first walkthrough showed only about 15 features. Added `--more` to `web/scripts/demo/tour.mjs`: 7 parts on the demo studio (Flow Fitness), in business order.
   - Owner: logo upload, holiday, passes, staff off/on.
