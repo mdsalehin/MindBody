@@ -1,5 +1,15 @@
 # Mindbody — history (newest first)
 
+## 2026-12-03 — Brainstorm: next features (branch `brainstorm/next-features`)
+- Planning only; nothing is built. `docs/brainstorm/PulseStudio-NextFeatures-bn.html`, also at https://claude.ai/artifact/8PoUqAdr4S7CJKoNyMsF3G.
+- 16 features, all from the PRD and checked as not yet in the code, in 4 waves:
+  1. finish the MVP: member link without a password, SMS with a cost meter, online payment and renewal, phone OTP login;
+  2. trust and offline: offline counter and printing, staff PIN, owner account recovery and MFA, practice mode;
+  3. Bangladesh reality and profit: Ramadan and women-only times, enquiries and win-back, expenses and real profit;
+  4. bigger studios and later: bulk actions, PT and waiver, own data view or delete, instructor leave, and the later backlog.
+- Recommended first: the member link without a password, SMS, then online payment.
+- Decisions the user must make: the SMS provider, the bKash merchant or card gateway, and how long the member link lasts.
+
 ## 2026-12-03 — Explainer page "Pulse Studio গল্প" and fuller walkthrough stories
 - New page https://claude.ai/artifact/ABiDMsMbMV3LCGnvWYdKzj. It explains the app in simple Bangla through two studios' stories:
   - why we build it, the aim, and who it is for;

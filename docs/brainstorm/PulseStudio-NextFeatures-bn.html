@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse Studio পরের ধাপ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: a planning board for the next features, calm and clear, in simple Bangla.
+   IDEA: a stack of index cards sorted into four waves, the way a team pins ideas on a wall.
+   PICTURE: the four-wave road at the top, each wave a coloured lane with its cards counted.
+   COLOUR and TYPE: teal brand on white, one colour per wave; Baloo Da 2 titles, Hind Siliguri text.
+   LAYOUT: road first, then a lane per wave with feature cards, then decisions and what is already done. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f8f7,#0f1514);--panel:light-dark(#ffffff,#17201e);--ink:light-dark(#17211e,#e7eeeb);--muted:light-dark(#5a6762,#9eafa9);--line:light-dark(#dde4e0,#2a3734);
+  --brand:light-dark(#0f766e,#2dd4bf);--soft:light-dark(#e2f4f0,#133630);
+  --w1:light-dark(#0f766e,#5eead4);--w2:light-dark(#1d4ed8,#93c5fd);--w3:light-dark(#b45309,#fcd34d);--w4:light-dark(#7c3aed,#c4b5fd);
+  --s:light-dark(#15803d,#86efac);--m:light-dark(#b45309,#fcd34d);--l:light-dark(#b91c1c,#fca5a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto;display:grid;gap:20px}
+h1,h2,h3{font-family:"Baloo Da 2","Hind Siliguri",system-ui,sans-serif;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:20px}
+p{margin:0}.muted{color:var(--muted)}
+.top{background:var(--soft)}
+.lead{font-size:18px;max-width:70ch}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.lane{--c:var(--brand);background:var(--panel);border:2px solid var(--c);border-radius:16px;padding:16px;display:grid;gap:6px;align-content:start;text-decoration:none;color:var(--ink)}
+.lane:hover,.lane:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.lane b{font:800 30px/1 "Baloo Da 2",sans-serif;color:var(--c)}
+.lane strong{font-size:18px}
+@media(max-width:820px){.road{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.road{grid-template-columns:1fr}}
+.pick{background:var(--panel);border:2px dashed var(--brand);border-radius:16px;padding:18px;display:grid;gap:10px}
+.pick ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.wave{--c:var(--brand)}
+.wave h2{color:var(--c)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:16px;display:grid;gap:8px;align-content:start}
+.card h3{color:var(--ink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:13px;font-weight:700;padding:1px 10px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+.sz-s{color:var(--s)}.sz-m{color:var(--m)}.sz-l{color:var(--l)}
+.ref{color:var(--muted)}
+.story{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px}
+.story b{color:var(--c)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:15px}
+dt{color:var(--muted);font-weight:600}dd{margin:0}
+.tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted)}tr:last-child td{border-bottom:0}
+.done{display:flex;flex-wrap:wrap;gap:8px}
+.done span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:15px}
+.done span::before{content:"✓ ";color:var(--s);font-weight:700}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 12px;font-size:15px}
+.scroll a:focus-visible{outline:2px solid var(--brand)}
+@media(min-width:900px){.navbar{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:8px}}
+html{scroll-padding-top:72px}
+footer{font-size:15px;color:var(--muted)}
+@media(prefers-reduced-motion:no-preference){.lane{transition:transform .15s}.lane:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+
+<header class="band top"><div class="in">
+  <p class="muted">brainstorm · শুধু পরিকল্পনা, এখনো কিছু বানানো হয়নি</p>
+  <h1>Pulse Studio-তে এরপর কী যোগ করা যায়</h1>
+  <p class="lead">PRD-তে আছে কিন্তু এখনো বানানো হয়নি, এমন সব feature এক জায়গায় রাখা হয়েছে, ৪টা ঢেউয়ে (wave) সাজানো। প্রতিটা কার্ডে আছে: একটা ছোট গল্প, কার লাভ, আগে কী লাগবে, কাজটা কত বড়, আর PRD-র কোন জায়গা থেকে নেওয়া। PRD-র বাইরের কিছু রাখা হয়নি।</p>
+  <nav class="road" aria-label="৪টা ঢেউ">
+    <a class="lane" href="#w1" style="--c:var(--w1)"><b>১</b><strong>MVP শেষ করা</strong><span class="muted">৪টা · M2-এর বাকি</span></a>
+    <a class="lane" href="#w2" style="--c:var(--w2)"><b>২</b><strong>ভরসা আর নেট ছাড়া</strong><span class="muted">৪টা · M3</span></a>
+    <a class="lane" href="#w3" style="--c:var(--w3)"><b>৩</b><strong>বাংলাদেশের বাস্তবতা আর লাভ</strong><span class="muted">৩টা · M3</span></a>
+    <a class="lane" href="#w4" style="--c:var(--w4)"><b>৪</b><strong>বড় স্টুডিও আর পরে</strong><span class="muted">৫টা · M3 আর backlog</span></a>
+  </nav>
+  <div class="pick">
+    <h3>আমার সুপারিশ: আগে এই ৩টা</h3>
+    <ol>
+      <li><b>মেম্বারের password ছাড়া নিজের লিংক</b> (ঢেউ ১): Nusrat-কে আর password মনে রাখতে হয় না। পাইলট স্টুডিওতে মেম্বার হারানোর সবচেয়ে বড় কারণ দূর হয়। বাইরের কোনো account লাগে না।</li>
+      <li><b>বার্তা SMS-এ, খরচের মিটারসহ</b> (ঢেউ ১): বাংলাদেশে মেম্বাররা ইমেইল কম দেখেন। রসিদ আর মনে করানো এখন ইমেইলে যায়, তাই অনেকের কাছে পৌঁছায় না।</li>
+      <li><b>অনলাইনে টাকা আর এক ট্যাপে নবায়ন</b> (ঢেউ ১): M1 + M2 = পুরো MVP। এটা বাকি থাকলে MVP শেষ হয় না।</li>
+    </ol>
+    <p class="muted">২ আর ৩ নম্বরের জন্য বাইরের account লাগবে (SMS কোম্পানি আর bKash বা কার্ডের merchant), তাই আপনার সিদ্ধান্ত লাগবে। নিচে "সিদ্ধান্ত" অংশ দেখুন।</p>
+  </div>
+</div></header>
+
+<div class="band navbar"><div class="in"><nav class="scroll" aria-label="এই পাতায়">
+  <a href="#w1">ঢেউ ১</a><a href="#w2">ঢেউ ২</a><a href="#w3">ঢেউ ৩</a><a href="#w4">ঢেউ ৪</a><a href="#decide">সিদ্ধান্ত</a><a href="#size">এক নজরে</a><a href="#done">যা হয়ে গেছে</a>
+</nav></div></div>
+
+<main id="waves"></main>
+
+<section class="band" id="decide"><div class="in">
+  <h2>আপনার যে সিদ্ধান্তগুলো লাগবে</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>প্রশ্ন</th><th>কেন জরুরি</th><th>কোন feature আটকে আছে</th></tr></thead>
+    <tbody>
+      <tr><td>কোন SMS কোম্পানি, আর মাসে কত SMS প্ল্যানে থাকবে?</td><td>SMS-এ খরচ আছে; মিটার কত-তে সতর্ক করবে ঠিক করতে হবে</td><td>SMS বার্তা, ফোনে OTP লগইন</td></tr>
+      <tr><td>bKash merchant আর কার্ড gateway কার নামে খুলবে?</td><td>মেম্বারের টাকা সরাসরি স্টুডিওর অ্যাকাউন্টে যাওয়ার কথা (PRD)</td><td>অনলাইনে টাকা, এক ট্যাপে নবায়ন</td></tr>
+      <tr><td>মেম্বারের password ছাড়া লিংক কতদিন কাজ করবে?</td><td>নিরাপত্তা আর সহজের মাঝামাঝি; হারানো ফোনে লিংক থাকলে কী হবে</td><td>মেম্বারের নিজের লিংক</td></tr>
+      <tr><td>Staging-এ পাইলটের আগে কোনগুলো লাগবেই?</td><td>পাইলট স্টুডিও (M2 Phase 8) কী নিয়ে শুরু করবে</td><td>সবগুলো</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="size"><div class="in">
+  <h2>এক নজরে: কত বড় কাজ</h2>
+  <p class="muted">ছোট: ১–৩ দিন · মাঝারি: ১ সপ্তাহের মতো · বড়: ২ সপ্তাহ বা বেশি, বা বাইরের account লাগে। একজন developer ধরে।</p>
+  <div class="tablewrap"><table id="sizes"></table></div>
+</div></section>
+
+<section class="band" id="done"><div class="in">
+  <h2>যা আগেই বানানো হয়ে গেছে (এগুলো এখানে নেই)</h2>
+  <div class="done">
+    <span>Today পাতা</span><span>প্রশ্ন-উত্তরে সেটআপ</span><span>Undo আর Bin</span><span>এক লাইনে মিলিয়ে নেওয়া</span><span>শেষ ৪ সংখ্যায় খোঁজা</span><span>WhatsApp সাহায্য</span><span>কাজের খাতা</span><span>টাকা মোছা নিষেধ</span><span>TrxID দুবার না</span><span>Instructor-এর কাছে নম্বর লুকানো</span><span>ফোনের হোম স্ক্রিনে app</span><span>কিস্তি আর "কবে দেবেন"</span><span>Excel থেকে আনা</span><span>চেক-ইনে ছবি</span><span>QR কার্ড</span><span>সরে যাওয়া নতুন মেম্বার</span><span>৫ ভিজিটের পথ</span><span>কাগজের হিসাব পরে তোলা</span><span>ছুটির দিন</span><span>সহজ আর বিস্তারিত দেখা</span><span>বাংলা</span><span>বুকিং, লাইন, বাতিল</span><span>মেম্বারের নিজে sign up</span><span>ক্লাস বাতিলে ক্রেডিট ফেরত</span><span>সব ডিভাইস থেকে লগআউট</span><span>ইমেইলে রসিদ আর মনে করানো</span>
+  </div>
+  <footer>উৎস: PRD (সংস্করণ ৪.০), "৩৪টা নতুন ফিচার" আর "১৮টা নতুন অসুবিধা" অংশ, আর M2/M3-এর user story (US-…)। কোডে মিলিয়ে দেখা হয়েছে কোনগুলো এখনো নেই। এটা শুধু brainstorm; কিছু বানানোর আগে আপনার হ্যাঁ লাগবে।</footer>
+</div></section>
+
+<script>
+{
+const W = [
+  { id: "w1", c: "var(--w1)", name: "ঢেউ ১ · MVP শেষ করা", why: "PRD বলে M1 + M2 = পুরো MVP। M2-এর এই ৪টা বাকি থাকলে MVP শেষ হয় না, আর পাইলট স্টুডিও পুরোটা দেখতে পায় না।", f: [
+    { t: "মেম্বারের password ছাড়া নিজের লিংক", ref: "US-203", sz: "m", who: "মেম্বার, রিসেপশন",
+      story: "<b>Nusrat</b> password ভুলে গেছেন, তাই রিসেপশনে ফোন করে জিজ্ঞেস করেন পাস কবে শেষ। এই feature-এ রিসেপশন তাঁকে একটা নিজের লিংক পাঠান; লিংক খুললেই নিজের পাস, মেয়াদ আর বকেয়া, password ছাড়া।",
+      needs: "মেম্বারের পাতা (/me), যা আছে", note: "লিংক কতদিন চলবে আর হারালে কী হবে, ঠিক করতে হবে" },
+    { t: "বার্তা SMS-এ, খরচের মিটারসহ", ref: "US-109 · FR SMS meter", sz: "l", who: "মালিক, রিসেপশন, মেম্বার",
+      story: "Flow Fitness-এর বেশিরভাগ মেম্বার ইমেইল খোলেন না। মেয়াদ শেষের কথা SMS-এ গেলে <b>Karim</b> সময়মতো নবায়ন করেন। মালিক <b>Nadia</b> দেখেন এ মাসে কত SMS গেল, সীমার কাছে গেলে সতর্ক হন।",
+      needs: "SMS কোম্পানির account; এখনকার ইমেইল বার্তা", note: "প্ল্যানে মাসে কত SMS, বেশি লাগলে প্যাক" },
+    { t: "অনলাইনে টাকা আর এক ট্যাপে নবায়ন", ref: "US-206", sz: "l", who: "মেম্বার, মালিক",
+      story: "<b>Sumaiya</b>-র পাস শেষ হওয়ার আগে SMS-এ একটা লিংক আসে। চাপলে bKash বা কার্ডে টাকা দিয়ে নবায়ন, কাউন্টারে আসতে হয় না। টাকা সরাসরি স্টুডিওর অ্যাকাউন্টে, রসিদ নিজে থেকে।",
+      needs: "bKash merchant বা কার্ড gateway; SMS (উপরের)", note: "মেম্বারের টাকায় আমরা হাত দিই না (PRD)" },
+    { t: "ফোনে OTP দিয়ে লগইন", ref: "FR (৩৪ ফিচার: MVP)", sz: "m", who: "স্টাফ",
+      story: "রিসেপশনের <b>Sakib</b>-এর ইমেইল নেই। মালিক তাঁকে ফোন নম্বরে invite করেন; Sakib ফোনে আসা কোড দিয়ে ঢোকেন।",
+      needs: "SMS (উপরের)", note: "PRD-তে আছে: অনেক স্টাফের ইমেইল নেই" }
+  ]},
+  { id: "w2", c: "var(--w2)", name: "ঢেউ ২ · ভরসা আর নেট ছাড়া চলা", why: "M3: নেট গেলেও কাউন্টার চলে, এক কম্পিউটারে কয়েকজন কাজ করলেও কে কী করল বোঝা যায়, আর নতুন স্টাফ ভয় পান না।", f: [
+    { t: "অফলাইন কাউন্টার আর প্রিন্ট", ref: "US-301", sz: "l", who: "রিসেপশন",
+      story: "সন্ধ্যায় নেট চলে গেল। <b>Sakib</b> তবু চেক-ইন আর নগদ নেওয়া চালিয়ে যান; নেট এলে সব নিজে থেকে উঠে যায়। দরকারে আজকের তালিকা আর QR কার্ড প্রিন্ট করেন।",
+      needs: "এখনকার \"কাগজে লেখা, পরে তোলা\" (আছে)", note: "এখন হাতে তুলতে হয়; এটা নিজে থেকে করবে" },
+    { t: "স্টাফের ৪ সংখ্যার PIN", ref: "US-302", sz: "m", who: "মালিক, রিসেপশন",
+      story: "কাউন্টারের একটাই কম্পিউটারে সকালে <b>Sakib</b>, বিকেলে <b>Rafi</b>। প্রত্যেকে নিজের PIN দিয়ে বদলান, তাই কাজের খাতায় ঠিক মানুষের নাম ওঠে।",
+      needs: "কাজের খাতা (আছে)", note: "" },
+    { t: "মালিকের account উদ্ধার আর ২-ধাপের নিরাপত্তা", ref: "US-302", sz: "s", who: "মালিক",
+      story: "<b>Nadia</b>-র ফোন হারাল। দ্বিতীয় ফোন বা বিশ্বস্ত একজনের মাধ্যমে তিনি আবার ঢোকেন; ২-ধাপের নিরাপত্তা চালু থাকায় অন্য কেউ ঢুকতে পারে না।",
+      needs: "সব ডিভাইস থেকে লগআউট (আছে)", note: "" },
+    { t: "অনুশীলন মোড, বাংলা ভিডিও, বড় লেখা", ref: "US-303", sz: "m", who: "নতুন স্টাফ",
+      story: "নতুন রিসেপশনিস্ট প্রথম দিন একটা নকল স্টুডিওতে টাকা নেওয়া আর চেক-ইন অনুশীলন করেন; আসল হিসাবে কিছু ওঠে না। প্রতিটা পাতার \"?\"-এ ছোট বাংলা ভিডিও, চোখে কম দেখলে বড় লেখা।",
+      needs: "\"?\" সাহায্য (আছে)", note: "" }
+  ]},
+  { id: "w3", c: "var(--w3)", name: "ঢেউ ৩ · বাংলাদেশের বাস্তবতা আর আসল লাভ", why: "M3: রমজান আর শুধু নারীদের সময়, দাম জিজ্ঞেস করা মানুষকে ভর্তি করানো, আর মালিক যেন শুধু আয় না, লাভও দেখেন।", f: [
+    { t: "রমজান মোড আর শুধু নারীদের সময়", ref: "US-304", sz: "m", who: "মালিক, মেম্বার",
+      story: "রমজানে সব ক্লাস ১ ঘণ্টা পিছাতে হয়। <b>Nadia</b> এক চাপে রমজানের সময়সূচি চালু করেন, ঈদের পর এক চাপে ফেরান। সকাল ১০–১২টা শুধু নারীদের জন্য রাখেন।",
+      needs: "ছুটির দিন আর রুটিন (আছে)", note: "" },
+    { t: "দাম জিজ্ঞেস করা মানুষ আর হারিয়ে যাওয়া মেম্বার ফেরানো", ref: "US-305", sz: "m", who: "মালিক, রিসেপশন",
+      story: "একজন এসে দাম জিজ্ঞেস করে চলে গেলেন। <b>Sakib</b> তাঁর নাম-ফোন লিখে রাখেন; ২ দিন পর app মনে করায় ফোন করতে। ৩০ দিন না আসা পুরোনো মেম্বারদের তালিকা থেকে এক চাপে ফেরার অফার।",
+      needs: "সরে যাওয়া নতুন মেম্বারের তালিকা (আছে)", note: "" },
+    { t: "খরচের খাতা, আসল লাভ, রাতের সারাংশ, আইনসম্মত রসিদ", ref: "US-306", sz: "m", who: "মালিক",
+      story: "<b>Nadia</b> ভাড়া, বিদ্যুৎ আর বেতন লেখেন; রিপোর্টে আয় থেকে খরচ বাদ দিয়ে আসল লাভ দেখায়। রাত ১০টায় ফোনে দিনের সারাংশ আসে।",
+      needs: "রিপোর্ট (আছে); রাতের সারাংশের জন্য SMS (ঢেউ ১)", note: "" }
+  ]},
+  { id: "w4", c: "var(--w4)", name: "ঢেউ ৪ · বড় স্টুডিও আর পরে", why: "M3-এর শেষ দিক আর PRD-র backlog: অনেক মেম্বারের স্টুডিও, PT, গোপনীয়তা। ১০টা স্টুডিও চালুর পরে।", f: [
+    { t: "একসাথে অনেকের কাজ, সেভ করা ফিল্টার, fingerprint মেশিন", ref: "US-307", sz: "l", who: "অভিজ্ঞ স্টাফ",
+      story: "৩০০ মেম্বারের জিমে ২০ জনকে একসাথে বার্তা বা ছুটির দিন যোগ। পছন্দের ফিল্টার সেভ। পুরোনো আঙুলের ছাপের মেশিনের হাজিরা app-এ আনা।",
+      needs: "বিস্তারিত দেখা (আছে)", note: "আঙুলের ছাপ নিজেরা রাখি না (PRD)" },
+    { t: "PT প্যাকেজ, PT কমিশন আর waiver-এ সম্মতি", ref: "US-308", sz: "m", who: "মালিক, Instructor",
+      story: "ট্রেইনার <b>Tania</b>-র ১০ সেশনের PT প্যাকেজ বিক্রি হয়, প্রতি সেশন শেষে বাকি গোনা হয়, মাস শেষে তাঁর কমিশন হিসাব। নতুন মেম্বার চাইলে ফোনেই waiver-এ সম্মতি দেন।",
+      needs: "পাস আর ক্লাস (আছে)", note: "" },
+    { t: "নিজের ডেটা দেখা বা মুছে ফেলা", ref: "US-309", sz: "s", who: "মালিক, মেম্বার",
+      story: "মেম্বার <b>Imran</b> চলে যাচ্ছেন, চান তাঁর তথ্য মুছে যাক। app টাকার হিসাব আইন মেনে রেখে বাকিটা মোছে; মালিক চাইলে নিজের সব ডেটা নিয়ে যান।",
+      needs: "সব ডেটা নামানো (আছে)", note: "তথ্য আইন মেনে (PRD)" },
+    { t: "Instructor-এর ছুটি বা বদলি চাওয়া", ref: "PRD: Instructor role", sz: "s", who: "Instructor, মালিক",
+      story: "<b>Tania</b> শুক্রবার আসতে পারবেন না। app-এ ছুটি চান, মালিক অনুমোদন করে অন্য instructor দেন; মেম্বাররা খবর পান।",
+      needs: "রুটিন (আছে)", note: "" },
+    { t: "পরে: রেফারেল, ঈদ বা পূজার বার্তা, খাতার ছবি থেকে আনা, কথা বলে খোঁজা, কম ডেটা মোড", ref: "৩৪ ফিচার: \"পরে\"", sz: "l", who: "সবাই",
+      story: "মেম্বার বন্ধু আনলে দুজনেই ছাড়। ঈদে সবাইকে শুভেচ্ছা। পুরোনো খাতার পাতার ছবি তুললে মেম্বার উঠে যায়। কথা বলে নাম খোঁজা। ধীর নেটে কম ডেটায় চলা।",
+      needs: "SMS (ঢেউ ১) আর অন্যগুলো", note: "PRD বলে ১০টা স্টুডিওর পরে" }
+  ]}
+];
+const SZ = { s: ["ছোট", "sz-s"], m: ["মাঝারি", "sz-m"], l: ["বড়", "sz-l"] };
+document.getElementById("waves").innerHTML = W.map((w) => `
+  <section class="band wave" id="${w.id}" style="--c:${w.c}"><div class="in">
+    <h2>${w.name}</h2><p class="lead">${w.why}</p>
+    <div class="cards">${w.f.map((f) => `
+      <article class="card">
+        <div class="meta"><span class="pill ${SZ[f.sz][1]}">${SZ[f.sz][0]}</span><span class="pill ref">${f.ref}</span></div>
+        <h3>${f.t}</h3>
+        <p class="story">${f.story}</p>
+        <dl><dt>কার লাভ</dt><dd>${f.who}</dd><dt>আগে লাগে</dt><dd>${f.needs}</dd>${f.note ? `<dt>মনে রাখুন</dt><dd>${f.note}</dd>` : ""}</dl>
+      </article>`).join("")}</div>
+  </div></section>`).join("");
+document.getElementById("sizes").innerHTML = `<thead><tr><th>Feature</th><th>ঢেউ</th><th>আকার</th><th>PRD</th></tr></thead><tbody>` +
+  W.flatMap((w, i) => w.f.map((f) => `<tr><td>${f.t}</td><td>${i + 1}</td><td><span class="pill ${SZ[f.sz][1]}">${SZ[f.sz][0]}</span></td><td class="ref">${f.ref}</td></tr>`)).join("") + `</tbody>`;
+}
+</script>
+</body>
+</html>
