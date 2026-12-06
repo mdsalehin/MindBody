@@ -1,5 +1,14 @@
 # Mindbody — history (newest first)
 
+## 2026-12-06 — Check-in explained step by step, with before/after screenshots
+- New demo part `more-checkin-flow` in `web/scripts/demo/tour.mjs`. Run it with `npm run demo -- --only more-checkin-flow --shots <folder>`.
+  - Front desk: a new member with no pass is turned away; the desk sells a pass; the member is let in; a second tap says "Already came today"; Sumaiya is let in on a grace day (yellow); Tanvir is turned away (expired); then the day's list.
+  - Instructor: the menu has no Check-in, and opening /check-in returns to Today.
+  - Owner: Today numbers ("2 people · 2 turned away") and the same list.
+  - Ran in visible Chrome on 2026-12-06 and passed. All 24 screenshots were checked by eye.
+- Explainer page "চেক-ইন: আগে, এখন, পরে", laid out role by role with before/after pairs: https://claude.ai/artifact/FFPepDERNAXzRQAnfXveSA (private).
+- Pulse Studio name: the PRD gives no reason. Explained as "pulse = the studio's daily heartbeat"; nothing was added to the PRD.
+
 ## 2026-12-06 — M3 started: plan, then Phase 1 code (expense book, enquiry book, drifting away)
 - M3 plan in 6 phases: `docs/prd/PulseStudio-M3Plan-bn.html`, also at https://claude.ai/artifact/WuHGSxCLXRQFWw5CxsRV8u.
   - Taken from the M3 FRs in `requirements.js`.

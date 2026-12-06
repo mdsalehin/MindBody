@@ -1035,5 +1035,105 @@ export const more = [
       await t.sleep(800);
       await t.shot("m7-logged-out-all", `document.querySelector('.alert')`);
     }
+  },
+  {
+    name: "more-checkin-flow",
+    title: "ত. চেক-ইন, শুরু থেকে শেষ: পাস ছাড়া লাল, পাস কিনে সবুজ, আবার এলে, হলুদ, লাল, তালিকা",
+    async run(t) {
+      await prepareCheckIn();
+      const NEW = { name: `Rafi Ahmed ${stamp.slice(-4)}`, phone: `018${stamp.slice(-8)}` };
+      const search = `document.querySelector('.checkin-search input')`;
+      const match = `document.querySelector('.sell-matches button')`;
+      const typeAt = async (name) => {
+        if (await t.ev(`!!document.querySelector('.checkin-result')`)) { await t.press(t.byText(".checkin-result button", "Next member")); await t.sleep(700); }
+        await t.type(search, name); await t.waitFor(`!!${match}`, 20000); await t.sleep(700);
+      };
+      const tap = async (label) => { await t.press(match); await answered(t, `!!document.querySelector('.checkin-result[class*="is-"]')`, label); await t.sleep(600); };
+      const toCheckIn = async () => { await t.menu("Check-in", "/check-in"); await t.waitFor(`!!document.querySelector('.checkin-find')`); await t.sleep(900); };
+
+      if (await t.ev(`!!document.querySelector('.brand-studio')`)) await logout(t);
+      await t.caption("রিসেপশন লগইন", DESK);
+      await login(t, DESK, "ck-d00-login");
+      await toCheckIn();
+      await t.shot("ck-d01-checkin-empty", search);
+
+      await t.caption("নতুন মেম্বার এলেন, পাস নেই", NEW.name);
+      await t.menu("Members", "/members"); await t.waitFor(`!!document.querySelector('main')`); await t.sleep(1000);
+      await t.press(t.byText("button", "Add member")); await t.waitFor(`!!document.querySelector('.modal')`); await t.sleep(700);
+      await fill(t, "Full name", NEW.name); await fill(t, "Phone", NEW.phone);
+      const saveMember = t.byText(".form-actions button", "Save");
+      await t.shot("ck-d02-add-member", saveMember);
+      await t.press(saveMember); await t.waitFor(`!document.querySelector('.modal')`, 30000); await t.sleep(1500);
+      await t.shot("ck-d03-member-saved", `[...document.querySelectorAll('tr')].find(r => r.textContent.includes(${JSON.stringify(NEW.name)}))`);
+
+      await t.caption("পাস ছাড়া দরজায়", "app নিজে দেখে: পাস নেই");
+      await toCheckIn();
+      await typeAt(NEW.name);
+      await t.shot("ck-d04-typed", match);
+      await tap("no pass");
+      await t.shot("ck-d05-red-nopass");
+
+      await t.caption("পাস বিক্রি", NEW.name);
+      await t.menu("Sell", "/sell"); await t.waitFor(`!!document.querySelector('.sell-step input')`); await t.sleep(900);
+      await t.type(`document.querySelector('.sell-step input')`, NEW.name); await t.waitFor(`!!document.querySelector('.sell-matches button')`, 20000);
+      await t.press(`document.querySelector('.sell-matches button')`); await t.waitFor(`!!document.querySelector('.sell-pass')`, 20000); await t.sleep(800);
+      await t.press(`document.querySelector('.sell-pass')`); await t.waitFor(`!!document.querySelector('.sell-total')`, 20000); await t.sleep(800);
+      const check = t.byText("button", "Check and save");
+      await t.shot("ck-d06-sell", check);
+      await t.press(check); await t.waitFor(`!!document.querySelector('.sell-confirm')`, 20000); await t.sleep(600);
+      const yes = t.byText(".sell-confirm button", "Yes, save");
+      await t.shot("ck-d07-sell-confirm", yes);
+      await t.press(yes);
+      if (!(await t.waitFor(`!!document.querySelector('.sell-done')`, 60000))) throw new Error("the sale did not finish");
+      await t.sleep(1000);
+      await t.shot("ck-d08-sold");
+
+      await t.caption("পাস কেনার পর আবার দরজায়", "এবার সবুজ");
+      await toCheckIn();
+      await typeAt(NEW.name);
+      await t.shot("ck-d09-typed", match);
+      await tap("green");
+      await t.shot("ck-d10-green");
+
+      await t.caption("একই দিনে আবার চাপ দিলে", "দুবার গোনা হয় না");
+      await typeAt(NEW.name);
+      await t.shot("ck-d11-typed-again", match);
+      await tap("already");
+      await t.shot("ck-d12-already");
+
+      await t.caption("পাস কাল শেষ হয়েছে, ছাড়ের দিন চলছে", "Sumaiya");
+      await typeAt("Sumaiya");
+      await t.shot("ck-d13-typed-yellow", match);
+      await tap("yellow");
+      await t.shot("ck-d14-yellow");
+
+      await t.caption("পাস ১০ দিন আগে শেষ", "Tanvir");
+      await typeAt("Tanvir");
+      await t.shot("ck-d15-typed-red", match);
+      await tap("red");
+      await t.shot("ck-d16-red-expired", t.byText(".checkin-result button", "Renew now"));
+
+      await t.caption("আজকের তালিকা", "In আর Turned away");
+      await t.press(t.byText(".checkin-result button", "Next member")); await t.sleep(900);
+      await t.ev(`(document.querySelector('.checkin-list')?.scrollIntoView({ block: "center" }), 1)`); await t.sleep(900);
+      await t.shot("ck-d17-list");
+      await logout(t);
+
+      await t.caption("Instructor: দরজার চেক-ইন তাঁর কাজ না", INSTRUCTOR);
+      await login(t, INSTRUCTOR, "ck-i00-login");
+      await t.sleep(1500);
+      await t.shot("ck-i01-menu", `document.querySelector('nav, aside')`);
+      await t.go("/check-in", `!!document.querySelector('main')`); await t.sleep(2500);
+      await t.shot("ck-i02-no-checkin");
+      await logout(t);
+
+      await t.caption("মালিক দেখেন কে এলেন", OWNER);
+      await login(t, OWNER, "ck-o00-login");
+      await t.waitFor(`!!document.querySelector('.today-numbers')`, 60000); await t.sleep(2500);
+      await t.shot("ck-o01-today", `document.querySelector('.today-numbers')`);
+      await toCheckIn();
+      await t.ev(`(document.querySelector('.checkin-list')?.scrollIntoView({ block: "center" }), 1)`); await t.sleep(900);
+      await t.shot("ck-o02-list");
+    }
   }
 ];
