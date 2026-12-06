@@ -26,6 +26,8 @@ export function BinPage() {
   const locations = useRecords("location").data ?? [];
   const rooms = useRecords("room").data ?? [];
   const holidays = useRecords("holiday").data ?? [];
+  const expenses = useRecords("expense").data ?? [];
+  const enquiries = useRecords("enquiry").data ?? [];
   const when = (iso: string) => new Date(iso).toLocaleString(dateLocale(language), { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
   const rows: BinRow[] = [
@@ -33,7 +35,9 @@ export function BinPage() {
     ...classTypes.filter((c) => c.isArchived).map((c) => ({ itemId: c.itemId, kind: "classType" as const, name: c.name, archivedAt: c.archivedAt ?? "" })),
     ...locations.filter((l) => l.isArchived).map((l) => ({ itemId: l.itemId, kind: "location" as const, name: l.name, archivedAt: l.archivedAt ?? "" })),
     ...rooms.filter((r) => r.isArchived).map((r) => ({ itemId: r.itemId, kind: "room" as const, name: r.name, archivedAt: r.archivedAt ?? "" })),
-    ...holidays.filter((h) => h.isArchived).map((h) => ({ itemId: h.itemId, kind: "holiday" as const, name: `${h.date}${h.reason ? ` · ${h.reason}` : ""}`, archivedAt: h.archivedAt ?? "" }))
+    ...holidays.filter((h) => h.isArchived).map((h) => ({ itemId: h.itemId, kind: "holiday" as const, name: `${h.date}${h.reason ? ` · ${h.reason}` : ""}`, archivedAt: h.archivedAt ?? "" })),
+    ...expenses.filter((x) => x.isArchived).map((x) => ({ itemId: x.itemId, kind: "expense" as const, name: `${x.spentOn} · ${x.amount}`, archivedAt: x.archivedAt ?? "" })),
+    ...enquiries.filter((x) => x.isArchived).map((x) => ({ itemId: x.itemId, kind: "enquiry" as const, name: x.fullName, archivedAt: x.archivedAt ?? "" }))
   ].filter((r) => inBin(r.archivedAt, now)).sort((a, b) => b.archivedAt.localeCompare(a.archivedAt));
 
   async function bringBack(row: BinRow) {

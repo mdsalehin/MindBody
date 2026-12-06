@@ -1,0 +1,38 @@
+{
+  "schemaName": "Enquiry",
+  "collectionName": "Enquirys",
+  "schemaType": 1,
+  "description": "Enquiry book (FR-GROW-07): people who asked about prices. Only name and phone are needed; followUpOn is the local day to call back (yyyy-mm-dd, may be empty). Joined is worked out from a member with the same phone.",
+  "fields": [
+    {
+      "name": "studioId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "fullName",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "phone",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "followUpOn",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "isArchived",
+      "type": "Boolean",
+      "isArray": false
+    },
+    {
+      "name": "archivedAt",
+      "type": "DateTime",
+      "isArray": false
+    }
+  ]
+}

@@ -88,3 +88,20 @@ describe("hourly run (M2.2)", () => {
     expect(mailTime("2026-11-26T20:00:00Z", "Asia/Dhaka")).toBe(false); // 02:00 Dhaka next day
   });
 });
+
+import { winbackAllowed, noticeText as winbackText } from "./index.js";
+describe("winback (FR-GROW-03)", () => {
+  const now = Date.parse("2026-12-06T10:00:00Z");
+  const ago = (d) => new Date(now - d * 86_400_000).toISOString();
+  it("allows one message per member in 30 days; failed sends don't count", () => {
+    expect(winbackAllowed([], "m1", now)).toBe(true);
+    expect(winbackAllowed([{ memberId: "m1", kind: "winback", sentAt: ago(10), status: "sent" }], "m1", now)).toBe(false);
+    expect(winbackAllowed([{ memberId: "m1", kind: "winback", sentAt: ago(10), status: "failed" }], "m1", now)).toBe(true);
+    expect(winbackAllowed([{ memberId: "m1", kind: "winback", sentAt: ago(30), status: "sent" }], "m1", now)).toBe(true);
+    expect(winbackAllowed([{ memberId: "m2", kind: "winback", sentAt: ago(1), status: "sent" }], "m1", now)).toBe(true);
+  });
+  it("the message names the days away", () => {
+    expect(winbackText("winback", { studio: "Flow Fitness", member: "Karim", away: 16 }).message).toContain("16 days");
+  });
+});
+

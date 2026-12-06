@@ -6,7 +6,7 @@ import { useT } from "../../lib/i18n/LocalizationProvider";
 // "Remove (can restore)" (FR-EASY-04): nothing is deleted. A removed thing is marked archived
 // with the time, an 8-second Undo is offered, and the owner can restore it from the bin for 30
 // days. Payments are never removed (FR-SAFE-02); they are voided instead.
-export type Removable = "member" | "classType" | "location" | "room" | "holiday";
+export type Removable = "member" | "classType" | "location" | "room" | "holiday" | "expense" | "enquiry";
 
 const removedInput = (name: Removable, at: string) => (name === "member" ? { status: "archived", archivedAt: at } : { isArchived: true, archivedAt: at });
 const restoredInput = (name: Removable) => (name === "member" ? { status: "active", archivedAt: null } : { isArchived: false, archivedAt: null });

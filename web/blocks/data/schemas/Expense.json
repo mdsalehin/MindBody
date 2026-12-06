@@ -1,0 +1,38 @@
+{
+  "schemaName": "Expense",
+  "collectionName": "Expenses",
+  "schemaType": 1,
+  "description": "The owner's expense book (FR-BD-05): kind rent | bill | salary | other, amount in whole taka, spentOn the local day yyyy-mm-dd.",
+  "fields": [
+    {
+      "name": "studioId",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "kind",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "amount",
+      "type": "Int",
+      "isArray": false
+    },
+    {
+      "name": "spentOn",
+      "type": "String",
+      "isArray": false
+    },
+    {
+      "name": "isArchived",
+      "type": "Boolean",
+      "isArray": false
+    },
+    {
+      "name": "archivedAt",
+      "type": "DateTime",
+      "isArray": false
+    }
+  ]
+}

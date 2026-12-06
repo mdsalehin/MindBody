@@ -750,3 +750,9 @@ kbd { background: hsl(var(--secondary)); border: 1px solid hsl(var(--border)); b
   .modal-backdrop { padding: 12px; }
   .modal { padding: 16px; }
 }
+
+/* M3 phase 1 */
+.text-good { color: hsl(var(--success-fg)); }
+.text-bad { color: hsl(var(--danger-fg)); }
+.enquiry-stats { display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; }
+.drift-send { white-space: nowrap; }

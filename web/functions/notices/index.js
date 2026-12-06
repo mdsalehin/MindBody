@@ -72,6 +72,14 @@ export function roadNudges({ members, visits, notices, now }) {
   return out;
 }
 
+// FR-GROW-03: the owner's one-tap "we miss you" to a member away 14 days. The same person gets it
+// at most once in 30 days; a failed send doesn't count.
+export const WINBACK_GAP_DAYS = 30;
+export function winbackAllowed(notices, memberId, now) {
+  const last = notices.filter((n) => n.memberId === memberId && n.kind === "winback" && n.status !== "failed").map((n) => Date.parse(n.sentAt)).filter(Number.isFinite);
+  return last.length === 0 || now - Math.max(...last) >= WINBACK_GAP_DAYS * DAY;
+}
+
 const takaText = (n) => `BDT ${Number(n ?? 0).toLocaleString("en-IN")}`;
 const dayText = (iso, timeZone) => new Intl.DateTimeFormat("en-GB", { timeZone, day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
 
@@ -102,6 +110,11 @@ export function noticeText(kind, d) {
     subject: `${d.studio}: we miss you`,
     heading: `Hello ${d.member},`,
     message: `It has been ${d.away} days since your last visit. You've come ${d.count} of your first 5 times; members who make it to 5 in their first month love it here. See you this week?`
+  };
+  if (kind === "winback") return {
+    subject: `${d.studio}: we miss you`,
+    heading: `Hello ${d.member},`,
+    message: `We haven't seen you at ${d.studio} for ${d.away} days. Your pass is still running, so come back any day this week; we'd love to see you.`
   };
   return { subject: d.subject ?? "Pulse Studio", heading: d.heading ?? "", message: d.message ?? "" };
 }
@@ -186,6 +199,34 @@ async function runStudio(svc, studio, { manual = false } = {}) {
   return result;
 }
 
+async function winback(ctx, svc, studios, body) {
+  if (!(ctx.context.roles ?? []).includes("owner")) return answer(403, { error: "owner_only" });
+  const asCaller = client(ctx, await ctx.blocks.getAccessToken());
+  const me = items(await asCaller.data.collection("StaffMember", { fields: ["studioId", "userId", "role", "status", "isArchived"] }).list({ pageNo: 1, pageSize: 10, filter: { userId: ctx.context.userId } }), "StaffMembers")
+    .find((row) => row.studioId && row.studioId !== "rule-test" && row.role === "owner" && row.status === "active" && !row.isArchived);
+  const studio = studios.find((s) => s.studioId === me?.studioId);
+  if (!studio) return answer(403, { error: "no_studio" });
+  const studioId = studio.studioId;
+  const col = (name, fields) => svc.data.collection(name, { fields: ["studioId", ...fields] });
+  const member = items(await col("Member", ["fullName", "email", "status"]).list({ pageNo: 1, pageSize: 1, filter: { studioId, ItemId: body.memberId } }), "Members")[0];
+  if (!member || member.studioId !== studioId) return answer(404, { error: "no_member" });
+  const notices = await listAll(col("NoticeLog", ["memberId", "kind", "sentAt", "status"]), { studioId, memberId: member.itemId }, "NoticeLogs");
+  const now = Date.now();
+  if (!winbackAllowed(notices, member.itemId, now)) return answer(400, { error: "too_soon" });
+  const text = noticeText("winback", { studio: studio.name, member: member.fullName, away: Number(body.daysAway) || 14 });
+  let status = "sent";
+  if (!member.email) status = "no_email";
+  else {
+    try {
+      const sentMail = await svc.mail.sendToAny({ to: [member.email], purpose: "pulse-notice", language: "en-US", subjectDataContext: { subject: text.subject }, bodyDataContext: { ...text, studio: studio.name } });
+      if (sentMail?.isSuccess === false) throw new Error("mail refused");
+    } catch { status = "failed"; }
+  }
+  const sentAt = new Date(now).toISOString();
+  await col("NoticeLog", []).create({ studioId, memberId: member.itemId, kind: "winback", channel: "email", refId: `${member.itemId}:${sentAt.slice(0, 10)}`, sentAt, status });
+  return { status, sentAt };
+}
+
 export default async function handler(input, ctx) {
   const svc = client(ctx, await machineToken(ctx));
   const studios = (await listAll(svc.data.collection("Studio", { fields: ["studioId", "name", "timeZone"] }), {}, "Studios"))
@@ -195,7 +236,8 @@ export default async function handler(input, ctx) {
   // makes when the owner or front desk opens Today ({ auto: true }: emails only from 07:00).
   // Only their own studio. This stands in for the scheduled workflow, which Blocks doesn't fire.
   if (ctx.context.isAuthenticated) {
-    if (input.method !== "POST" || input.path !== "run") return answer(404, { error: "unknown_path" });
+    if (input.method !== "POST" || (input.path !== "run" && input.path !== "winback")) return answer(404, { error: "unknown_path" });
+    if (input.path === "winback") return winback(ctx, svc, studios, input.body ?? {});
     const auto = input.body?.auto === true;
     const roles = ctx.context.roles ?? [];
     if (!roles.includes("owner") && !(auto && roles.includes("frontdesk"))) return answer(403, { error: "owner_only" });

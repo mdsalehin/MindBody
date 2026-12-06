@@ -1,5 +1,31 @@
 # Mindbody — history (newest first)
 
+## 2026-12-06 — M3 started: plan, then Phase 1 code (expense book, enquiry book, drifting away)
+- M3 plan in 6 phases: `docs/prd/PulseStudio-M3Plan-bn.html`, also at https://claude.ai/artifact/WuHGSxCLXRQFWw5CxsRV8u.
+  - Taken from the M3 FRs in `requirements.js`.
+  - Left out, cut by the brother's feedback (X in `demo.js`): FR-ACC-08, FR-COM-05, FR-EASY-07, FR-OFF-01.
+  - Where the PRD says SMS, messages go by email (same as M2).
+- Phase 1 code is written and every check passes (186 tests, tsc, build):
+  - FR-BD-05 expense book:
+    - new table `Expense` (owner only);
+    - `/expenses` page with kind, amount and day, plus the month's income, expenses and profit;
+    - Reports gets Expenses and Profit tiles.
+  - FR-GROW-07 enquiry book:
+    - new table `Enquiry` (desk and owner);
+    - `/enquiries` page with name, phone and a call-back day;
+    - "Joined" when the same phone later becomes a member, and the month counts how many joined;
+    - Today panel "Call back today".
+  - FR-GROW-03 drifting away:
+    - Today panel listing active members away 14 days or more;
+    - one-tap "we miss you" email through the new `notices` path `winback`;
+    - the server allows one per person in 30 days (NoticeLog kind `winback`).
+  - Expense and enquiry go to the Bin with Undo.
+  - Demo chapters: `expenses`, `enquiries`, `drifting`.
+- Not done yet, all cloud steps for the user:
+  - The CLI login expired, and the safety check refused `blocks data schema push`.
+  - The user must log in, then push the schemas and rules, deploy `notices` and push localization.
+  - After that: the visible-Chrome run of the 3 chapters.
+
 ## 2026-12-03 — Explainer page "Pulse Studio গল্প" and fuller walkthrough stories
 - New page https://claude.ai/artifact/ABiDMsMbMV3LCGnvWYdKzj. It explains the app in simple Bangla through two studios' stories:
   - why we build it, the aim, and who it is for;

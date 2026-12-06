@@ -1548,5 +1548,79 @@ export const chapters = [
       await t.caption("ফোন নম্বর শুধু শেষ ৩টা সংখ্যা: …৫৬৭", "পুরো নম্বর server থেকেই আসে না, শুধু পর্দায় লুকানো না।", true); await t.pause(6000);
       await t.signOut();
     }
+  },
+  {
+    name: "expenses",
+    title: "খরচের খাতা আর আসল লাভ (M3)",
+    async run(t) {
+      if (await t.ev(`!!document.querySelector('.portal')`)) await t.signOut();
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      await t.caption("মালিকের খরচের খাতা", "৩টা ঘর: কী, কত, কবে (FR-BD-05)।");
+      await t.menu("Expenses", "/expenses"); await t.waitFor(`!!document.querySelector('.expense-form')`); await t.pause(2500);
+      for (const [kind, amount] of [["rent", "20000"], ["bill", "3500"]]) {
+        await t.ev(`(() => { const el = document.querySelector('.expense-form select'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, ${JSON.stringify(kind)}); el.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+        await t.type(`${t.field("Amount (৳)")}.querySelector('input')`, amount);
+        await t.press(`document.querySelector('.expense-form .primary-button')`);
+        if (!(await t.waitFor(`document.body.innerText.includes(${JSON.stringify(Number(amount).toLocaleString("en-IN"))})`, 60000))) throw new Error(`the ${kind} expense did not appear`);
+        await t.sleep(800); await t.redraw();
+      }
+      await t.glow(`document.querySelector('.profit-tiles')`);
+      await t.caption("মাসের আয় − খরচ = লাভ", "লোকসান হলে লাল, লাভ হলে সবুজ।", true); await t.pause(5000);
+      await t.menu("Reports", "/reports"); await t.waitFor(`!!document.querySelector('.reports-tiles')`); await t.sleep(1200);
+      await t.press(t.byText(".segmented button", "Month")); await t.sleep(1200); await t.redraw();
+      await t.glow(`[...document.querySelectorAll('.reports-tile')].find(e => e.textContent.includes('Profit'))`);
+      await t.caption("রিপোর্টেও একই লাভ", "যেকোনো দিন, সপ্তাহ বা মাসের জন্য।", true); await t.pause(4500);
+      // Back to how it was: archive the two demo expenses.
+      await t.ev(`(async () => { const { stores } = await import("/src/features/studio/model.ts"); const today = new Date().toISOString().slice(0, 10);
+        for (const x of await stores.expense.listAll("demo-flow-fitness")) if (!x.isArchived && x.spentOn === today && [20000, 3500].includes(x.amount)) await stores.expense.update(x.itemId, { isArchived: true, archivedAt: new Date().toISOString() }); return 1; })()`);
+    }
+  },
+  {
+    name: "enquiries",
+    title: "জিজ্ঞাসার খাতা: দাম জানতে আসা মানুষ (M3)",
+    async run(t) {
+      if (await t.ev(`!!document.querySelector('.brand-studio, .portal')`)) await t.signOut();
+      await t.signIn(DESK);
+      const stamp = new Date().toISOString().slice(5, 16).replace(/[-T:]/g, "");
+      const name = `Rina Enquiry ${stamp.slice(-4)}`;
+      await t.caption("কেউ দাম জানতে এলেন", "শুধু নাম আর ফোন; চাইলে কবে ফোন করবেন (FR-GROW-07)।");
+      await t.menu("Enquiries", "/enquiries"); await t.waitFor(`!!document.querySelector('.enquiries form')`); await t.pause(2000);
+      await t.type(`${t.field("Full name")}.querySelector('input')`, name);
+      await t.type(`${t.field("Phone")}.querySelector('input')`, `0191${stamp.slice(-7)}`);
+      const today = await t.ev(`(() => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })()`);
+      await t.ev(`(() => { const el = document.querySelector('.enquiries input[type=date]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(today)}); el.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+      await t.press(`document.querySelector('.enquiries form .primary-button')`);
+      if (!(await t.waitFor(`[...document.querySelectorAll('tr')].some(r => r.textContent.includes(${JSON.stringify(name)}))`, 60000))) throw new Error("the enquiry did not appear");
+      await t.sleep(800); await t.redraw();
+      await t.glow(`[...document.querySelectorAll('tr')].find(r => r.textContent.includes(${JSON.stringify(name)}))`);
+      await t.caption("তালিকায়: আজ ফোন করার দিন, এখনো ভর্তি হননি", "পরে এই ফোনে মেম্বার খুললে নিজে থেকে \"Joined\"।", true); await t.pause(4500);
+      await t.go("/", `!!document.querySelector('.today')`);
+      if (!(await t.waitFor(`(document.querySelector('.follow-ups')?.textContent ?? "").includes(${JSON.stringify(name)})`, 60000))) throw new Error("Today does not show the call-back");
+      await t.sleep(600); await t.redraw(); await t.glow(`document.querySelector('.follow-ups')`);
+      await t.caption("Today পাতায়: আজ ফোন করুন", "", true); await t.pause(4500);
+      await t.ev(`(async () => { const { stores } = await import("/src/features/studio/model.ts");
+        for (const x of await stores.enquiry.listAll("demo-flow-fitness")) if (!x.isArchived && x.fullName === ${JSON.stringify(name)}) await stores.enquiry.update(x.itemId, { isArchived: true, archivedAt: new Date().toISOString() }); return 1; })()`);
+      await t.signOut();
+    }
+  },
+  {
+    name: "drifting",
+    title: "সরে যাচ্ছেন: ১৪ দিন না আসা মেম্বার (M3)",
+    async run(t) {
+      if (await t.ev(`!!document.querySelector('.portal')`)) await t.signOut();
+      if (!(await t.ev(`!!document.querySelector('.brand-studio')`))) await t.signIn(OWNER);
+      await t.go("/", `!!document.querySelector('.today')`);
+      if (!(await t.waitFor(`!!document.querySelector('.drifting')`, 90000))) { await t.caption("এখন কেউ ১৪ দিন অনুপস্থিত নন", "তালিকা খালি থাকলে অংশটা দেখায় না।", true); await t.pause(3000); return; }
+      await t.sleep(800); await t.redraw(); await t.glow(`document.querySelector('.drifting')`);
+      await t.caption("পাস চালু, কিন্তু ১৪ দিন আসেননি", "সবচেয়ে বেশি দিন অনুপস্থিত আগে (FR-GROW-03)।", true); await t.pause(5000);
+      const btn = `document.querySelector('.drifting .drift-send')`;
+      if (await t.ev(`!!${btn}`)) {
+        await t.press(btn);
+        if (!(await t.waitFor(`![...document.querySelectorAll('.drifting .drift-send')].some(b => b.disabled)`, 150000))) throw new Error("no answer sending the message");
+        await t.sleep(800); await t.redraw();
+        console.log(`    winback: ${await t.ev(`document.querySelector('.drifting li .small-text')?.textContent ?? ""`)}`);
+        await t.caption("এক চাপে বার্তা গেল", "একই মানুষকে ৩০ দিনের মধ্যে আবার পাঠানো যায় না।", true); await t.pause(5000);
+      }
+    }
   }
 ];

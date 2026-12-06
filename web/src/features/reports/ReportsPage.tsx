@@ -14,6 +14,7 @@ import { toDateInput } from "../schedule/scheduling";
 import { taka } from "../sell/saleRules";
 import { signedTaka } from "../cash/cashRules";
 import { buildReport, periodOf, toCsv } from "./reportRules";
+import { expensesIn, profitOf } from "../expenses/expenseRules";
 import type { PeriodKind } from "./reportRules";
 
 const KINDS: PeriodKind[] = ["day", "week", "month"];
@@ -34,6 +35,7 @@ export function ReportsPage() {
   const passes = useRecords("memberPass").data ?? [];
   const closes = useRecords("cashDay").data ?? [];
   const members = useRecords("member").data ?? [];
+  const expenseRows = useRecords("expense").data ?? [];
   const staffRows = useRecords("staff").data ?? [];
   const passTypes = byId(useRecords("passType").data);
   const staff = byId(staffRows);
@@ -76,6 +78,9 @@ export function ReportsPage() {
     }
   }
 
+  // FR-BD-05: the same days' expenses, and the real profit (income − expenses).
+  const spent = expensesIn(expenseRows, period.from, period.to);
+  const profit = profitOf(report.income, spent.total);
   const tiles: [TranslationKey, string, string?][] = [
     ["reports.tile.income", taka(report.income), [
       report.refunds.count ? t("reports.tile.refunds", { count: report.refunds.count, amount: taka(report.refunds.amount) }) : t("reports.tile.payments", { count: report.payments }),
@@ -83,7 +88,9 @@ export function ReportsPage() {
     ].filter(Boolean).join(" · ")],
     ["reports.tile.visits", String(report.visits), t("reports.tile.visitors", { count: report.visitors, away: report.turnedAway })],
     ["reports.tile.active", String(report.activeMembers), t("reports.tile.activeAt", { date: fullDate(period.to) })],
-    ["reports.tile.due", taka(report.dueNow), t("reports.tile.dueNote")]
+    ["reports.tile.due", taka(report.dueNow), t("reports.tile.dueNote")],
+    ["reports.tile.expenses", taka(spent.total), t("expenses.count", { count: spent.count })],
+    ["reports.tile.profit", profit < 0 ? `−${taka(-profit)}` : taka(profit), t("reports.tile.profitNote")]
   ];
 
   return (

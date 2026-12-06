@@ -25,6 +25,10 @@ export type Member = {
 };
 /** A day the studio is closed (FR-SET-06); date is the local day "yyyy-mm-dd". */
 export type Holiday = { date: string; reason: string; extendedPasses: boolean; isArchived: boolean; archivedAt?: string | null };
+/** The owner's expense book (FR-BD-05). kind: rent | bill | salary | other; amount in whole taka; spentOn is the local day. */
+export type Expense = { kind: string; amount: number; spentOn: string; isArchived: boolean; archivedAt?: string | null };
+/** Someone who asked about prices (FR-GROW-07). followUpOn is the local day to call back, or empty. */
+export type Enquiry = { fullName: string; phone: string; followUpOn: string; isArchived: boolean; archivedAt?: string | null; CreatedDate?: string | null };
 /** A pass a member bought (or brought in by import). Money in whole taka; dates ISO. */
 export type MemberPass = {
   memberId: string; passTypeId: string; startDate: string; endDate: string; visitsLeft: number;
@@ -93,6 +97,8 @@ export const stores = {
   member: recordStore<Member>("Member", "Members", ["memberNo", "fullName", "phone", "phoneLast4", "email", "gender", "photoFileId", "homeLocationId", "joinedOn", "notes", "status", "archivedAt", "userId"]),
   // Blocks builds the plural by adding "s": MemberPass -> getMemberPasss (checked in dev).
   holiday: recordStore<Holiday>("Holiday", "Holidays", ["date", "reason", "extendedPasses", "isArchived", "archivedAt"]),
+  expense: recordStore<Expense>("Expense", "Expenses", ["kind", "amount", "spentOn", "isArchived", "archivedAt"]),
+  enquiry: recordStore<Enquiry>("Enquiry", "Enquirys", ["fullName", "phone", "followUpOn", "isArchived", "archivedAt", "CreatedDate"]),
   memberPass: recordStore<MemberPass>("MemberPass", "MemberPasss", ["memberId", "passTypeId", "startDate", "endDate", "visitsLeft", "price", "paid", "due", "status", "soldByStaffId", "promisedDate", "frozenFrom", "frozenUntil", "frozenDays"]),
   checkIn: recordStore<CheckIn>("CheckIn", "CheckIns", ["memberId", "memberPassId", "locationId", "at", "byStaffId", "result", "backdated", "enteredAt"]),
   payment: recordStore<Payment>("Payment", "Payments", ["memberId", "memberPassId", "amount", "method", "receiptNo", "receivedByStaffId", "receivedAt", "status", "voidReason", "voidedByStaffId", "voidedAt", "cashDayId", "kind", "note", "backdated", "enteredAt", "trxId"]),

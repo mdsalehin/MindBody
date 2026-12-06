@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse Studio M3 পরিকল্পনা</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: a clear phase plan in simple Bangla, like the M2 plan.
+   IDEA: a six-stop road; each stop lists the PRD requirements it finishes.
+   PICTURE: the road of six phases at the top, the current phase lit.
+   COLOUR and TYPE: teal brand, one hue per phase; Baloo Da 2 titles, Hind Siliguri text.
+   LAYOUT: road, then one card per phase, then what is already done and what the brother's feedback cut. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f8f7,#0f1514);--panel:light-dark(#fff,#17201e);--ink:light-dark(#17211e,#e7eeeb);--muted:light-dark(#5a6762,#9eafa9);--line:light-dark(#dde4e0,#2a3734);
+  --brand:light-dark(#0f766e,#2dd4bf);--soft:light-dark(#e2f4f0,#133630);
+  --p1:light-dark(#0f766e,#5eead4);--p2:light-dark(#b45309,#fcd34d);--p3:light-dark(#1d4ed8,#93c5fd);--p4:light-dark(#9d174d,#f9a8d4);--p5:light-dark(#7c3aed,#c4b5fd);--p6:light-dark(#15803d,#86efac);
+  --good:light-dark(#15803d,#86efac);--cut:light-dark(#b91c1c,#fca5a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.in{max-width:1120px;margin:0 auto;display:grid;gap:18px}
+h1,h2,h3{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(23px,3.4vw,30px)}h3{font-size:20px}
+p{margin:0}.muted{color:var(--muted)}.top{background:var(--soft)}.lead{font-size:18px;max-width:70ch}
+.road{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.stop{--c:var(--brand);background:var(--panel);border:2px solid var(--c);border-radius:14px;padding:12px;display:grid;gap:4px;text-decoration:none;color:var(--ink)}
+.stop b{font:800 26px/1 "Baloo Da 2",sans-serif;color:var(--c)}.stop small{color:var(--muted);font-size:14px}
+.stop.now{background:var(--c);color:var(--panel)}.stop.now b,.stop.now small{color:var(--panel)}
+@media(max-width:900px){.road{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:480px){.road{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.phase{--c:var(--brand);background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:0 14px 14px 0;padding:18px;display:grid;gap:10px}
+.phase h3{color:var(--c)}
+.fr{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start}
+.fr code{font-size:13px;font-weight:700;color:var(--c);white-space:nowrap;padding-top:4px}
+.story{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:15px}
+.ok span::before{content:"✓ ";color:var(--good);font-weight:700}.no span::before{content:"✗ ";color:var(--cut);font-weight:700}
+.note{border:2px dashed var(--brand);border-radius:14px;padding:16px;background:var(--panel)}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+  <p class="muted">Milestone 3 · "বৃদ্ধি আর ভরসা" · PRD অনুযায়ী</p>
+  <h1>M3: ৬টা ধাপে বাকি কাজ</h1>
+  <p class="lead">PRD-তে M3-এ ২৩টা কাজ। এর ৪টা ভাইয়ের feedback-এ বাদ, আর ৪টার একটা অংশ আগেই হয়ে গেছে। বাকিগুলো ৬টা ধাপে ভাগ করা। একটা ধাপ শেষ হলে তবেই পরেরটা। প্রতিটা ধাপের শেষে Chrome-এ পরীক্ষা, demo chapter আর walkthrough-এ যোগ।</p>
+  <nav class="road" id="road" aria-label="৬টা ধাপ"></nav>
+  <p class="note">যেখানে PRD-তে SMS লেখা আছে, সেখানে বার্তা যাবে <b>ইমেইল আর app-এর notice-এ</b>। ভাইয়ের feedback-এ SMS বাদ, আর M2-তেও তাই করা হয়েছিল।</p>
+</div></header>
+<main class="band"><div class="in" id="phases"></div></main>
+<section class="band"><div class="in">
+  <h2>যা আগেই হয়ে গেছে (M3-এর অংশ)</h2>
+  <div class="chips ok"><span>ছুটির দিন (FR-SET-06): বুকিং আর চেক-ইন বন্ধ, জিমে পাসে দিন যোগ</span><span>রসিদ নম্বর ক্রমে, ফাঁক নেই (FR-PAY-06-এর প্রথম অংশ)</span><span>চেক-ইনে বড় ছবি (FR-SAFE-05-এর প্রথম অংশ)</span><span>প্রতিটা পাতায় "?" লেখা (FR-EASY-05-এর লেখা)</span></div>
+  <h2>ভাইয়ের feedback-এ বাদ (M3-এ বানানো হবে না)</h2>
+  <div class="chips no"><span>Waiver সম্মতি (FR-ACC-08)</span><span>রাতের সারাংশ SMS (FR-COM-05)</span><span>বড় লেখা, ১২৩ / ১২৩ সংখ্যা (FR-EASY-07)</span><span>নেট ছাড়া কাউন্টার (FR-OFF-01)</span></div>
+  <p class="muted">উৎস: docs/prd/word/generator/data/requirements.js (M3) আর demo.js (feedback)।</p>
+</div></section>
+<script>
+{
+const P = [
+  { c: "var(--p1)", name: "ধাপ ১ · মালিকের হিসাব আর নতুন মানুষ", story: "Nadia জানতে চান মাস শেষে আসল লাভ কত; Sakib দাম জিজ্ঞেস করে চলে যাওয়া মানুষকে পরে ফোন করতে চান; আর যাঁরা ১৪ দিন আসেননি, তাঁদের এক চাপে মনে করাতে চান।", fr: [
+    ["FR-BD-05", "খরচের খাতা: ধরন, টাকা, তারিখ; মাসের রিপোর্টে আয় − খরচ = লাভ"],
+    ["FR-GROW-07", "জিজ্ঞাসার খাতা: শুধু নাম আর ফোন, কবে ফোন করবেন সেদিন Today-তে; পরে মেম্বার হলে \"converted\", মাসে কতজন"],
+    ["FR-GROW-03", "\"সরে যাচ্ছেন\" তালিকা: ১৪ দিন না আসা চালু মেম্বার; এক চাপে বার্তা, একজনকে ৩০ দিনে একবার"]] },
+  { c: "var(--p2)", name: "ধাপ ২ · বাংলাদেশের ক্যালেন্ডার", story: "রমজানে Nadia এক চাপে সব ক্লাস আর খোলার সময় সরান, ঈদের পর নিজে থেকে আগের মতো। সকালের কিছু ক্লাস শুধু নারীদের।", fr: [
+    ["FR-BD-01", "রমজান মোড: তারিখের সীমা আর কত সরবে; আগে দেখায় কত ক্লাস বদলাবে, এক চাপে চালু; শেষে নিজে থেকে ফেরে, বুকিং থাকে; বুক করা মানুষ বার্তা পান"],
+    ["FR-SCH-06", "শুধু নারীদের ক্লাস বা সময়: পুরুষ প্রোফাইলের বুকিং আর চেক-ইন আটকায়; জিমেও একই নিয়ম"]] },
+  { c: "var(--p3)", name: "ধাপ ৩ · কাউন্টারের নিরাপত্তা", story: "একটা কম্পিউটারে সকালে Sakib, বিকেলে Rafi: নিজের PIN দিয়ে বদলান। ছবি তোলার আগে মেম্বারের সম্মতি। মালিক ফোন হারালে ফেরার পথ।", fr: [
+    ["FR-SAFE-04", "৪ সংখ্যার PIN-এ স্টাফ বদল (২ সেকেন্ডে); পরের সব কাজ নতুন জনের নামে; ৫ মিনিট কিছু না করলে PIN পাতা"],
+    ["FR-SAFE-05", "বাকি অংশ: ছবির আগে সম্মতি, \"না\" দিলেও চলে; শুধু নারীদের শাখা বা সময়ে নারী মেম্বারের ছবি শুধু নারী স্টাফ দেখেন"],
+    ["FR-SAFE-07", "মালিকের account উদ্ধার: backup ফোন বা বিশ্বস্ত মানুষ যোগ, যোগ হলে মালিক বার্তা পান; support ২টা যাচাইয়ের পরে ফেরায়, খাতায় লেখা"]] },
+  { c: "var(--p4)", name: "ধাপ ৪ · কাগজ, রসিদ আর গোপনীয়তা", story: "নেট বা কম্পিউটার বিগড়ালে আজকের তালিকা আর বকেয়ার তালিকা A4-এ প্রিন্ট। রসিদ PDF-এ। মেম্বার চাইলে তাঁর তথ্য মুছে ফেলা।", fr: [
+    ["FR-OFF-04", "আজকের তালিকা আর বকেয়ার তালিকা A4-এ, সাদা-কালোয় পরিষ্কার; QR কার্ড ভিজিটিং কার্ডের মাপে"],
+    ["FR-PAY-06", "বাকি অংশ: রসিদের PDF, স্টুডিওর নাম, ঠিকানা আর BIN/VAT থাকলে"],
+    ["FR-SAFE-09", "মেম্বারের অনুরোধে তথ্য নামানো বা মোছা (৩০ দিনে); মুছলে \"Erased member #১২৩\", টাকার পরিমাণ থাকে; অনুরোধ আর শেষের তারিখ খাতায়"]] },
+  { c: "var(--p5)", name: "ধাপ ৫ · বড় স্টুডিওর কাজ", story: "৩০০ মেম্বারের জিমে ২০০ জনের মেয়াদ একসাথে ৩ দিন বাড়ানো, পছন্দের ফিল্টার সেভ, PT প্যাকেজ, পুরোনো আঙুলের ছাপের মেশিনের হাজিরা, আর ক্লাসের লিংক Facebook-এ শেয়ার।", fr: [
+    ["FR-PRO-02", "একসাথে অনেকের কাজ: বাছাই করে বার্তা, মেয়াদ বাড়ানো, ট্যাগ; সংখ্যা দেখিয়ে নিশ্চিত; খাতায় এক লাইনে তালিকাসহ"],
+    ["FR-PRO-03", "সেভ করা ফিল্টার: নামে বাঁদিকে দেখায়, স্টাফের সাথে ভাগ"],
+    ["FR-PAS-05", "PT প্যাকেজ trainer-এর সাথে; প্রতি সেশনে ১ ক্রেডিট; trainer নিজের PT মেম্বারের বাকি সেশন দেখেন"],
+    ["FR-CHK-07", "আঙুলের ছাপের মেশিনের ফাইল থেকে ভিজিট আনা; একবার মেশিন-ID মেলানো; একই ফাইল দুবার দিলে দুবার গোনে না; ছাপ নিজে রাখি না"],
+    ["FR-BKG-06", "ক্লাসের শেয়ার লিংক, Facebook-এ ছবি আর সময়সহ দেখায়; রেফারেল"]] },
+  { c: "var(--p6)", name: "ধাপ ৬ · অনুশীলন মোড আর শেষ যাচাই", story: "নতুন রিসেপশনিস্ট একটা নকল স্টুডিওতে ভয় ছাড়া অনুশীলন করেন; ওপরে কমলা ব্যানার \"Practice: not real\"। শেষে M3-এর সব acceptance criteria এক এক করে মিলিয়ে দেখা।", fr: [
+    ["FR-EASY-03", "অনুশীলন মোড: নকল স্টুডিও আর demo ডেটা, সবসময় কমলা ব্যানার, কোনো আসল বার্তা বা টাকা না, \"Reset\" দিলে নতুন demo ডেটা"],
+    ["FR-EASY-05", "\"?\"-এ ৬০ সেকেন্ডের বাংলা ভিডিও: ভিডিওটা একজন মানুষকে রেকর্ড করতে হবে; app-এ জায়গা তৈরি থাকবে"],
+    ["যাচাই", "M3-এর প্রতিটা acceptance criterion কম মানুষ দিয়ে মিলিয়ে দেখা, ফোনের মাপেও; demo chapter আর walkthrough"]] }
+];
+const now = 0;
+document.getElementById("road").innerHTML = P.map((p, i) => `<a class="stop${i === now ? " now" : ""}" href="#p${i + 1}" style="--c:${p.c}"><b>${i + 1}</b><span>${p.name.split("· ")[1]}</span><small>${p.fr.filter(f => f[0].startsWith("FR")).length}টা FR${i === now ? " · এখন" : ""}</small></a>`).join("");
+document.getElementById("phases").innerHTML = P.map((p, i) => `<section class="phase" id="p${i + 1}" style="--c:${p.c}"><h3>${p.name}${i === now ? " · এখন চলছে" : ""}</h3><p class="story">${p.story}</p><div class="fr">${p.fr.map(([id, t]) => `<code>${id}</code><span>${t}</span>`).join("")}</div></section>`).join("");
+}
+</script>
+</body>
+</html>

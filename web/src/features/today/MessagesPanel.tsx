@@ -9,7 +9,7 @@ import type { TranslationKey } from "../../lib/i18n/dictionary";
 import { toDateInput } from "../schedule/scheduling";
 
 type RunResult = { sent: number; noEmail: number; failed: number; noShows?: number };
-const KINDS = new Set(["receipt", "expiry", "due", "void-alert", "cash-alert"]);
+const KINDS = new Set(["receipt", "expiry", "due", "void-alert", "cash-alert", "winback"]);
 const STATUS_PILL: Record<string, string> = { sent: "pill-good", no_email: "pill-warn", failed: "pill-bad" };
 
 // The owner's view of the emails the app sends (phase 5.6): today's receipts, reminders and

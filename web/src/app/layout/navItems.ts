@@ -1,4 +1,4 @@
-import { Activity, Banknote, BarChart3, Building2, CalendarDays, ClipboardList, CreditCard, Dumbbell, Home, Landmark, ScanLine, Ticket, UserRound, Users, UsersRound, Trash2 } from "lucide-react";
+import { Activity, Banknote, MessageCircleQuestion, Wallet, BarChart3, Building2, CalendarDays, ClipboardList, CreditCard, Dumbbell, Home, Landmark, ScanLine, Ticket, UserRound, Users, UsersRound, Trash2 } from "lucide-react";
 import type { AppRole } from "../../lib/auth/roles";
 import type { TranslationKey } from "../../lib/i18n/dictionary";
 
@@ -19,12 +19,14 @@ export const navItems: readonly NavItem[] = [
   { href: "/members", labelKey: "nav.members", icon: UsersRound, roles: STAFF, section: "main" },
   { href: "/payments", labelKey: "nav.payments", icon: CreditCard, roles: DESK, section: "main" },
   { href: "/cash", labelKey: "nav.cash", icon: Banknote, roles: DESK, section: "main" },
+  { href: "/enquiries", labelKey: "nav.enquiries", icon: MessageCircleQuestion, roles: DESK, section: "main" },
   { href: "/schedule", labelKey: "nav.schedule", icon: CalendarDays, roles: STAFF, section: "studio", classesOnly: true },
   { href: "/passes", labelKey: "nav.passes", icon: ClipboardList, roles: DESK, section: "studio" },
   { href: "/class-types", labelKey: "nav.classTypes", icon: Dumbbell, roles: OWNER, section: "studio", classesOnly: true },
   { href: "/staff", labelKey: "nav.staff", icon: Users, roles: OWNER, section: "studio" },
   { href: "/setup", labelKey: "nav.setup", icon: Building2, roles: OWNER, section: "studio" },
   { href: "/reports", labelKey: "nav.reports", icon: BarChart3, roles: OWNER, section: "studio" },
+  { href: "/expenses", labelKey: "nav.expenses", icon: Wallet, roles: OWNER, section: "studio" },
   { href: "/bin", labelKey: "nav.bin", icon: Trash2, roles: OWNER, section: "studio" },
   { href: "/activity", labelKey: "nav.activity", icon: Activity, roles: OWNER, section: "studio" },
   { href: "/admin/studios", labelKey: "nav.studios", icon: Landmark, roles: ["platform-admin"], section: "admin" },

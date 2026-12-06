@@ -24,7 +24,9 @@ describe("roles", () => {
 
   it("gives each role the menu from the design", () => {
     const menu = (role: Parameters<typeof hasAnyRole>[0][number]) => navItems.filter((item) => hasAnyRole([role], item.roles)).map((item) => item.href);
-    expect(menu("frontdesk")).toEqual(["/", "/check-in", "/sell", "/members", "/payments", "/cash", "/schedule", "/passes", "/profile"]);
+    expect(menu("frontdesk")).toEqual(["/", "/check-in", "/sell", "/members", "/payments", "/cash", "/enquiries", "/schedule", "/passes", "/profile"]);
+    // M3: the enquiry book is the desk's and the owner's; the expense book only the owner's.
+    expect(menu("owner")).toEqual(expect.arrayContaining(["/enquiries", "/expenses"]));
     expect(menu("instructor")).toEqual(["/", "/members", "/schedule", "/profile"]);
     expect(menu("platform-admin")).toEqual(["/admin/studios", "/profile"]);
     expect(menu("owner")).toContain("/activity");
